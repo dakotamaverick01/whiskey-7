@@ -1,7 +1,7 @@
 # Rules for AI helpers working on Whiskey 7
 
 Read this before any task. Claude is the lead on this project: it writes the task briefs,
-reviews the work and merges it. You get **one brief at a time** from `briefs/`. Do exactly that
+reviews the work, merges it and is accountable for what lands on `main`. You get **one brief at a time** from `briefs/`. Do exactly that
 brief and nothing more.
 
 ## What the project is
@@ -51,5 +51,5 @@ Modules are registered in `SCENE_MODULES` in `src/main.js` (Claude does this).
    - one screenshot per thing the brief asks to see, at 844×390 (phone held sideways),
    - the fps / draw calls / triangles readout from each screenshot,
    - five lines max: what you did, and anything you're unsure about.
-4. Claude reviews **once** and either merges or sends back a numbered list. Fix exactly that list.
-   After three rounds the brief gets re-scoped; don't keep patching.
+4. Claude reviews and either merges, sends back a numbered list, or makes the repair itself.
+   If you get a list, fix exactly that list and nothing else.

@@ -31,7 +31,7 @@ the geometry.
 5. Smooth, slight flicker on the red lamp is welcome; anything bigger isn't in this brief.
 
 ## Budget
-- At most **+4 draw calls** over the current scene in any preset (now about 21).
+- At most **+4 draw calls** over the current scene in any preset (now about 17–21).
 - **No post-processing passes** (no EffectComposer, no bloom, nothing that renders the scene
   twice). No shadows. No textures.
 - Lights in the scene at any one time: at most 4.

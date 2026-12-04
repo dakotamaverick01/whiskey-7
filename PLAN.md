@@ -37,7 +37,7 @@ fps ≥ 50 typical and ≥ 30 worst · draw calls ≤ 150 · triangles ≤ 300k 
 iPhone model: _(John to fill in)_ · Last measured: _(not yet)_
 
 ## Workflow
-- **Claude:** plans, writes one brief per task in `briefs/`, reviews, merges, keeps this plan current. **Reviews, doesn't repair:** failed work goes back with a numbered list (Claude fixes only if it's under ~10 lines). Three rounds max, then the brief is re-scoped.
+- **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, reviews, merges, keeps this plan current, and is **accountable for everything that lands on `main`**. Repairs: by default fixes go back to the helper as a numbered list (it spends its usage, not Claude's). Claude repairs directly when that's quicker than another round, when the problem is in the foundation (core code, module contract, performance), or after two rounds. Every Claude repair is logged below, so we learn which tasks are worth delegating.
 - **Neon:** builds. One brief at a time, only the files it lists, on its own branch; must pass `node tools/check.mjs <ID>` and hand back screenshots and fps numbers. Rules: `AGENTS.md`.
 - **Grok:** research and second opinions. Writes `reference/*.md`, no code.
 - **John:** pastes briefs to Neon/Grok ("Do briefs/NEON-001 in github.com/dakotamaverick01/whiskey-7, following AGENTS.md"), tests on the iPhone, notes go in the review page.
@@ -45,7 +45,7 @@ iPhone model: _(John to fill in)_ · Last measured: _(not yet)_
 - Anything new ("let's also add…") goes in *Parked* below and gets decided the next day, not mid-stage.
 
 ## Helper log (does delegating pay off?)
-| Task | Who | Rounds | Claude review cost | Result |
+| Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
 | NEON-001 looks | Neon | – | – | out |
 | GROK-001 references | Grok | – | – | out |

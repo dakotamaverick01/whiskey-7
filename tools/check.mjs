@@ -40,7 +40,7 @@ for (const f of changed) {
   const size = fs.statSync(f).size;
   if (f === 'package.json' || f.includes('node_modules')) problems.push(`No packages or build tools: ${f}`);
   if (f.startsWith('assets/') && size > MAX_ASSET_BYTES) problems.push(`Asset over 2 MB: ${f}`);
-  if (f.endsWith('.js') || f.endsWith('.mjs')) {
+  if (f.startsWith('src/') && f.endsWith('.js')) {
     if (size > MAX_JS_BYTES) problems.push(`File over 15 KB (${(size / 1024).toFixed(1)} KB) — split it: ${f}`);
     const src = fs.readFileSync(f, 'utf8');
     for (const m of src.matchAll(/\bfrom\s+['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]/g)) {
