@@ -25,7 +25,8 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   follow them to the door. Three tap jobs: hook up, check the man in front, and start the
   sound-off ("Twenty OK!"). Flak thumps in the sound. Still stand-in box men; NEON-003 now asks
   for both poses. NEON-004 (flak, tracers, searchlights outside) is written and queued after NEON-002.
-- **Out with helpers:** NEON-002 (sea, clouds, formation outside), NEON-003 (proper seated
+- **NEON-002 merged:** moonlit sea with a glitter path, drifting cloud, and eight C-47s in formation with blue lights and exhaust glow, seen through the door and windows.
+- **Out with helpers:** NEON-003 (proper seated
   paratrooper figure), GROK-002 (photos, view from the door, the stick at close range).
 - **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
   is the motion pleasant or queasy; does the sound work with the ringer off; paste the three briefs.
@@ -89,9 +90,9 @@ iPhone model: _(John to fill in)_
 | --- | --- | --- | --- | --- |
 | NEON-001 looks | Neon | 1 | **Yes:** reply cut off mid-`lighting.js`, no `looks.js`. Claude finished both (~150 lines), then retuned the looks for the new cabin. Lesson: briefs now ask Neon to stop at a clean point and say CONTINUE NEXT. | merged 4 Dec |
 | GROK-001 references | Grok | 1 | none (review note added: modern-manual commands, vague photo links) | merged 4 Dec |
-| NEON-002 outside | Neon | – | – | out |
+| NEON-002 outside | Neon | 1 (2nd chat; 1st got NEON-001 by mistake) | Minor: split the 29 KB file into four files under 15 KB, registered the module. Code itself unchanged. Excellent work: +4 draw calls, ~6k triangles. | merged 4 Dec |
 | NEON-003 trooper figure (seated + standing) | Neon | – | – | out |
-| NEON-004 flak outside | Neon | – | – | queued: run after NEON-002 is merged |
+| NEON-004 flak outside | Neon | – | – | ready to run |
 | GROK-002 views & stick | Grok | – | – | out |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
