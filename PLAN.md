@@ -1,6 +1,6 @@
 # Whiskey 7 — Plan
 
-**Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** see Status
+**Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR
 **Finish line:** a public link that runs smoothly on John's iPhone: about 5 minutes riding in
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
