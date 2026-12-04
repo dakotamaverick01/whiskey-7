@@ -98,8 +98,8 @@ export function create(ctx) {
   group.add(ribs(metal), stringers(metal), seats(metal), doorFrame(metal), anchorCable(metal), windows(glass));
   const lamps = jumpLamps(redLamp, greenLamp);
   group.add(lamps.red, lamps.green);
-  ctx.scene.add(group);
-  ctx.scene.add(nightDome(sky));
+  ctx.plane.add(group);
+  ctx.scene.add(nightDome(sky));      // the world outside: not part of the plane
 
   // Shared with other modules (read-only contract — see AGENTS.md).
   ctx.cabin = {

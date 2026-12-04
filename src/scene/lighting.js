@@ -28,7 +28,8 @@ export function create(ctx) {
   const doorFill = new THREE.PointLight(0x8ab2e8, 2.4, 7.5, 1.8);
 
   red.position.copy(jumpPos);
-  scene.add(hemi, moon, moon.target, red, doorFill);
+  scene.add(hemi, moon, moon.target);
+  (ctx.plane || scene).add(red, doorFill);   // cabin lights move with the aircraft (Claude)
 
   const fog = new THREE.FogExp2(0x060a14, 0.052);
   const bgColor = new THREE.Color(0x050912);
