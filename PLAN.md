@@ -19,8 +19,12 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **The whole ride, roughly, is now watchable: add `?story` to the link.** ~4½ minutes: title
   card, the crossing (moonlight look), cloud, flak (blackout look with flashes and jolts), red
   light (red look) and the jump commands as captions, sound-off, green light, walk to the door,
-  fade to an end card. The looks turned out to be the story's three acts. The men don't stand
-  or jump yet (stages 5–6). Free roam with the Look button stays the default for now.
+  fade to an end card. The looks turned out to be the story's three acts.
+- **Morning pass (stages 5–6 mechanics, rough):** on "Stand up!" the stick rises and forms one
+  line in the aisle facing the door; on "Go!" they go out one by one and you, the 20th man,
+  follow them to the door. Three tap jobs: hook up, check the man in front, and start the
+  sound-off ("Twenty OK!"). Flak thumps in the sound. Still stand-in box men; NEON-003 now asks
+  for both poses. NEON-004 (flak, tracers, searchlights outside) is written and queued after NEON-002.
 - **Out with helpers:** NEON-002 (sea, clouds, formation outside), NEON-003 (proper seated
   paratrooper figure), GROK-002 (photos, view from the door, the stick at close range).
 - **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
@@ -86,7 +90,8 @@ iPhone model: _(John to fill in)_
 | NEON-001 looks | Neon | 1 | **Yes:** reply cut off mid-`lighting.js`, no `looks.js`. Claude finished both (~150 lines), then retuned the looks for the new cabin. Lesson: briefs now ask Neon to stop at a clean point and say CONTINUE NEXT. | merged 4 Dec |
 | GROK-001 references | Grok | 1 | none (review note added: modern-manual commands, vague photo links) | merged 4 Dec |
 | NEON-002 outside | Neon | – | – | out |
-| NEON-003 trooper figure | Neon | – | – | out |
+| NEON-003 trooper figure (seated + standing) | Neon | – | – | out |
+| NEON-004 flak outside | Neon | – | – | queued: run after NEON-002 is merged |
 | GROK-002 views & stick | Grok | – | – | out |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
