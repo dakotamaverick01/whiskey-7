@@ -107,6 +107,7 @@ export function create(ctx) {
     jumpLightPos: lamps.redPos,
     doorPos: new THREE.Vector3(-(wallX(0.9)), 0.9, (DOOR.z0 + DOOR.z1) / 2),
     door: DOOR,
+    walkBounds: WALK_BOUNDS,          // the story narrows this while the stick is standing
     seats: seatList(),
     // `door` is the night outside the doorway (looks tint it), `glass` the windows.
     materials: { skin, metal, wood, glass, door: sky, redLamp, greenLamp },

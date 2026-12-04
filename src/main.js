@@ -21,6 +21,7 @@ const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Numb
 const start = cam?.length >= 3 ? { x: cam[0], z: cam[1], yaw: cam[2], pitch: cam[3] || 0 } : cabin.START;
 const controls = createControls(ctx, cabin.WALK_BOUNDS, start);
 const perf = createPerf(ctx);
+if (new URLSearchParams(location.search).has('debug')) window.__w7 = ctx;   // for review tools
 
 document.getElementById('go').addEventListener('click', () => {
   document.getElementById('start').remove();

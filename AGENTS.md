@@ -66,8 +66,10 @@ share. Shared values are **read-only** for everyone except their owner:
   camera live inside it; `motion.js` rolls and shakes it. The world outside goes in `ctx.scene`.
 - `ctx.motion` (owner: `motion.js`): `intensity` (1 = cruise), `jolt`, `bump(strength)`.
 - `ctx.sound` (owner: `sound.js`): `context` (the AudioContext once started, else null).
-- `ctx.stick` (owner: `stick.js`): `mesh` (one InstancedMesh, 19 seated figures), `seats`
-  (`{ side, z, role, position }`, role = `trooper` or `jumpmaster`), `material`.
+- `ctx.stick` (owner: `stick.js` + `stick-moves.js`): `mesh` (19 seated figures), `standing`
+  (19 standing figures), `seats` (`{ side, z, role, position }`), `material`, and the story's
+  controls `standUp()`, `go()`, `lastZ()`, `remaining()`.
+- `ctx.cabin.walkBounds`: the walkable area; the story narrows it so you stay behind the stick.
 
 Modules are registered in `SCENE_MODULES` in `src/main.js` (Claude does this). Current order:
 `cabin`, `lighting`, `stick`, `motion`, `sound`, `director`.

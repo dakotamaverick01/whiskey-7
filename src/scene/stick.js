@@ -4,6 +4,7 @@
 // Cost: all 19 figures are ONE instanced mesh = one draw call, about 6k triangles; the bundles one more.
 // Axes as in cabin.js: -Z = cockpit, -X = port (left) side where the door is.
 import * as THREE from 'three';
+import { createStickMoves } from './stick-moves.js';
 
 // Seating plan on the cabin's 12 + 12 bucket seats (ctx.cabin.seats, index 0 = nearest the cockpit):
 //   seats 0–1 each side: equipment bundles · seats 2–10: troopers (9 + 9 = 18)
@@ -36,11 +37,33 @@ function figureParts() {
   return parts;
 }
 
+// The same man standing (stand-in): origin on the floor between his boots, facing +X.
+function standingParts() {
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const parts = [
+    [box(0.22, 0.56, 0.36), OD, 0.02, 1.20, 0],             // torso, leaning forward a little
+    [box(0.15, 0.46, 0.32), PACK, -0.17, 1.22, 0],          // main parachute
+    [box(0.10, 0.18, 0.28), PACK, 0.17, 1.04, 0],           // reserve
+    [new THREE.SphereGeometry(0.095, 8, 6), FACE, 0.05, 1.53, 0],
+    [new THREE.SphereGeometry(0.125, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), HELMET, 0.04, 1.55, 0],
+  ];
+  for (const s of [-1, 1]) {
+    parts.push(
+      [box(0.15, 0.46, 0.15), OD, 0.02, 0.73, s * 0.10],    // thigh
+      [box(0.13, 0.42, 0.13), OD, 0.01, 0.29, s * 0.10],    // shin
+      [box(0.24, 0.08, 0.12), BOOT, 0.05, 0.04, s * 0.10],  // boot
+      [box(0.10, 0.30, 0.10), OD, 0.03, 1.25, s * 0.22],    // upper arm
+      [box(0.10, 0.28, 0.09), OD, 0.07, 0.98, s * 0.21],    // forearm
+    );
+  }
+  return parts;
+}
+
 // Join the parts into one geometry with a colour per vertex (so one draw call per figure type).
-function buildFigure() {
+function buildFigure(partsList = figureParts()) {
   const pos = [], nor = [], col = [];
   const c = new THREE.Color();
-  for (const [geo, colour, x, y, z] of figureParts()) {
+  for (const [geo, colour, x, y, z] of partsList) {
     geo.translate(x, y, z);
     const g = geo.toNonIndexed();
     pos.push(...g.attributes.position.array);
@@ -107,14 +130,25 @@ export function create(ctx) {
     const k = seat.role === 'jumpmaster' ? 1.35 : 0.9 + rand() * 0.2;
     mesh.setColorAt(i, tint.setRGB(k, k, k * 0.97));
     seat.position = p.clone();
+    seat.quaternion = q.clone();
+    seat.size = size;
   });
   mesh.instanceMatrix.needsUpdate = true;
   mesh.instanceColor.needsUpdate = true;
   mesh.computeBoundingSphere();
 
-  ctx.plane.add(mesh, bundles(ctx, rand));
-  // Shared with other modules (read-only contract — see AGENTS.md).
-  ctx.stick = { mesh, seats, material };
+  mesh.frustumCulled = false;                 // the men move around later; don't let them pop out
+  const standing = new THREE.InstancedMesh(buildFigure(standingParts()), material, seats.length);
+  standing.name = 'stickStanding';
+  standing.frustumCulled = false;
+  standing.instanceColor = mesh.instanceColor.clone();
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  for (let i = 0; i < seats.length; i++) standing.setMatrixAt(i, hidden);
 
-  return { update() {} };
+  ctx.plane.add(mesh, standing, bundles(ctx, rand));
+  const moves = createStickMoves(ctx, { seated: mesh, standing, seats });
+  // Shared with other modules (read-only contract — see AGENTS.md).
+  ctx.stick = { mesh, standing, seats, material, ...moves.api };
+
+  return { update: moves.update };
 }
