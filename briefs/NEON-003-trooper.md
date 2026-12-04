@@ -1,6 +1,6 @@
 <!-- John: open the raw link on your phone, select all, copy, and paste it into a NEW chat in
 Google AI Studio. Then copy Neon's whole reply (all parts, if it says CONTINUE) and paste it back to Claude. -->
-# NEON-003 — A proper seated paratrooper figure
+# NEON-003 — A proper paratrooper figure: seated and standing
 
 You have no access to the project files; everything you need is below. Write the code, then
 reply in the exact format at the end.
@@ -29,6 +29,12 @@ What a 1944 82nd Airborne paratrooper looked like, seated, ready to jump (refere
   **knees up, feet flat, leaning forward slightly, head often bowed**. Cramped: knees nearly reach
   the man opposite.
 
+## Second pose: standing, hooked up
+After "Stand up! Hook up!" the men stand in one line in the aisle, facing the door, each holding
+his static line's snap hook up at the overhead anchor cable with his **right hand** (the cable is
+about 1.74 m above the floor, just above helmet height). Knees slightly bent against the plane's
+movement, leaning a little forward under the weight. The same gear as above.
+
 ## Allowed files
 - `src/scene/trooper-figure.js` (new)
 
@@ -37,7 +43,13 @@ What a 1944 82nd Airborne paratrooper looked like, seated, ready to jump (refere
 // Returns a THREE.BufferGeometry with attributes position, normal and color (linear RGB),
 // non-indexed or indexed, ready for new THREE.InstancedMesh(geometry, material, 19).
 export function buildTrooperGeometry() { ... }
+
+// The standing, hooked-up pose. Same attributes and palette.
+export function buildStandingTrooperGeometry() { ... }
 ```
+**Standing convention:** origin = **on the floor between his boots**; he faces +X; +Y up; boot
+soles at y = 0; top of helmet about y = 1.66; his right hand is on the **+Z** side (facing +X
+with +Y up), raised to about y = 1.72.
 **Coordinate convention (must match):** metres; origin = the middle of the seat top under him;
 **he faces +X**; +Y is up; his back/main parachute is towards -X (the wall is at about x = -0.25);
 the **floor is at y = -0.46**, so his boot soles sit on y = -0.46; his head top is about y = +0.90
@@ -76,7 +88,7 @@ function figureParts() {   // [geometry, colour, x, y, z]; facing +X; origin = m
 ```
 
 ## Budget (phone)
-- **At most 1,200 triangles** for the whole figure (×19 men ≈ 23k). Use low-segment capsules,
+- **At most 1,200 triangles per pose** (×19 men × 2 poses ≈ 46k, well within budget). Use low-segment capsules,
   cylinders, lathe shapes, bent/tapered boxes. Smooth shading where it helps the silhouette.
 - No textures, no skinning/bones, no new libraries. Imports: `three` and `three/addons/...` only.
 - File **under 15 KB**.

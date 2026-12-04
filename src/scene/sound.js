@@ -59,12 +59,33 @@ function build(ac) {
   const gustAmt = ac.createGain(); gustAmt.gain.value = 180;
   gust.connect(gustAmt).connect(windBp.frequency); gust.start();
 
-  return { master, wind, engineBus };
+  return { master, wind, engineBus, white };
+}
+
+// A flak burst heard through the fuselage: a dull thump (falling low tone) plus a crack of noise.
+function thump(ac, nodes, strength) {
+  const now = ac.currentTime, k = Math.min(1.5, strength);
+  const o = ac.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(90, now); o.frequency.exponentialRampToValueAtTime(32, now + 0.5);
+  const og = ac.createGain();
+  og.gain.setValueAtTime(0.0001, now); og.gain.exponentialRampToValueAtTime(0.9 * k, now + 0.015);
+  og.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+  o.connect(og).connect(nodes.master); o.start(now); o.stop(now + 1);
+  const n = ac.createBufferSource(); n.buffer = nodes.white;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  const ng = ac.createGain();
+  ng.gain.setValueAtTime(0.0001, now); ng.gain.exponentialRampToValueAtTime(0.5 * k, now + 0.01);
+  ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+  n.connect(lp).connect(ng).connect(nodes.master); n.start(now, Math.random() * 2); n.stop(now + 0.4);
 }
 
 export function create(ctx) {
   let ac = null, nodes = null, on = true;
-  const state = { get context() { return ac; } };
+  const state = {
+    get context() { return ac; },
+    // A flak burst (strength ~0.3–1.5), delayed a little like sound arriving after the flash.
+    thump(strength = 1, delay = 0) { if (nodes && on) setTimeout(() => thump(ac, nodes, strength), delay * 1000); },
+  };
   ctx.sound = state;
 
   const btn = document.createElement('button');
