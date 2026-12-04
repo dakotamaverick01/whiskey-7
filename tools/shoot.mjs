@@ -1,6 +1,6 @@
 // Claude's review tool: serves the repo locally, opens it in headless Chrome at 844x390 (phone held
-// sideways), taps "board", and saves three screenshots (start view, looking at the door, looking aft
-// from mid-cabin) with the on-screen readout for each. Headless fps is meaningless; draws/tris are real.
+// sideways), taps "board", and saves three screenshots (start view, at the door, looking forward
+// from the back) with the on-screen readout for each. Headless fps is meaningless; draws/tris are real.
 // Not part of the site. One-time setup in a scratch folder (outside the repo, no package.json here):
 //   mkdir -p /tmp/w7deps && cd /tmp/w7deps && npm init -y && npm i three@0.169.0 playwright-core
 // Usage:  node tools/shoot.mjs <repoDir> <outPrefix> ["?look=b"]     (W7_DEPS overrides /tmp/w7deps)
@@ -25,17 +25,20 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
 const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
 page.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && console.log('CONSOLE', m.text()));
-await page.goto(`http://localhost:${port}/${process.argv[4] || ''}`);
-await page.waitForSelector('#go');
-await page.click('#go');
-const shot = async (name) => { await page.waitForTimeout(4500); console.log(name, '|', (await page.textContent('#perf')).replace('\n', ' | ')); await page.screenshot({ path: `${out}-${name}.png` }); };
-await shot('start');
-// Look left towards the door (mouse drag = look).
-await page.mouse.move(600, 200); await page.mouse.down(); await page.mouse.move(600 - 230, 210, { steps: 10 }); await page.mouse.up();
-await shot('door');
-// Walk forward to mid-cabin and look back at the tail.
-await page.mouse.move(600, 200); await page.mouse.down(); await page.mouse.move(600 + 230, 200, { steps: 10 }); await page.mouse.up();
-await page.keyboard.down('w'); await page.waitForTimeout(2600); await page.keyboard.up('w');
-await page.mouse.move(300, 200); await page.mouse.down(); await page.mouse.move(300 + 628, 200, { steps: 20 }); await page.mouse.up();
-await shot('aft');
+// Each view is a fresh page load with ?cam=x,z,yaw,pitch (see main.js). Extra query from argv[4].
+const extra = (process.argv[4] || '').replace(/^\?/, '');
+const VIEWS = process.env.W7_VIEW ? { custom: process.env.W7_VIEW } : {
+  start: '',                          // the real starting position: front of the aisle, looking aft
+  door: 'cam=-0.2,1.0,2.05,0.08',    // mid-aisle, looking aft at the jump door
+  fwd: 'cam=0,3.3,0,0',               // from the back of the aisle, looking forward
+};
+for (const [name, q] of Object.entries(VIEWS)) {
+  const query = [extra, q].filter(Boolean).join('&');
+  await page.goto(`http://localhost:${port}/${query ? '?' + query : ''}`);
+  await page.waitForSelector('#go');
+  await page.click('#go');
+  await page.waitForTimeout(4500);
+  console.log(name, '|', (await page.textContent('#perf')).replace('\n', ' | '));
+  await page.screenshot({ path: `${out}-${name}.png` });
+}
 await browser.close(); srv.close();

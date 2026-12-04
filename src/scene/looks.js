@@ -25,19 +25,19 @@ const FLASH = {
   },
 };
 
-const DOOR_FILL = { offset: [0.9, 0.1, 0.0], attachToDoor: true, distance: 7.5, decay: 1.8 };
+const DOOR_FILL = { offset: [0.7, 0.1, 0.0], attachToDoor: true, distance: 6, decay: 1.8 };
 
 export const LOOKS = {
   a: {
     id: 'a', name: 'Moonlight',
-    exposure: 1.15,
+    exposure: 1.3,
     background: 0x0a1220,
-    fog: { color: 0x0a1220, density: 0.045 },
-    hemi: { sky: 0x4a6490, ground: 0x07090e, intensity: 0.55 },
-    moon: { color: 0xb4cdf2, intensity: 1.6, pos: [-6, 5, 1.5], target: [0, 0.5, 0] },
-    doorFill: { ...DOOR_FILL, color: 0x9cbbe8, intensity: 3.2 },
+    fog: { color: 0x0a1220, density: 0.04 },
+    hemi: { sky: 0x5a74a0, ground: 0x0c0e14, intensity: 2.6 },
+    moon: { color: 0xb4cdf2, intensity: 1.1, pos: [-6, 5, 1.5], target: [0, 0.5, 0] },
+    doorFill: { ...DOOR_FILL, color: 0x9cbbe8, intensity: 3.5 },
     red: { color: 0xff2a18, intensity: 0.6, distance: 3.5, decay: 2, flicker: 0.04 },
-    materials: { skin: 0x707868, metal: 0x5c6258, wood: 0x3a3c36, glass: 0x5a76a4, door: 0x3a5478, redLamp: 0xff3a24 },
+    materials: { skin: 0x707868, metal: 0x5c6258, wood: 0x3a3c36, glass: 0x2c3c58, door: 0x8aa0c0, redLamp: 0xff3a24 },
     flash: null,
   },
   b: {
@@ -45,11 +45,11 @@ export const LOOKS = {
     exposure: 1.0,
     background: 0x060810,
     fog: { color: 0x140506, density: 0.05 },
-    hemi: { sky: 0x2a2a3c, ground: 0x050303, intensity: 0.2 },
+    hemi: { sky: 0x3a3048, ground: 0x050303, intensity: 0.45 },
     moon: { color: 0x8aa4d0, intensity: 0.35, pos: [-6, 5, 1.5], target: [0, 0.5, 0] },
     doorFill: { ...DOOR_FILL, color: 0x7c98c8, intensity: 1.0 },
-    red: { color: 0xff2412, intensity: 4.5, distance: 9, decay: 1.6, flicker: 0.06 },
-    materials: { skin: 0x6c6a5e, metal: 0x585650, wood: 0x34322c, glass: 0x34486c, door: 0x22344e, redLamp: 0xff4030 },
+    red: { color: 0xff2412, intensity: 6, distance: 14, decay: 1.3, flicker: 0.06 },
+    materials: { skin: 0x6c6a5e, metal: 0x585650, wood: 0x34322c, glass: 0x1c2638, door: 0x5a6c88, redLamp: 0xff4030 },
     flash: null,
   },
   c: {
@@ -57,11 +57,11 @@ export const LOOKS = {
     exposure: 1.0,
     background: 0x020306,
     fog: { color: 0x020306, density: 0.06 },
-    hemi: { sky: 0x1a2232, ground: 0x020203, intensity: 0.12 },
+    hemi: { sky: 0x1a2232, ground: 0x020203, intensity: 0.25 },
     moon: { color: 0x7088b0, intensity: 0.15, pos: [-6, 5, 1.5], target: [0, 0.5, 0] },
     doorFill: { ...DOOR_FILL, color: 0x506890, intensity: 0.35 },
     red: { color: 0xff2412, intensity: 0.35, distance: 3, decay: 2, flicker: 0.05 },
-    materials: { skin: 0x646a5c, metal: 0x50544c, wood: 0x30302a, glass: 0x18223a, door: 0x101a2a, redLamp: 0xc02818 },
+    materials: { skin: 0x646a5c, metal: 0x50544c, wood: 0x30302a, glass: 0x101828, door: 0x283448, redLamp: 0xc02818 },
     flash: FLASH,
   },
 };
