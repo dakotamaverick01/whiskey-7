@@ -1,0 +1,34 @@
+// Whiskey 7 — entry point. Wires the core pieces together and runs the frame loop.
+// Every scene part lives in its own file under src/scene/ and follows the module
+// contract in briefs/README.md:  export function create(ctx) -> { update(dt, t) }.
+import { createRenderer } from './core/renderer.js';
+import { createControls } from './core/controls.js';
+import { createPerf } from './core/perf.js';
+import * as cabin from './scene/cabin.js';
+import * as lighting from './scene/lighting.js';
+
+// Scene modules, in the order they are created. Add new parts here.
+const SCENE_MODULES = [cabin, lighting];
+
+const ctx = createRenderer(document.getElementById('app'));
+const modules = SCENE_MODULES.map((m) => m.create(ctx));
+const controls = createControls(ctx, cabin.WALK_BOUNDS);
+const perf = createPerf(ctx);
+
+document.getElementById('go').addEventListener('click', () => {
+  document.getElementById('start').remove();
+  ctx.started = true;
+});
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  const t = now / 1000;
+  controls.update(dt);
+  for (const m of modules) m.update?.(dt, t);
+  ctx.renderer.render(ctx.scene, ctx.camera);
+  perf.update(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
