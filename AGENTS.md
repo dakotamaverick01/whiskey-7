@@ -70,7 +70,8 @@ share. Shared values are **read-only** for everyone except their owner:
   (`{ side, z, role, position }`, role = `trooper` or `jumpmaster`), `material`.
 
 Modules are registered in `SCENE_MODULES` in `src/main.js` (Claude does this). Current order:
-`cabin`, `lighting`, `stick`, `motion`, `sound`.
+`cabin`, `lighting`, `stick`, `motion`, `sound`, `director`.
+- `ctx.lighting` (owner: `lighting.js`): `setLook(id)`, `setJumpLight('off'|'red'|'green')`, `look`.
 
 ## Claude's checks before merging helper work
 - `node tools/check.mjs <ID>` prints PASS.

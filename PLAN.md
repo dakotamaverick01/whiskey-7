@@ -16,6 +16,11 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **Pulled forward from stage 3 (Claude's lane, no overlap with Neon):** the aircraft now rolls,
   bobs and vibrates (`?still` turns it off), and there is live engine drone and door slipstream
   sound (no audio files; mute button top-right).
+- **The whole ride, roughly, is now watchable: add `?story` to the link.** ~4½ minutes: title
+  card, the crossing (moonlight look), cloud, flak (blackout look with flashes and jolts), red
+  light (red look) and the jump commands as captions, sound-off, green light, walk to the door,
+  fade to an end card. The looks turned out to be the story's three acts. The men don't stand
+  or jump yet (stages 5–6). Free roam with the Look button stays the default for now.
 - **Out with helpers:** NEON-002 (sea, clouds, formation outside), NEON-003 (proper seated
   paratrooper figure), GROK-002 (photos, view from the door, the stick at close range).
 - **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
@@ -33,6 +38,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Helpers early and often: Claude leads and reviews, Neon builds, Grok researches (see Workflow). |
 | 4 Dec | Neon has no repo access: briefs are self-contained paste-in prompts; Claude commits Neon's files. |
 | 4 Dec | Stand-in stick pulled forward into stage 1 while helpers work (lighting files untouched). |
+| 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
 Each stage ends with something on the phone. Don't start the next one until the current one is done.

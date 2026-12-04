@@ -234,7 +234,23 @@ export function create(ctx) {
   }
 
   applyLook(LOOKS[getInitialLookId()]);
-  createLookSwitcher(getInitialLookId(), (id) => applyLook(LOOKS[id]));
+  const story = new URLSearchParams(location.search).has('story');
+  if (!story) createLookSwitcher(getInitialLookId(), (id) => applyLook(LOOKS[id]));
+
+  // Control for the story (director.js) — added by Claude. The jump lamp can be off, red or green;
+  // the point light by the panel follows it. Free roam keeps it red, as before.
+  const GREEN = new THREE.Color(0x30ff6a), LAMP_OFF_RED = new THREE.Color(0x1c0806), LAMP_OFF_GREEN = new THREE.Color(0x0a2410);
+  let jumpLight = 'red';
+  const showLamps = () => {
+    if (mats.redLamp) mats.redLamp.color.copy(jumpLight === 'red' ? baseRedLampColor : LAMP_OFF_RED);
+    if (mats.greenLamp) mats.greenLamp.color.copy(jumpLight === 'green' ? GREEN : LAMP_OFF_GREEN);
+    if (jumpLight === 'green') red.color.copy(GREEN); else red.color.setHex(activeLook.red.color);
+  };
+  ctx.lighting = {
+    setLook(id) { if (LOOKS[id]) { applyLook(LOOKS[id]); showLamps(); } },
+    setJumpLight(state) { jumpLight = state; showLamps(); },
+    get look() { return activeLook.id; },
+  };
 
   return {
     update(dt, t) {
@@ -242,7 +258,7 @@ export function create(ctx) {
       // Slight, smooth flicker on the red jump lamp.
       const f = activeLook.red.flicker || 0;
       const wobble = Math.sin(t * 11.3) * 0.5 + Math.sin(t * 6.7 + 1.3) * 0.35 + Math.sin(t * 23.1) * 0.15;
-      red.intensity = activeLook.red.intensity * (1 + f * wobble);
+      red.intensity = jumpLight === 'off' ? 0 : activeLook.red.intensity * (1 + f * wobble);
       updateBlackoutFlash(dt);
     },
   };
