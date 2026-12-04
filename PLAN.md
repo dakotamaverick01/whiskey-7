@@ -5,16 +5,22 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026
-- **Stage:** 1, Setup. Blockout cabin is live and **passed on John's iPhone: steady 59–60 fps**
-  ("looks like a haunting inside a C-47"). Helper workflow rewritten for how Neon really works
-  (paste-in, see Workflow).
-- **Pulled forward from stage 2:** 18 stand-in paratroopers + jumpmaster, seated
-  (`src/scene/stick.js`). Cost: +1 draw call, +6.2k triangles. Needs a phone fps check.
-- **Out with helpers:** NEON-001 (three look presets, now a paste-in prompt) · GROK-001 (references)
-- **Waiting on John:** iPhone model; fps with the stick on the phone (review page); paste
-  NEON-001 into AI Studio and paste the reply back; run GROK-001.
-- **Next:** check Neon's reply → John picks a look → close stage 1 → write stage 2 briefs.
+## Status — updated 4 Dec 2026 (overnight)
+- **Stage 1: done except your pick of look.** Neon's three looks are in (Neon's reply was cut
+  off; Claude finished it). Grok's references are in `reference/cabin-and-night.md`.
+- **Stage 2: built, waiting on your iPhone check.** Real C-47 proportions from Grok's numbers,
+  an open jump door with the night outside, 24 bucket seats, ribs, stringers, jump light box,
+  centreline anchor cable, windows, cockpit door with light leaking round it. The stick sits on
+  the real seats; front seats hold equipment bundles; the starboard seat opposite the door is yours.
+  Start: front of the aisle looking aft. Cost: ~16 draw calls, ~20k triangles.
+- **Pulled forward from stage 3 (Claude's lane, no overlap with Neon):** the aircraft now rolls,
+  bobs and vibrates (`?still` turns it off), and there is live engine drone and door slipstream
+  sound (no audio files; mute button top-right).
+- **Out with helpers:** NEON-002 (sea, clouds, formation outside), NEON-003 (proper seated
+  paratrooper figure), GROK-002 (photos, view from the door, the stick at close range).
+- **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
+  is the motion pleasant or queasy; does the sound work with the ringer off; paste the three briefs.
+- **Next:** wire in NEON-002 and NEON-003 → close stage 2 and 3 → stage 5 run-in.
 
 ## Decisions
 | Date | Decision |
@@ -45,6 +51,7 @@ iPhone model: _(John to fill in)_
 | --- | --- | --- | --- |
 | 4 Dec | Blockout cabin | steady 59–60 | 21 / 3.5k |
 | 4 Dec | + stand-in stick (19 figures) | _(to check)_ | 22 / 9.7k |
+| 4 Dec | Stage 2 cabin + stick + motion + sound | _(to check)_ | 15 / 19.9k |
 
 ## Workflow
 - **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, checks, commits,
@@ -70,8 +77,11 @@ iPhone model: _(John to fill in)_
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
-| NEON-001 looks | Neon | – | – | out (rewritten as paste-in prompt 4 Dec) |
-| GROK-001 references | Grok | – | – | out |
+| NEON-001 looks | Neon | 1 | **Yes:** reply cut off mid-`lighting.js`, no `looks.js`. Claude finished both (~150 lines), then retuned the looks for the new cabin. Lesson: briefs now ask Neon to stop at a clean point and say CONTINUE NEXT. | merged 4 Dec |
+| GROK-001 references | Grok | 1 | none (review note added: modern-manual commands, vague photo links) | merged 4 Dec |
+| NEON-002 outside | Neon | – | – | out |
+| NEON-003 trooper figure | Neon | – | – | out |
+| GROK-002 views & stick | Grok | – | – | out |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked

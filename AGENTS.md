@@ -62,11 +62,15 @@ export function create(ctx) {
 `ctx` holds `THREE`, `renderer`, `scene`, `camera`, `started`, and whatever earlier modules
 share. Shared values are **read-only** for everyone except their owner:
 - `ctx.cabin` (owner: `cabin.js`): `group`, `jumpLightPos`, `doorPos`, `materials`.
+- `ctx.plane` (owner: `renderer.js`): the aircraft group. Cabin, stick, cabin lights and the
+  camera live inside it; `motion.js` rolls and shakes it. The world outside goes in `ctx.scene`.
+- `ctx.motion` (owner: `motion.js`): `intensity` (1 = cruise), `jolt`, `bump(strength)`.
+- `ctx.sound` (owner: `sound.js`): `context` (the AudioContext once started, else null).
 - `ctx.stick` (owner: `stick.js`): `mesh` (one InstancedMesh, 19 seated figures), `seats`
   (`{ side, z, role, position }`, role = `trooper` or `jumpmaster`), `material`.
 
 Modules are registered in `SCENE_MODULES` in `src/main.js` (Claude does this). Current order:
-`cabin`, `lighting`, `stick`.
+`cabin`, `lighting`, `stick`, `motion`, `sound`.
 
 ## Claude's checks before merging helper work
 - `node tools/check.mjs <ID>` prints PASS.
