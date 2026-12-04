@@ -1,15 +1,14 @@
 // The stick — STAGE 2 STAND-INS (plain seated figures, no animation).
 // 18 paratroopers plus a jumpmaster on the bucket-seat benches. Stage 4 turns them into
 // proper paratroopers with idle motion; for now they show scale, crowding and phone cost.
-// Cost: all 19 figures are ONE instanced mesh = one draw call, about 6k triangles.
+// Cost: all 19 figures are ONE instanced mesh = one draw call, about 6k triangles; the bundles one more.
 // Axes as in cabin.js: -Z = cockpit, -X = port (left) side where the door is.
 import * as THREE from 'three';
 
-const SEAT_Y = 0.48;          // top of the bench (cabin.js: bench at 0.45, 0.06 thick)
-const HIP_X = 0.92;           // distance of each man's seat from the centre line
-const PER_SIDE = 9;           // 9 + 9 = 18 troopers
-const FIRST_Z = -3.0, GAP = 0.6;   // seats run from near the cockpit bulkhead towards the tail
-const JUMPMASTER_Z = 2.45;    // port side, last seat before the door: first man out
+// Seating plan on the cabin's 12 + 12 bucket seats (ctx.cabin.seats, index 0 = nearest the cockpit):
+//   seats 0–1 each side: equipment bundles · seats 2–10: troopers (9 + 9 = 18)
+//   port seat 11 (last before the door): the jumpmaster · starboard seat 11: empty — yours.
+const SEAT_TOP = 0.02;        // the figure's origin sits this far above the seat position
 
 // Colours (multiplied by each figure's own tint below).
 const OD = 0x4a4a36, PACK = 0x6b6448, FACE = 0x7a5e4c, BOOT = 0x3a2a1e, HELMET = 0x3f4232;
@@ -62,13 +61,30 @@ function seeded(seed) {
   return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 }
 
+// Canvas equipment bundles strapped on the front seats (one instanced mesh).
+function bundles(ctx, rand) {
+  const list = ctx.cabin.seats.filter((st) => st.index < 2);
+  const geo = new THREE.BoxGeometry(0.34, 0.42, 0.40);
+  geo.translate(0, 0.21, 0);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x55543c, roughness: 0.95 }), list.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+  list.forEach((st, i) => {
+    e.set(0, (rand() - 0.5) * 0.3, (rand() - 0.5) * 0.08);
+    q.setFromEuler(e);
+    sc.set(0.9 + rand() * 0.2, 0.8 + rand() * 0.4, 0.9 + rand() * 0.15);
+    mesh.setMatrixAt(i, m.compose(p.set(st.x * 0.98, st.y + 0.02, st.z), q, sc));
+  });
+  mesh.name = 'bundles';
+  return mesh;
+}
+
 export function create(ctx) {
   const rand = seeded(1944);
   const seats = [];
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < PER_SIDE; i++) seats.push({ side, z: FIRST_Z + i * GAP, role: 'trooper' });
+  for (const st of ctx.cabin.seats) {
+    if (st.index >= 2 && st.index <= 10) seats.push({ side: st.side, z: st.z, x: st.x, y: st.y, role: 'trooper' });
+    if (st.index === 11 && st.side < 0) seats.push({ side: st.side, z: st.z, x: st.x, y: st.y, role: 'jumpmaster' });
   }
-  seats.push({ side: -1, z: JUMPMASTER_Z, role: 'jumpmaster' });
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   const mesh = new THREE.InstancedMesh(buildFigure(), material, seats.length);
@@ -82,7 +98,7 @@ export function create(ctx) {
     // Euler order XYZ: the Z lean (back against the wall) and X tilt act in the figure's own frame.
     e.set((rand() - 0.5) * 0.08, facing + (rand() - 0.5) * 0.25, 0.03 + rand() * 0.06);
     q.setFromEuler(e);
-    p.set(seat.side * HIP_X, SEAT_Y, seat.z);
+    p.set(seat.x, seat.y + SEAT_TOP, seat.z);
     const size = 0.95 + rand() * 0.1;          // men aren't all the same size
     s.set(size, size, size);
     m.compose(p, q, s);
@@ -96,7 +112,7 @@ export function create(ctx) {
   mesh.instanceColor.needsUpdate = true;
   mesh.computeBoundingSphere();
 
-  ctx.scene.add(mesh);
+  ctx.scene.add(mesh, bundles(ctx, rand));
   // Shared with other modules (read-only contract — see AGENTS.md).
   ctx.stick = { mesh, seats, material };
 

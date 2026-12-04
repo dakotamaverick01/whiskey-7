@@ -13,7 +13,10 @@ const SCENE_MODULES = [cabin, lighting, stick];
 
 const ctx = createRenderer(document.getElementById('app'));
 const modules = SCENE_MODULES.map((m) => m.create(ctx));
-const controls = createControls(ctx, cabin.WALK_BOUNDS);
+// ?cam=x,z,yaw,pitch in the address puts you somewhere specific (used for review screenshots).
+const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
+const start = cam?.length >= 3 ? { x: cam[0], z: cam[1], yaw: cam[2], pitch: cam[3] || 0 } : cabin.START;
+const controls = createControls(ctx, cabin.WALK_BOUNDS, start);
 const perf = createPerf(ctx);
 
 document.getElementById('go').addEventListener('click', () => {

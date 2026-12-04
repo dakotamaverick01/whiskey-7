@@ -1,19 +1,22 @@
 // How you move. Phone: left thumb = floating joystick (walk), right thumb = drag to look.
 // Desktop: WASD / arrow keys to walk, mouse drag to look.
 // `bounds` = { minX, maxX, minZ, maxZ } in metres: the walkable floor area.
+// `start` = { x, z, yaw } (optional): where you stand and which way you face at the beginning.
 
 const WALK_SPEED = 1.1;      // metres per second (a careful shuffle in a moving plane)
 const LOOK_SPEED = 0.005;    // radians per pixel dragged
 const JOY_RADIUS = 45;       // pixels of thumb travel for full speed
 const PITCH_LIMIT = 1.3;     // about 75 degrees up or down
 
-export function createControls(ctx, bounds) {
+export function createControls(ctx, bounds, start = {}) {
   const { camera, renderer } = ctx;
   const el = renderer.domElement;
   const base = document.getElementById('joy-base');
   const knob = document.getElementById('joy-knob');
 
-  let yaw = 0, pitch = 0;
+  let yaw = start.yaw ?? 0, pitch = start.pitch ?? 0;
+  if (start.x !== undefined) camera.position.x = start.x;
+  if (start.z !== undefined) camera.position.z = start.z;
   const move = { x: 0, y: 0 };          // joystick vector, -1..1
   let joyId = null, joyX = 0, joyY = 0;
   let lookId = null, lookX = 0, lookY = 0;

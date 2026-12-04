@@ -209,7 +209,7 @@ export function create(ctx) {
       return;
     }
 
-flak : cfg.searchlight;
+    const spec = flash.type === 'flak' ? cfg.flak : cfg.searchlight;
     const k = evalFlashEnvelope(p) * flash.strength;   // 0 .. ~1.3
     const c = Math.min(1, k);
 
