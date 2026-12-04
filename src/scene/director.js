@@ -135,7 +135,13 @@ export function create(ctx) {
 
       if (flak) {                      // random jolts while the flak is up; the looks make the flashes
         flakIn -= dt;
-        if (flakIn <= 0) { ctx.motion?.bump(0.4 + Math.random() * 1.2); flakIn = 1.5 + Math.random() * 4; }
+        if (flakIn <= 0) {
+          const k = 0.4 + Math.random() * 1.2;
+          ctx.motion?.bump(k);
+          ctx.sound?.thump?.(k, Math.random() * 0.2);
+          if (Math.random() < 0.4) ctx.sound?.thump?.(k * 0.5, 0.3 + Math.random() * 0.5);   // a second, further off
+          flakIn = 1.5 + Math.random() * 4;
+        }
       }
       if (task && t >= task.expires) task.done(false);
 
