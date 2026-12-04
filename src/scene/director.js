@@ -14,15 +14,17 @@ const SCRIPT = [
   [105, { motion: 1.8, caption: 'Cloud. The formation loosens.' }],
   [135, { look: 'c', motion: 2.6, flak: true, caption: 'Flak.' }],
   [200, { look: 'b', lamp: 'red', caption: 'Red light. Four minutes.' }],
-  [208, { command: 'STAND UP!' }],
+  [208, { command: 'STAND UP!', standUp: true }],
   [216, { command: 'HOOK UP!' }],
-  [224, { command: 'CHECK EQUIPMENT!' }],
-  [234, { command: 'SOUND OFF FOR EQUIPMENT CHECK!' }],
-  [238, { soundOff: true }],
-  [252, { command: 'STAND IN THE DOOR!' }],
-  [262, { lamp: 'green', command: 'GO!', motion: 2, flak: false, goToDoor: true }],
+  [218, { task: ['Hook up', 'Your static line snaps onto the anchor cable.'] }],
+  [226, { command: 'CHECK EQUIPMENT!' }],
+  [228, { task: ['Check the man in front', 'His static line runs clear over his shoulder. You slap his pack.'] }],
+  [238, { command: 'SOUND OFF FOR EQUIPMENT CHECK!' }],
+  [241, { soundOff: true }],
+  [256, { command: 'STAND IN THE DOOR!' }],
+  [264, { lamp: 'green', command: 'GO!', motion: 2, flak: false, goToDoor: true }],
 ];
-const END_AFTER = 40;        // seconds after the green light before the scene ends anyway
+const END_AFTER = 50;        // seconds after the green light before the scene ends anyway
 
 export function create(ctx) {
   const params = new URLSearchParams(location.search);
@@ -33,10 +35,20 @@ export function create(ctx) {
   const title = el(`position:fixed;left:0;right:0;top:22%;text-align:center;z-index:7;opacity:0;transition:opacity 2s;${font}`);
   const caption = el(`position:fixed;left:8%;right:8%;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;z-index:7;font-size:16px;opacity:0;transition:opacity 1.2s;${font}`);
   const command = el(`position:fixed;left:0;right:0;top:40%;text-align:center;z-index:7;font:700 30px/1.1 Georgia,serif;letter-spacing:.06em;color:#f0e6d0;text-shadow:0 0 12px #000;opacity:0;transition:opacity .25s;pointer-events:none;`);
+  const taskBtn = document.createElement('button');
+  taskBtn.type = 'button';
+  taskBtn.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:max(58px,calc(env(safe-area-inset-bottom) + 46px));z-index:7;' +
+    'min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(240,230,208,.6);background:rgba(0,0,0,.55);' +
+    'color:#f0e6d0;font:17px Georgia,serif;display:none;touch-action:manipulation;';
+  taskBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+  document.body.append(taskBtn);
   const fade = el('position:fixed;inset:0;background:#000;z-index:8;opacity:0;transition:opacity 2.5s;pointer-events:none;');
   const end = el(`position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;padding:8%;text-align:center;${font}font-size:17px;line-height:1.6;`);
 
   let t = Number(params.get('t')) || 0, next = 0, timers = [];
+  let task = null;                         // { done, expires } while a tap prompt is showing
+  const bounds = ctx.cabin.walkBounds, openMaxZ = bounds.maxZ;
+  let following = false;                   // true once the stick stands: you stay behind the last man
   let flak = false, flakIn = 2, greenAt = null, ended = false;
   const later = (sec, fn) => timers.push([t + sec, fn]);
 
@@ -44,6 +56,28 @@ export function create(ctx) {
     node.textContent = text; node.style.opacity = '1';
     if (seconds) later(seconds, () => { node.style.opacity = '0'; });
   };
+
+  // A small job for you: a button to tap. If you don't, the story carries on after a few seconds.
+  function offerTask(label, response, onDone, seconds = 7) {
+    taskBtn.textContent = label; taskBtn.style.display = 'block';
+    const done = (tapped) => {
+      if (!task) return;
+      task = null; taskBtn.style.display = 'none';
+      if (tapped && response) show(caption, response, 5);
+      onDone?.(tapped);
+    };
+    task = { done, expires: t + seconds };
+    taskBtn.onclick = () => { ctx.motion?.bump(0.15); done(true); };
+  }
+
+  function soundOff() {
+    // Sound-off runs from the back of the stick forward, and you are the back: you start it.
+    const calls = ['Nineteen OK!', 'Eighteen OK!', 'Seventeen OK!', '…', 'Three OK!', 'Two OK!', 'One OK!', 'Stick OK!'];
+    offerTask('Sound off: "Twenty OK!"', null, (tapped) => {
+      if (tapped) show(command, 'TWENTY OK!', 1.1);
+      calls.forEach((c, i) => later(1.2 + i * 1.2, () => show(command, c, 1.0)));
+    }, 4);
+  }
 
   function run(step) {
     if (step.look) ctx.lighting?.setLook(step.look);
@@ -59,12 +93,10 @@ export function create(ctx) {
     }
     if (step.caption) show(caption, step.caption, 8);
     if (step.command) { show(command, step.command, 3); ctx.motion?.bump(0.3); }
-    if (step.soundOff) {
-      // Sound-off runs from the back of the stick forward; you are in it.
-      const calls = ['Eighteen OK!', 'Seventeen OK!', 'Sixteen OK!', '…', 'Three OK!', 'Two OK!', 'One OK!', 'Stick OK!'];
-      calls.forEach((c, i) => later(i * 1.3, () => show(command, c, 1.1)));
-    }
-    if (step.goToDoor) { greenAt = t; later(3.5, () => show(caption, 'Go to the door.', 10)); }
+    if (step.standUp) { ctx.stick?.standUp?.(); following = true; }
+    if (step.task) offerTask(step.task[0], step.task[1]);
+    if (step.soundOff) soundOff();
+    if (step.goToDoor) { greenAt = t; ctx.stick?.go?.(); later(3, () => show(caption, 'Follow the stick to the door.', 10)); }
   }
 
   function finish() {
@@ -90,7 +122,7 @@ export function create(ctx) {
   // Skipping ahead (?t=…): apply every step already passed, quietly.
   while (next < SCRIPT.length && SCRIPT[next][0] < t) {
     const step = { ...SCRIPT[next][1] };
-    delete step.caption; delete step.command; delete step.title; delete step.soundOff;
+    delete step.caption; delete step.command; delete step.title; delete step.soundOff; delete step.task;
     run(step); next++;
   }
 
@@ -105,9 +137,21 @@ export function create(ctx) {
         flakIn -= dt;
         if (flakIn <= 0) { ctx.motion?.bump(0.4 + Math.random() * 1.2); flakIn = 1.5 + Math.random() * 4; }
       }
+      if (task && t >= task.expires) task.done(false);
+
+      // While the stick is standing you're the last man: you can't walk through the line.
+      if (following) {
+        const left = ctx.stick?.remaining?.() ?? 0;
+        const target = left > 0 ? Math.min(openMaxZ, ctx.stick.lastZ() - 0.45) : openMaxZ;
+        if (left === 0) bounds.minX = -0.65;          // the line is gone: you can step right up to the door
+        bounds.maxZ += (target - bounds.maxZ) * Math.min(1, dt * 2.5);
+        if (bounds.maxZ < bounds.minZ) bounds.maxZ = bounds.minZ;
+      }
+
       if (greenAt !== null) {
         const door = ctx.cabin.doorPos, cam = ctx.camera.position;
-        if (Math.hypot(cam.x - door.x, cam.z - door.z) < 1.0 || t - greenAt > END_AFTER) finish();
+        const clear = (ctx.stick?.remaining?.() ?? 0) === 0;
+        if ((clear && Math.hypot(cam.x - door.x, cam.z - door.z) < 1.2) || t - greenAt > END_AFTER) finish();
       }
     },
   };

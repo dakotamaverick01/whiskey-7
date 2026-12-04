@@ -45,7 +45,7 @@ export const LOOKS = {
     exposure: 1.0,
     background: 0x060810,
     fog: { color: 0x140506, density: 0.05 },
-    hemi: { sky: 0x3a3048, ground: 0x050303, intensity: 0.45 },
+    hemi: { sky: 0x3a3048, ground: 0x050303, intensity: 0.9 },
     moon: { color: 0x8aa4d0, intensity: 0.35, pos: [-6, 5, 1.5], target: [0, 0.5, 0] },
     doorFill: { ...DOOR_FILL, color: 0x7c98c8, intensity: 1.0 },
     red: { color: 0xff2412, intensity: 6, distance: 14, decay: 1.3, flicker: 0.06 },
