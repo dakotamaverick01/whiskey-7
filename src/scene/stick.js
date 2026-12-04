@@ -1,0 +1,104 @@
+// The stick — STAGE 2 STAND-INS (plain seated figures, no animation).
+// 18 paratroopers plus a jumpmaster on the bucket-seat benches. Stage 4 turns them into
+// proper paratroopers with idle motion; for now they show scale, crowding and phone cost.
+// Cost: all 19 figures are ONE instanced mesh = one draw call, about 6k triangles.
+// Axes as in cabin.js: -Z = cockpit, -X = port (left) side where the door is.
+import * as THREE from 'three';
+
+const SEAT_Y = 0.48;          // top of the bench (cabin.js: bench at 0.45, 0.06 thick)
+const HIP_X = 0.92;           // distance of each man's seat from the centre line
+const PER_SIDE = 9;           // 9 + 9 = 18 troopers
+const FIRST_Z = -3.0, GAP = 0.6;   // seats run from near the cockpit bulkhead towards the tail
+const JUMPMASTER_Z = 2.45;    // port side, last seat before the door: first man out
+
+// Colours (multiplied by each figure's own tint below).
+const OD = 0x4a4a36, PACK = 0x6b6448, FACE = 0x7a5e4c, BOOT = 0x3a2a1e, HELMET = 0x3f4232;
+
+// One figure, sitting, facing +X. Origin = the middle of the seat under him.
+// Each part: [geometry, colour, x, y, z].
+function figureParts() {
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const parts = [
+    [box(0.22, 0.58, 0.36), OD, 0, 0.31, 0],             // torso
+    [box(0.15, 0.42, 0.32), PACK, -0.18, 0.36, 0],       // main parachute on his back
+    [box(0.10, 0.18, 0.28), PACK, 0.16, 0.30, 0],        // reserve parachute on his chest
+    [new THREE.SphereGeometry(0.095, 8, 6), FACE, 0.02, 0.74, 0],      // head
+    [new THREE.SphereGeometry(0.125, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), HELMET, 0.01, 0.76, 0], // helmet
+  ];
+  for (const s of [-1, 1]) {
+    parts.push(
+      [box(0.42, 0.14, 0.14), OD, 0.21, 0.07, s * 0.10],   // thigh
+      [box(0.13, 0.46, 0.13), OD, 0.40, -0.21, s * 0.10],  // shin
+      [box(0.24, 0.08, 0.12), BOOT, 0.45, -0.44, s * 0.10], // boot (sole on the floor)
+      [box(0.10, 0.30, 0.10), OD, 0.02, 0.43, s * 0.22],   // upper arm
+      [box(0.30, 0.08, 0.09), OD, 0.16, 0.15, s * 0.17],   // forearm resting on the thigh
+    );
+  }
+  return parts;
+}
+
+// Join the parts into one geometry with a colour per vertex (so one draw call per figure type).
+function buildFigure() {
+  const pos = [], nor = [], col = [];
+  const c = new THREE.Color();
+  for (const [geo, colour, x, y, z] of figureParts()) {
+    geo.translate(x, y, z);
+    const g = geo.toNonIndexed();
+    pos.push(...g.attributes.position.array);
+    nor.push(...g.attributes.normal.array);
+    c.set(colour).convertSRGBToLinear();
+    for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+    geo.dispose(); g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return out;
+}
+
+// Small repeatable random numbers, so the figures look the same on every visit.
+function seeded(seed) {
+  return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+}
+
+export function create(ctx) {
+  const rand = seeded(1944);
+  const seats = [];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < PER_SIDE; i++) seats.push({ side, z: FIRST_Z + i * GAP, role: 'trooper' });
+  }
+  seats.push({ side: -1, z: JUMPMASTER_Z, role: 'jumpmaster' });
+
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mesh = new THREE.InstancedMesh(buildFigure(), material, seats.length);
+  mesh.name = 'stick';
+
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3();
+  const s = new THREE.Vector3(1, 1, 1), tint = new THREE.Color();
+  seats.forEach((seat, i) => {
+    // Port men face +X (towards the aisle), starboard men face -X. A little slouch and turn each.
+    const facing = seat.side < 0 ? 0 : Math.PI;
+    // Euler order XYZ: the Z lean (back against the wall) and X tilt act in the figure's own frame.
+    e.set((rand() - 0.5) * 0.08, facing + (rand() - 0.5) * 0.25, 0.03 + rand() * 0.06);
+    q.setFromEuler(e);
+    p.set(seat.side * HIP_X, SEAT_Y, seat.z);
+    const size = 0.95 + rand() * 0.1;          // men aren't all the same size
+    s.set(size, size, size);
+    m.compose(p, q, s);
+    mesh.setMatrixAt(i, m);
+    // Slight shade differences; the jumpmaster a touch lighter so you can pick him out for now.
+    const k = seat.role === 'jumpmaster' ? 1.35 : 0.9 + rand() * 0.2;
+    mesh.setColorAt(i, tint.setRGB(k, k, k * 0.97));
+    seat.position = p.clone();
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+
+  ctx.scene.add(mesh);
+  // Shared with other modules (read-only contract — see AGENTS.md).
+  ctx.stick = { mesh, seats, material };
+
+  return { update() {} };
+}

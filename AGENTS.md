@@ -1,26 +1,49 @@
 # Rules for AI helpers working on Whiskey 7
 
-Read this before any task. Claude is the lead on this project: it writes the task briefs,
-reviews the work, merges it and is accountable for what lands on `main`. You get **one brief at a time** from `briefs/`. Do exactly that
+Claude is the lead on this project: it writes the task briefs, checks the work, commits it and is
+accountable for what lands on `main`. Helpers get **one brief at a time** and do exactly that
 brief and nothing more.
 
-## What the project is
-A short, phone-first 3D web scene: riding inside the C-47 "Whiskey 7" with a stick of
-paratroopers on the night of 5–6 June 1944, ending at the jump. Plain JavaScript + Three.js
-(loaded from a CDN, no build step), hosted on GitHub Pages. Atmosphere and visuals are the
-point. It must run smoothly on an iPhone.
+## How helpers actually work (paste-in route)
+Neon runs in **Google AI Studio on John's phone. It has no access to this repo**: it can't
+read files, run commands, take screenshots or push. So:
+
+1. **Claude** writes the brief in `briefs/` as a **self-contained prompt**: everything Neon needs
+   is inside it (the project summary, these rules, the module contract, the current contents of
+   any file it must change, and the facts it needs about other files). Never "see file X".
+   One small, fenced task per prompt; aim for under ~400 lines of prompt.
+2. **John** opens the brief's raw link on his phone, copies all of it, and pastes it into
+   AI Studio as a new chat.
+3. **Neon** replies with the **complete contents of every file it changed**, one code block per
+   file with the path on the line above it, then five lines max of notes. No diffs, no "rest
+   unchanged" shortcuts.
+4. **John** copies Neon's whole reply and pastes it to Claude ("Neon's reply to NEON-001").
+5. **Claude** puts the files on the brief's branch (e.g. `neon/001-looks`), runs
+   `node tools/check.mjs NEON-001`, takes the screenshots and readouts at 844×390 with
+   `tools/shoot.mjs`, reviews, and then either commits and merges, or writes a numbered fix list
+   as a **new self-contained follow-up prompt** (e.g. `NEON-001b`, which contains Neon's own file
+   as it stands now). John tests the merged result on the iPhone via the live link.
+
+Grok works the same way if it can't reach the repo: paste the brief in, paste the reply back.
+
+## Writing a Neon prompt (Claude's checklist)
+- Starts with a line telling John where to copy from, and a line Neon sees first:
+  "You have no access to the project files; everything you need is below."
+- Includes: goal, allowed files, the hard rules below, the module contract, the current code of
+  every allowed file that already exists, and the budget with the **current** numbers.
+- Ends with the exact reply format (full files in code blocks, path above each, ≤ 5 lines of notes).
+- Keeps the `## Allowed files` section with backticked paths: `tools/check.mjs` reads it.
 
 ## Hard rules (the check script enforces most of these)
 1. **Touch only the files your brief lists under "Allowed files".** If you think another file
-   needs changing, say so in your hand-back note instead of changing it.
+   needs changing, say so in your notes instead of changing it.
 2. **No new libraries, frameworks, build tools or package.json.** Imports may only be `three`,
-   `three/addons/...`, or relative paths (`./`, `../`).
+   `three/addons/...`, or relative paths (`./`, `../`). Three.js version: r169.
 3. **Small files.** Each `.js` file stays under 15 KB. If it grows past that, split it into a
    second module, and only if the brief allows a new file.
 4. **Follow the module contract** (below). Don't change `src/main.js` or `src/core/` unless the
    brief says so.
-5. **Stay inside the performance budget** stated in the brief. Measure it with the on-screen
-   readout (top left: fps, draw calls, triangles).
+5. **Stay inside the performance budget** stated in the brief.
 6. **Original content and real history only.** No copied 3D models, textures or sounds unless the
    brief names a source and its licence. No film or game assets. No gore.
 7. **Don't "improve" things outside the brief**, however tempting. Small and finished beats big
@@ -39,17 +62,14 @@ export function create(ctx) {
 `ctx` holds `THREE`, `renderer`, `scene`, `camera`, `started`, and whatever earlier modules
 share. Shared values are **read-only** for everyone except their owner:
 - `ctx.cabin` (owner: `cabin.js`): `group`, `jumpLightPos`, `doorPos`, `materials`.
+- `ctx.stick` (owner: `stick.js`): `mesh` (one InstancedMesh, 19 seated figures), `seats`
+  (`{ side, z, role, position }`, role = `trooper` or `jumpmaster`), `material`.
 
-Modules are registered in `SCENE_MODULES` in `src/main.js` (Claude does this).
+Modules are registered in `SCENE_MODULES` in `src/main.js` (Claude does this). Current order:
+`cabin`, `lighting`, `stick`.
 
-## How to work and hand back
-1. Work on a branch named in the brief, e.g. `neon/001-looks`.
-2. Before handing back, run `node tools/check.mjs NEON-001` (your brief's id) and fix
-   everything until it prints **PASS**.
-3. Open a pull request (or, if you can't, send a zip of the changed files) containing:
-   - the check script output,
-   - one screenshot per thing the brief asks to see, at 844×390 (phone held sideways),
-   - the fps / draw calls / triangles readout from each screenshot,
-   - five lines max: what you did, and anything you're unsure about.
-4. Claude reviews and either merges, sends back a numbered list, or makes the repair itself.
-   If you get a list, fix exactly that list and nothing else.
+## Claude's checks before merging helper work
+- `node tools/check.mjs <ID>` prints PASS.
+- `node tools/shoot.mjs . /tmp/<id>` runs with no page errors; screenshots match the brief.
+- Draw calls and triangles within budget (headless fps means nothing; fps is judged on the iPhone).
+- Log the round in the plan's helper log, including any repair Claude made.

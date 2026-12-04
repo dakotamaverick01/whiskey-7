@@ -6,12 +6,15 @@ Whiskey 7's cabin with the stick, from the Channel crossing through the flak to 
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
 ## Status — updated 4 Dec 2026
-- **Stage:** 1, Setup. Repo, live link, plan and review page are up. Blockout cabin with
-  joystick + look controls and an fps readout is live.
-- **Out with helpers:** NEON-001 (three look presets) · GROK-001 (cabin + night references)
-- **Waiting on John:** test the live link on the iPhone and note the fps line + iPhone model on
-  the review page; run NEON-001 and GROK-001.
-- **Next:** review NEON-001 → John picks a look → close stage 1 → write stage 2 briefs.
+- **Stage:** 1, Setup. Blockout cabin is live and **passed on John's iPhone: steady 59–60 fps**
+  ("looks like a haunting inside a C-47"). Helper workflow rewritten for how Neon really works
+  (paste-in, see Workflow).
+- **Pulled forward from stage 2:** 18 stand-in paratroopers + jumpmaster, seated
+  (`src/scene/stick.js`). Cost: +1 draw call, +6.2k triangles. Needs a phone fps check.
+- **Out with helpers:** NEON-001 (three look presets, now a paste-in prompt) · GROK-001 (references)
+- **Waiting on John:** iPhone model; fps with the stick on the phone (review page); paste
+  NEON-001 into AI Studio and paste the reply back; run GROK-001.
+- **Next:** check Neon's reply → John picks a look → close stage 1 → write stage 2 briefs.
 
 ## Decisions
 | Date | Decision |
@@ -22,11 +25,13 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Ends at the door (canopy crack, fade to black). The descent over Sainte-Mère-Église is parked. |
 | 4 Dec | ~5 minutes long, not 10. |
 | 4 Dec | Helpers early and often: Claude leads and reviews, Neon builds, Grok researches (see Workflow). |
+| 4 Dec | Neon has no repo access: briefs are self-contained paste-in prompts; Claude commits Neon's files. |
+| 4 Dec | Stand-in stick pulled forward into stage 1 while helpers work (lighting files untouched). |
 
 ## Stages
 Each stage ends with something on the phone. Don't start the next one until the current one is done.
 1. **Setup + look.** Repo, live link, plan, review page, blockout, controls. *Done when* the look is picked from NEON-001 and the references from GROK-001 are in.
-2. **The cabin + stand-ins.** Real C-47 interior (benches, ribs, door, jump lights, anchor line, bulkhead) **plus 18 plain stand-in figures**. *Done when* John's iPhone holds the budget with all of it.
+2. **The cabin + stand-ins.** Real C-47 interior (benches, ribs, door, jump lights, anchor line, bulkhead) **plus 18 plain stand-in figures** (stand-ins already in, 4 Dec). *Done when* John's iPhone holds the budget with all of it.
 3. **The night outside.** Moonlit sea and coast, cloud banks, formation C-47s with lights, engine drone and vibration.
 4. **The stick.** The stand-ins become paratroopers with idle motion; jumpmaster; a few lines.
 5. **The run-in.** Flak, tracers, searchlights, the plane bucks; red light; stand up, hook up, sound off.
@@ -34,22 +39,43 @@ Each stage ends with something on the phone. Don't start the next one until the 
 
 ## Phone budget (checked on the iPhone every stage)
 fps ≥ 50 typical and ≥ 30 worst · draw calls ≤ 150 · triangles ≤ 300k · total download ≤ 15 MB · each JS file ≤ 15 KB.
-iPhone model: _(John to fill in)_ · Last measured: _(not yet)_
+iPhone model: _(John to fill in)_
+
+| Date | Build | iPhone fps | Draws / tris (start view) |
+| --- | --- | --- | --- |
+| 4 Dec | Blockout cabin | steady 59–60 | 21 / 3.5k |
+| 4 Dec | + stand-in stick (19 figures) | _(to check)_ | 22 / 9.7k |
 
 ## Workflow
-- **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, reviews, merges, keeps this plan current, and is **accountable for everything that lands on `main`**. Repairs: by default fixes go back to the helper as a numbered list (it spends its usage, not Claude's). Claude repairs directly when that's quicker than another round, when the problem is in the foundation (core code, module contract, performance), or after two rounds. Every Claude repair is logged below, so we learn which tasks are worth delegating.
-- **Neon:** builds. One brief at a time, only the files it lists, on its own branch; must pass `node tools/check.mjs <ID>` and hand back screenshots and fps numbers. Rules: `AGENTS.md`.
-- **Grok:** research and second opinions. Writes `reference/*.md`, no code.
-- **John:** pastes briefs to Neon/Grok ("Do briefs/NEON-001 in github.com/dakotamaverick01/whiskey-7, following AGENTS.md"), tests on the iPhone, notes go in the review page.
+- **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, checks, commits,
+  keeps this plan current, and is **accountable for everything that lands on `main`**. Repairs:
+  by default fixes go back to the helper as a numbered list in a follow-up prompt (it spends its
+  usage, not Claude's). Claude repairs directly when that's quicker than another round, when the
+  problem is in the foundation (core code, module contract, performance), or after two rounds.
+  Every Claude repair is logged below.
+- **Neon (Google AI Studio on John's phone, no repo access):** builds. Each brief is a
+  **self-contained prompt**: everything Neon needs is pasted in, including current code. Neon
+  replies with complete files. Rules and Claude's prompt checklist: `AGENTS.md`.
+- **Grok:** research and second opinions. Writes `reference/*.md`, no code. Same paste-in route
+  if it can't reach the repo.
+- **John:** the courier and the tester.
+  1. Open the brief's raw link (Claude gives it), select all, copy, paste into a new AI Studio chat.
+  2. Copy Neon's whole reply, paste it to Claude: "Neon's reply to NEON-001".
+  3. Claude checks it (`tools/check.mjs`), screenshots it (`tools/shoot.mjs`), commits and
+     merges, or sends a follow-up prompt. John tests the live link on the iPhone and notes go
+     in the review page.
 - Neon and Grok can run at the same time; two Neon tasks can too if their allowed files don't overlap.
 - Anything new ("let's also add…") goes in *Parked* below and gets decided the next day, not mid-stage.
 
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
-| NEON-001 looks | Neon | – | – | out |
+| NEON-001 looks | Neon | – | – | out (rewritten as paste-in prompt 4 Dec) |
 | GROK-001 references | Grok | – | – | out |
+| Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
 - Parachute descent over Sainte-Mère-Église (possible stage 7 after shipping).
 - Tilt-the-phone-to-look option.
+- You can walk through the seated men's boots (they reach into the aisle, as in the real plane).
+  Narrow the walk area or add simple collision in stage 2 or 4.
