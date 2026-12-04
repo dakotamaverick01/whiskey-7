@@ -27,8 +27,9 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   for both poses. NEON-004 (flak, tracers, searchlights outside) is written and queued after NEON-002.
 - **NEON-002 merged:** moonlit sea with a glitter path, drifting cloud, and eight C-47s in formation with blue lights and exhaust glow, seen through the door and windows.
 - **NEON-003 merged:** proper paratroopers, seated (helmet with netting, Mae West, reserve, Griswold bag between the knees) and standing hooked up, right hand on the static line.
-- **Out with helpers:** NEON-004 (flak, tracers, searchlights outside) and GROK-002 (photos,
-  view from the door, the stick at close range).
+- **NEON-004 merged:** flak bursts with drifting smoke, tracer streams and sweeping searchlights outside during the flak act.
+- **GROK-002 filed** (`reference/views-and-stick.md`): formation now trails behind us (Whiskey 7 led its serial); moon lowered to ~22°.
+- **Out with helpers:** nothing. Next briefs wait for John's notes on the full ride.
 - **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
   is the motion pleasant or queasy; does the sound work with the ringer off; paste the three briefs.
 - **Next:** wire in NEON-002 and NEON-003 → close stage 2 and 3 → stage 5 run-in.
@@ -93,8 +94,8 @@ iPhone model: _(John to fill in)_
 | GROK-001 references | Grok | 1 | none (review note added: modern-manual commands, vague photo links) | merged 4 Dec |
 | NEON-002 outside | Neon | 1 (2nd chat; 1st got NEON-001 by mistake) | Minor: split the 29 KB file into four files under 15 KB, registered the module. Code itself unchanged. Excellent work: +4 draw calls, ~6k triangles. | merged 4 Dec |
 | NEON-003 trooper figure (seated + standing) | Neon | 1 | Minor: wired both poses into `stick.js` (old box men kept behind `?boxmen`). Code unchanged. ~1,500 triangles per pose vs 1,200 asked; accepted (scene total ~61k of 300k). | merged 4 Dec |
-| NEON-004 flak outside | Neon | – | – | ready to run |
-| GROK-002 views & stick | Grok | – | – | out |
+| NEON-004 flak outside | Neon | 1 | none: registered the module only. 14.8 KB, +3 draw calls. Bursts, smoke, tracers and sweeping searchlights all work with the story's hooks. | merged 4 Dec |
+| GROK-002 views & stick | Grok | 1 | none. Led to two fixes by Claude: formation moved behind us (W7 led its serial), moon lowered to ~22°. | merged 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked

@@ -1,7 +1,7 @@
 // Shared helpers for the outside world (NEON-002): random numbers, constants, the two textures.
 export const SPEED = 65; // m/s toward -Z (world slides toward +Z)
 export const SEA_Y = -150;
-export const MOON_RAW = [-300, 230, -90];
+export const MOON_RAW = [-300, 130, -90];   // ~22° elevation (GROK-002); Claude
 
 export function makeRng(seed) {
   let s = seed >>> 0;

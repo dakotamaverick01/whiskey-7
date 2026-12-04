@@ -154,7 +154,7 @@ export function nightDome(material) {
   dome.position.y = 1;
   const moon = new THREE.Mesh(new THREE.CircleGeometry(9, 24),
     new THREE.MeshBasicMaterial({ color: 0xe8ecf4, fog: false }));
-  moon.position.set(-300, 230, -90);
+  moon.position.set(-300, 130, -90);   // ~22° up, port side ahead (GROK-002: ~20–23° at 01:19 DBST)
   moon.lookAt(0, 1, 0);
   dome.add(moon);
   return dome;
