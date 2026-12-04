@@ -155,15 +155,18 @@ function buildC47Geometry(THREE) {
 // 3. Formation: 8 C-47s in loose "V of Vs" (1 draw call hulls + 1 draw call lights/exhausts).
 export function buildFormation(THREE, moonDir) {
   // [x, y, z] relative to Whiskey 7 (flying toward -Z); 7 port, 1 starboard trail.
+  // Whiskey 7 LED its serial (GROK-002), so nothing flies ahead of us. Nine-ship "V of Vs":
+  // wingmen ~100 ft back and out, element leaders ~200 ft back and out, loosened ×1.3 for night.
+  // [x, y, z] relative to Whiskey 7 (flying toward -Z). Slots adjusted by Claude.
   const slots = [
-    [-44, 3, -24],   // Lead V leader (ahead-port)
-    [-86, -2, 6],    // Lead V port wingman (beam door)
-    [-62, -9, 54],   // V2 leader (port-aft hero)
-    [-112, -13, 84], // V2 port wingman
-    [-24, -6, 94],   // V2 starboard wingman
-    [-158, 9, -8],   // V3 leader (far port)
-    [-214, 6, 36],   // V3 port wingman
-    [74, 6, 46],     // Starboard-aft trail ship
+    [-40, -2, 40],    // our port wingman (right outside the jump door, aft)
+    [40, 2, 40],      // our starboard wingman
+    [-80, -5, 80],    // port element leader
+    [-120, -8, 120],  // its port wingman
+    [-40, -7, 120],   // its starboard wingman
+    [80, -3, 80],     // starboard element leader
+    [40, -5, 120],    // its port wingman
+    [120, -6, 120],   // its starboard wingman
   ];
 
   const rand = makeRng(10182);
