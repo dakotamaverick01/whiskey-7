@@ -20,6 +20,13 @@ export function createRenderer(container) {
   camera.position.set(0, 1.6, 3.2);
   camera.rotation.order = 'YXZ';
 
+  // The aircraft: everything that moves with the plane (cabin, stick, cabin lights, and you).
+  // motion.js rolls and shakes this group; the world outside stays put.
+  const plane = new THREE.Group();
+  plane.name = 'plane';
+  plane.add(camera);
+  scene.add(plane);
+
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
@@ -29,5 +36,5 @@ export function createRenderer(container) {
   window.addEventListener('resize', resize);
   resize();
 
-  return { THREE, renderer, scene, camera, started: false };
+  return { THREE, renderer, scene, camera, plane, started: false };
 }

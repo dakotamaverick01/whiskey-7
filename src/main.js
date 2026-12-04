@@ -7,9 +7,11 @@ import { createPerf } from './core/perf.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
+import * as motion from './scene/motion.js';
+import * as sound from './scene/sound.js';
 
 // Scene modules, in the order they are created. Add new parts here.
-const SCENE_MODULES = [cabin, lighting, stick];
+const SCENE_MODULES = [cabin, lighting, stick, motion, sound];
 
 const ctx = createRenderer(document.getElementById('app'));
 const modules = SCENE_MODULES.map((m) => m.create(ctx));

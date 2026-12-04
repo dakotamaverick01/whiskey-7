@@ -112,7 +112,7 @@ export function create(ctx) {
   mesh.instanceColor.needsUpdate = true;
   mesh.computeBoundingSphere();
 
-  ctx.scene.add(mesh, bundles(ctx, rand));
+  ctx.plane.add(mesh, bundles(ctx, rand));
   // Shared with other modules (read-only contract — see AGENTS.md).
   ctx.stick = { mesh, seats, material };
 
