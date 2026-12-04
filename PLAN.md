@@ -27,8 +27,8 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   for both poses. NEON-004 (flak, tracers, searchlights outside) is written and queued after NEON-002.
 - **NEON-002 merged:** moonlit sea with a glitter path, drifting cloud, and eight C-47s in formation with blue lights and exhaust glow, seen through the door and windows.
 - **NEON-003 merged:** proper paratroopers, seated (helmet with netting, Mae West, reserve, Griswold bag between the knees) and standing hooked up, right hand on the static line.
-- **Out with helpers:** NEON-004 (flak outside), and still (proper seated
-  paratrooper figure), GROK-002 (photos, view from the door, the stick at close range).
+- **Out with helpers:** NEON-004 (flak, tracers, searchlights outside) and GROK-002 (photos,
+  view from the door, the stick at close range).
 - **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
   is the motion pleasant or queasy; does the sound work with the ringer off; paste the three briefs.
 - **Next:** wire in NEON-002 and NEON-003 → close stage 2 and 3 → stage 5 run-in.
