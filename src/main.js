@@ -6,9 +6,10 @@ import { createControls } from './core/controls.js';
 import { createPerf } from './core/perf.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
+import * as stick from './scene/stick.js';
 
 // Scene modules, in the order they are created. Add new parts here.
-const SCENE_MODULES = [cabin, lighting];
+const SCENE_MODULES = [cabin, lighting, stick];
 
 const ctx = createRenderer(document.getElementById('app'));
 const modules = SCENE_MODULES.map((m) => m.create(ctx));
