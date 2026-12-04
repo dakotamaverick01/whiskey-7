@@ -83,7 +83,7 @@ export function create(ctx) {
     if (step.look) ctx.lighting?.setLook(step.look);
     if (step.lamp) ctx.lighting?.setJumpLight(step.lamp);
     if (step.motion !== undefined && ctx.motion) ctx.motion.intensity = step.motion;
-    if (step.flak !== undefined) flak = step.flak;
+    if (step.flak !== undefined) { flak = step.flak; ctx.flakFx?.setActive(flak); }
     if (step.title) {
       title.innerHTML = '';
       const a = document.createElement('div'); a.textContent = step.title[0]; a.style.cssText = 'font-size:24px;letter-spacing:.08em;';
@@ -139,6 +139,7 @@ export function create(ctx) {
           const k = 0.4 + Math.random() * 1.2;
           ctx.motion?.bump(k);
           ctx.sound?.thump?.(k, Math.random() * 0.2);
+          ctx.flakFx?.burst(k);                     // the visible burst outside (flak.js, NEON-004)
           if (Math.random() < 0.4) ctx.sound?.thump?.(k * 0.5, 0.3 + Math.random() * 0.5);   // a second, further off
           flakIn = 1.5 + Math.random() * 4;
         }
