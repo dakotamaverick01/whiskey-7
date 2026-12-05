@@ -8,10 +8,37 @@ const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/
 const PROOF_URL = 'assets/men/proof-man.glb';
 const MOCK_URL = 'assets/men/trooper_mock.glb';
 
-const ALBEDO_SCALE = 0.36; // matches stick.js linear albedo range so he isn't brighter than neighbours
+// Per-material linear tone multipliers (aligns Blender palette with trooper2-parts.js cabin values,
+// removing the reddish/warm bias and keeping helmet/canvas readable in dim cabin light).
+const MAT_TONE = {
+  w7_suit: [0.46, 0.50, 0.52],
+  w7_webbing: [0.58, 0.62, 0.66],
+  w7_canvas: [0.76, 0.82, 0.84],
+  w7_helmet: [1.35, 1.48, 1.48],
+  w7_net: [0.50, 0.58, 0.58],
+  w7_leather: [0.58, 0.64, 0.70],
+  w7_skin: [0.16, 0.20, 0.22],
+  w7_metal: [2.20, 2.30, 2.30],
+  w7_wood: [0.55, 0.62, 0.68],
+  w7_white: [0.38, 0.38, 0.38],
+};
+
+// Per-material rim-light weights matching trooper2-parts.js R presets (so helmet & straps catch rim light).
+const MAT_RIM = {
+  w7_helmet: 0.96,
+  w7_net: 0.74,
+  w7_metal: 1.20,
+  w7_webbing: 0.68,
+  w7_canvas: 0.48,
+  w7_suit: 0.30,
+  w7_leather: 0.14,
+  w7_skin: 0.01,
+  w7_wood: 0.25,
+  w7_white: 0.48,
+};
 
 // Merge all meshes in a loaded GLTF scene into one BufferGeometry with linear vertex colours
-// (material base colour * vertex colour if present) so the whole man renders in 1 draw call.
+// and per-vertex rim weights so the whole man renders in 1 draw call in the same cabin light.
 function mergeToVertexColoredGeometry(root) {
   root.updateMatrixWorld(true);
   const meshes = [];
@@ -26,14 +53,22 @@ function mergeToVertexColoredGeometry(root) {
     const count = g.attributes.position.count;
     totalVerts += count;
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
-    parts.push({ geo: g, count, color: mat?.color ? mat.color.clone() : new THREE.Color(0xffffff) });
+    const baseName = (mat?.name || '').split('.')[0];
+    parts.push({
+      geo: g,
+      count,
+      color: mat?.color ? mat.color.clone() : new THREE.Color(0xffffff),
+      tone: MAT_TONE[baseName] || [0.75, 0.78, 0.78],
+      rim: MAT_RIM[baseName] ?? 0.30,
+    });
   }
 
   const pos = new Float32Array(totalVerts * 3);
   const nor = new Float32Array(totalVerts * 3);
   const col = new Float32Array(totalVerts * 3);
+  const rimAttr = new Float32Array(totalVerts);
   let off = 0;
-  for (const { geo, count, color } of parts) {
+  for (const { geo, count, color, tone, rim } of parts) {
     pos.set(geo.attributes.position.array, off * 3);
     nor.set(geo.attributes.normal.array, off * 3);
     const vc = geo.attributes.color;
@@ -42,9 +77,10 @@ function mergeToVertexColoredGeometry(root) {
       const vr = vc ? vc.getX(i) : 1;
       const vg = vc ? vc.getY(i) : 1;
       const vb = vc ? vc.getZ(i) : 1;
-      col[k] = color.r * vr * ALBEDO_SCALE;
-      col[k + 1] = color.g * vg * ALBEDO_SCALE;
-      col[k + 2] = color.b * vb * ALBEDO_SCALE;
+      col[k] = color.r * vr * tone[0];
+      col[k + 1] = color.g * vg * tone[1];
+      col[k + 2] = color.b * vb * tone[2];
+      rimAttr[off + i] = rim;
     }
     off += count;
     geo.dispose();
@@ -54,6 +90,7 @@ function mergeToVertexColoredGeometry(root) {
   merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   merged.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  merged.setAttribute('aRimWeight', new THREE.BufferAttribute(rimAttr, 1));
   merged.computeBoundingSphere();
   return merged;
 }
@@ -65,18 +102,18 @@ function makeTrooperMaterial(rimUniforms) {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uRimColor = rimUniforms.uRimColor;
       shader.uniforms.uRimStrength = rimUniforms.uRimStrength;
-      shader.vertexShader = 'varying float vObjNy;\n' +
-        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vObjNy = normal.y;');
-      shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRimStrength;\nvarying float vObjNy;\n' +
+      shader.vertexShader = 'attribute float aRimWeight;\nvarying float vRimWeight;\nvarying float vObjNy;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRimWeight = aRimWeight;\n  vObjNy = normal.y;');
+      shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRimStrength;\nvarying float vRimWeight;\nvarying float vObjNy;\n' +
         shader.fragmentShader.replace('#include <opaque_fragment>', `
           float w7NdV = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
           float w7Fres = pow(1.0 - w7NdV, 3.5);
           float w7Up = 0.52 + 0.48 * smoothstep(-0.35, 0.45, vObjNy);
-          float w7W = smoothstep(0.03, 0.16, dot(vColor.rgb, vec3(0.299, 0.587, 0.114))) * 0.50;
+          float w7W = max(0.0, vRimWeight - 0.02);
           outgoingLight += uRimColor * (w7Fres * w7Up * w7W * uRimStrength);
           #include <opaque_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'w7-trooper-glb-v1';
+    mat.customProgramCacheKey = () => 'w7-trooper-glb-v2';
   }
   return mat;
 }
