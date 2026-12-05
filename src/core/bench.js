@@ -1,19 +1,25 @@
-// Phone speed test v2 (?bench). Claude-owned (core). Performance plan P0, 5 Dec.
-// One link, phone down ~5 min: ?story&t=215&bench
+// Phone speed test v3 (?bench). Claude-owned (core). Performance plan P0 (v2), P1 (v3: splits the main lit pass), 5 Dec.
+// One link, phone down ~6 min: ?story&t=215&bench
 // 1. Heat soak: the full scene runs ~3 min so we measure the WARM phone (the one that matters).
-// 2. Then each part is switched off in turn (story frozen, flak still live). For each it records:
+// 2. Then each part is switched off in turn (story frozen, flak still live). v3 phases split r19's ~26 ms main pass:
+//    light groups, shadows, surface maps, outside, MSAA. Switching lights/shadow type recompiles shaders (SETTLE).
+//    For each it records:
 //    fps (avg / slowest 5%), CPU ms (our JavaScript per frame) and draw ms (drawing, with the GPU forced to
 //    finish on every 4th frame by reading back one pixel). ms numbers don't have Safari's 60/30 cliff.
 // 3. Result: Save to the review page (perf/ collection) or Copy. ?bench=short is Claude's headless run.
 const PHASES = [
   ['all', 'Everything on'],
-  ['beams', 'Light beams off'],
-  ['flak', 'Flak outside off'],
-  ['shadows', 'Shadow updates off'],
-  ['men', 'Men hidden'],
+  ['lamps', '4 cabin lamps off'],
+  ['fills', 'Fill lights off (sky, door, rear, front)'],
+  ['red', 'Red light and jump spot off'],
+  ['moon', 'Moonlight off'],
+  ['noshadow', 'Shadows fully off'],
+  ['pcf', 'Cheaper shadow edges'],
+  ['maps', 'Surface detail maps off'],
+  ['outside', 'Outside world hidden'],
+  ['msaa', 'Anti-aliasing off'],
   ['post', 'Film look off'],
-  ['pr175', 'Sharpness 1.75'],
-  ['pr15', 'Sharpness 1.5'],
+  ['pr2', 'Sharpness 2'],
   ['all2', 'Everything on again'],
 ];
 const REVIEW = 'https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR';
@@ -23,8 +29,8 @@ export function createBench(ctx, post) {
   const q = new URLSearchParams(location.search);
   if (!q.has('bench')) return null;
   const short = q.get('bench') === 'short';
-  const SOAK = short ? 4 : Number(q.get('soak') ?? 180), SETTLE = short ? 1 : 3, MEASURE = short ? 2 : 8;
-  const { renderer, scene, camera } = ctx;
+  const SOAK = short ? 4 : Number(q.get('soak') ?? 180), SETTLE = short ? 1 : 4, MEASURE = short ? 2 : 8;
+  const { THREE, renderer, scene, camera } = ctx;
   const gl = renderer.getContext();
   const px = new Uint8Array(4);
   const basePr = renderer.getPixelRatio();
@@ -33,23 +39,68 @@ export function createBench(ctx, post) {
   panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;max-width:86vw;' +
     'padding:14px 18px;border-radius:12px;background:rgba(0,0,0,.78);color:#f0e6d0;font:15px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;';
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-  panel.textContent = 'Speed test v2: tap start, then put the phone down for about 5 minutes (Low Power Mode off, not charging).';
+  panel.textContent = 'Speed test v3: tap start, then put the phone down for about 6 minutes (Low Power Mode off, not charging).';
   document.body.append(panel);
 
   let phase = -1, clock = 0, done = false, last = 0, n = 0, syncN = 0, compiled = false;
   let acc = null; const results = []; let cpuBy = {};
   const fresh = () => ({ frames: [], cpu: [], draw: [], draws: 0, tris: 0 });
 
+  // Light groups, found once (lighting.js colours: lamps warm, red = jump light, moon = the directional light).
+  let groups = null;
+  function findGroups() {
+    groups = { lamps: [], fills: [], red: [], moon: [] };
+    scene.traverse((o) => {
+      if (!o.isLight) return;
+      const hex = o.color.getHex();
+      if (o.isDirectionalLight) groups.moon.push(o);
+      else if (hex === 0xe29c58) groups.lamps.push(o);
+      else if (hex === 0xff2816) groups.red.push(o);
+      else if (o.isPointLight || o.isHemisphereLight) groups.fills.push(o);
+    });
+  }
+  const stash = new Map();
+  function recompile() { scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); }
+  function setMaps(off) {
+    scene.traverse((o) => {
+      for (const m of [].concat(o.material || [])) {
+        if (off) {
+          const keep = { normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, aoMap: m.aoMap };
+          if (!Object.values(keep).some(Boolean)) continue;
+          stash.set(m, keep); Object.assign(m, { normalMap: null, roughnessMap: null, metalnessMap: null, aoMap: null });
+        } else if (stash.has(m)) Object.assign(m, stash.get(m));
+        m.needsUpdate = true;
+      }
+    });
+    if (!off) stash.clear();
+  }
+  // Each phase switches one thing; undo() puts it back before the next phase.
   function apply(key) {
-    renderer.shadowMap.autoUpdate = key !== 'shadows';
-    const pr = key === 'pr175' ? Math.min(1.75, basePr) : key === 'pr15' ? Math.min(1.5, basePr) : basePr;
+    if (!groups) findGroups();
+    if (groups[key]) for (const l of groups[key]) l.visible = false;   // lights: shaders recompile with fewer
+    if (key === 'shadows') ctx.shadowEvery = 1e9;
+    if (key === 'noshadow') { renderer.shadowMap.enabled = false; recompile(); }
+    if (key === 'pcf') { renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = true; recompile(); }
+    if (key === 'maps') setMaps(true);
+    if (key === 'msaa') post.setSamples?.(0);
+    const pr = key === 'pr2' ? 2 : basePr;
     if (renderer.getPixelRatio() !== pr) { renderer.setPixelRatio(pr); post.setSize(innerWidth, innerHeight); }
+  }
+  function undo(key) {
+    if (groups?.[key]) for (const l of groups[key]) l.visible = true;
+    if (key === 'shadows') ctx.shadowEvery = 2;
+    if (key === 'noshadow') { renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true; recompile(); }
+    if (key === 'pcf') { renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.needsUpdate = true; recompile(); }
+    if (key === 'maps') setMaps(false);
+    if (key === 'msaa') post.setSamples?.(4);
+    if (key === 'outside') for (const o of scene.children) if (o !== ctx.plane && !o.isLight) o.visible = true;
   }
   // Re-applied every frame, after the scene modules (they may set their own visibility each frame).
   function hide(key) {
     const b = ctx.plane?.getObjectByName('lightBeams'); if (b) b.visible = key !== 'beams';
     const f = scene.getObjectByName('flakFx'); if (f && key === 'flak') f.visible = false;
     for (const m of [ctx.stick?.mesh, ctx.stick?.standing]) if (m?.isObject3D) m.visible = key !== 'men';
+    if (key === 'outside') for (const o of scene.children) if (o !== ctx.plane && !o.isLight) o.visible = false;
   }
   const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
   const r1 = (x) => Math.round(x * 10) / 10;
@@ -67,14 +118,14 @@ export function createBench(ctx, post) {
   }
 
   function finish() {
-    done = true; apply('all'); hide('none');
+    done = true; hide('none');
     const top = Object.entries(cpuBy).sort((a, b) => b[1] - a[1]).slice(0, 4)
       .map(([k, v]) => `${k} ${r1(v / Math.max(1, n))}`).join(', ');
     const ua = navigator.userAgent.match(/iPhone OS [\d_]+/)?.[0] || 'not iPhone';
-    const line = `Bench v2 (soak ${SOAK}s; fps avg/low, cpu ms, draw ms, pr): ` +
+    const line = `Bench v3 (soak ${SOAK}s; fps avg/low, cpu ms, draw ms, pr): ` +
       results.map((r) => `${r.k} ${r.fps}/${r.low} c${r.cpu} d${r.draw} pr${r.pr}`).join(' · ') +
       ` · draws ${results[0].draws} tris ${results[0].tris}k · cpu top: ${top} · ${ua}`;
-    const record = { v: 2, at: new Date().toISOString(), soak: SOAK, ua, results, cpuTop: top, url: location.search };
+    const record = { v: 3, at: new Date().toISOString(), soak: SOAK, ua, results, cpuTop: top, url: location.search };
     window.__bench = { line, record };   // for Claude's headless check
 
     panel.innerHTML = ''; panel.style.pointerEvents = 'auto';
@@ -104,18 +155,18 @@ export function createBench(ctx, post) {
       clock += dt;
       const key = PHASES[phase][0];
       if (clock < 0) {
-        panel.textContent = `Speed test v2: warming the phone up, ${Math.ceil(-clock)} s. Leave it still.`;
+        panel.textContent = `Speed test v3: warming the phone up, ${Math.ceil(-clock)} s. Leave it still.`;
       } else {
         if (clock > SETTLE && dt > 0) {
           acc.frames.push(dt); acc.cpu.push(cpuMs);
           if (key === 'all') { n++; for (const k in byModule) cpuBy[k] = (cpuBy[k] || 0) + byModule[k]; }   // CPU split per part
         }
         if (clock >= SETTLE + MEASURE) {
-          close(); phase++; clock = 0; acc = fresh();
+          close(); undo(PHASES[phase][0]); phase++; clock = 0; acc = fresh();
           if (phase >= PHASES.length) { finish(); return null; }
           apply(PHASES[phase][0]);
         }
-        panel.textContent = `Speed test v2, ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}. Leave the phone still.`;
+        panel.textContent = `Speed test v3, ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}. Leave the phone still.`;
       }
       hide(PHASES[phase][0]);
       return PHASES[phase][0] === 'post' ? 'plain' : 'film';

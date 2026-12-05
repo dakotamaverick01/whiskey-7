@@ -52,7 +52,8 @@ document.getElementById('go').addEventListener('click', () => {
 
 // ctx.frameCap = 30 (set by autores when the phone can't hold 60): draw every other screen refresh, a clean
 // locked 30 instead of a 40-ish judder. Game time still follows the real clock.
-let last = performance.now(), odd = false;
+let last = performance.now(), odd = false, shadowN = 0;
+ctx.shadowEvery = 2;   // P1-C: shadow maps redraw every 2nd frame (30 a second); every frame at the 30 lock
 const byModule = {};
 function frame(now) {
   requestAnimationFrame(frame);
@@ -69,6 +70,8 @@ function frame(now) {
     byModule[names[i]] = performance.now() - m0;
   }
   const cpuMs = performance.now() - c0;
+  const every = ctx.frameCap === 30 ? 1 : ctx.shadowEvery;
+  if (++shadowN >= every) { shadowN = 0; ctx.renderer.shadowMap.needsUpdate = true; }
   if (bench) {
     const mode = bench.update(cpuMs, byModule);
     bench.timeDraw(mode === 'plain' ? () => ctx.renderer.render(ctx.scene, ctx.camera) : () => post.render());

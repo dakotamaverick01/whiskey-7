@@ -179,6 +179,8 @@ export function createPost(ctx) {
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples });
 
     const composer = new EffectComposer(renderer, rt);
+    // P1-B: the composer clones rt for its second buffer; only the scene needs MSAA, not the tone-mapped copy.
+    composer.renderTarget2.samples = 0;
     composer.setPixelRatio(pr);
     composer.setSize(w, h);
 
@@ -220,6 +222,7 @@ export function createPost(ctx) {
         u.uTime.value = performance.now() * 0.001;
         composer.render();
       },
+      setSamples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },   // ?bench msaa phase
       setSize(width, height) {
         composer.setPixelRatio(renderer.getPixelRatio());
         composer.setSize(width, height);

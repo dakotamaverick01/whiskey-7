@@ -1,8 +1,9 @@
 // Renderer, scene and camera. Shared with every module through `ctx`.
 import * as THREE from 'three';
 
-// Pixel-ratio cap: iPhones report 3; default 2x is sharp and fast, ?pr= overrides for phone testing.
-const MAX_PIXEL_RATIO = 2;
+// Pixel-ratio cap: iPhones report 3. Start at 1.5 (Performance P1-A, r19: pr 2 costs ~7 ms more on a warm phone;
+// grain hides the softness). ?pr= overrides for phone testing (e.g. ?pr=2 to compare).
+const MAX_PIXEL_RATIO = 1.5;
 const PR_OVERRIDES = new Set([1.5, 2, 2.5, 3]);
 
 export function createRenderer(container) {
@@ -15,6 +16,7 @@ export function createRenderer(container) {
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = new URLSearchParams(location.search).get('shadows') !== '0';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // main.js redraws shadow maps every ctx.shadowEvery frames (P1-C)
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
