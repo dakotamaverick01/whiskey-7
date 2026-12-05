@@ -215,7 +215,7 @@ def add_box(bm, center, size, rot_euler=(0.0, 0.0, 0.0), mat_idx=0):
 
 
 def add_rounded_pillow(bm, center, size, segs=(8, 4, 10), bulge=0.18, concave_front=0.0,
-                       taper_top=0.0, taper_bot=0.0, mat_idx=0):
+                       taper_top=0.0, taper_bot=0.0, mat_idx=0, p=3.2, blend=0.65):
     """Create a smooth rounded-corner canvas pack (pillow/tray) by deforming a subdivided box."""
     cx, cy, cz = center
     hx, hy, hz = size[0] * 0.5, size[1] * 0.5, size[2] * 0.5
@@ -228,10 +228,8 @@ def add_rounded_pillow(bm, center, size, segs=(8, 4, 10), bulge=0.18, concave_fr
             u = (ix / nx) * 2.0 - 1.0
             v = (iy / ny) * 2.0 - 1.0
             w = (iz / nz) * 2.0 - 1.0
-            p = 3.2
             norm = (abs(u) ** p + abs(v) ** p + abs(w) ** p) ** (1.0 / p)
             if norm > 1e-6:
-                blend = 0.65
                 su = u * (1.0 - blend) + (u / norm) * blend
                 sv = v * (1.0 - blend) + (v / norm) * blend
                 sw = w * (1.0 - blend) + (w / norm) * blend
@@ -400,48 +398,54 @@ def finalize_mesh(name, bm, mats, bone_prop):
 
 
 def build_chute_main(metrics, mats):
-    """Build T-5 main parachute pack (~39 cm W x 54 cm H x 16.5 cm D) on the back."""
+    """Build T-5 main parachute pack (~38 cm W x 50 cm H x <= 14 cm D) on the back."""
     bm = bmesh.new()
-    pack_w = 0.39
-    pack_h = 0.54
-    pack_d = 0.165
-    suit_gap = 0.024
+    pack_w = 0.38
+    pack_h = 0.50
+    pack_d = 0.106
+    suit_gap = 0.044
     front_y = metrics["upper_back"] + suit_gap
     center_y = front_y + pack_d * 0.5
     top_z = min(metrics["shoulder_z"] + 0.015, metrics["neck_z"] + 0.01)
     center_z = top_z - pack_h * 0.5
 
-    # 1. Main canvas pack body (rounded pillow/tray, bulging sides, gently concave front).
+    # 1. Main canvas pack body (flatter, squarer tray with firm corners).
     add_rounded_pillow(
         bm,
         center=(0.0, center_y, center_z),
         size=(pack_w, pack_d, pack_h),
         segs=(8, 4, 10),
-        bulge=0.16,
-        concave_front=0.018,
-        taper_top=0.11,
-        taper_bot=0.07,
+        bulge=0.04,
+        concave_front=0.008,
+        taper_top=0.05,
+        taper_bot=0.04,
         mat_idx=0,
+        p=6.0,
+        blend=0.22,
     )
 
-    back_y = center_y + pack_d * 0.56
+    back_y = center_y + pack_d * 0.52
 
     # 2. Overlapping T-5 pack flaps on rear face (top riser-cover flap + rear breakaway cover).
     add_rounded_pillow(
         bm,
-        center=(0.0, back_y - 0.028, top_z - 0.075),
-        size=(pack_w * 0.76, 0.045, 0.11),
+        center=(0.0, back_y - 0.010, top_z - 0.068),
+        size=(pack_w * 0.78, 0.022, 0.105),
         segs=(5, 2, 3),
-        bulge=0.08,
+        bulge=0.04,
         mat_idx=0,
+        p=5.0,
+        blend=0.25,
     )
     add_rounded_pillow(
         bm,
-        center=(0.0, back_y - 0.008, center_z - 0.015),
-        size=(pack_w * 0.68, 0.022, pack_h * 0.72),
+        center=(0.0, back_y - 0.002, center_z - 0.012),
+        size=(pack_w * 0.70, 0.012, pack_h * 0.72),
         segs=(4, 2, 5),
-        bulge=0.05,
+        bulge=0.03,
         mat_idx=0,
+        p=5.0,
+        blend=0.25,
     )
 
     # 3. Closing ties / horizontal pack-opening elastics across rear face (w7_webbing).
@@ -449,30 +453,30 @@ def build_chute_main(metrics, mats):
         z_tie = center_z + z_frac * pack_h
         pts = [
             (-pack_w * 0.43, center_y + pack_d * 0.28, z_tie),
-            (-pack_w * 0.34, back_y - 0.002, z_tie),
-            (0.0, back_y + 0.013, z_tie),
-            (pack_w * 0.34, back_y - 0.002, z_tie),
+            (-pack_w * 0.34, back_y + 0.001, z_tie),
+            (0.0, back_y + 0.008, z_tie),
+            (pack_w * 0.34, back_y + 0.001, z_tie),
             (pack_w * 0.43, center_y + pack_d * 0.28, z_tie),
         ]
         nrms = [(-0.8, 0.6, 0), (-0.3, 0.95, 0), (0, 1, 0), (0.3, 0.95, 0), (0.8, 0.6, 0)]
         add_strap_strip(bm, pts, nrms, width=0.017, thickness=0.0045, mat_idx=1)
 
     # 4. Stowed static line in smooth S-bend loops across the rear flap (w7_webbing).
-    sl_y = back_y + 0.017
+    sl_y = back_y + 0.011
     sl_pts = []
     sl_nrms = []
     loop_zs = [
-        center_z - 0.165,
-        center_z - 0.095,
+        center_z - 0.155,
+        center_z - 0.090,
         center_z - 0.025,
-        center_z + 0.045,
-        center_z + 0.115,
+        center_z + 0.040,
+        center_z + 0.105,
     ]
     w_loop = 0.098
     for idx, lz in enumerate(loop_zs):
         d = 1 if idx % 2 == 0 else -1
         sl_pts.append((-d * w_loop, sl_y - 0.002, lz))
-        sl_pts.append((0.0, sl_y + 0.004, lz))
+        sl_pts.append((0.0, sl_y + 0.003, lz))
         sl_pts.append((d * w_loop, sl_y - 0.002, lz))
         sl_nrms.extend([(0, 1, 0), (0, 1, 0), (0, 1, 0)])
         if idx < len(loop_zs) - 1:
@@ -484,12 +488,12 @@ def build_chute_main(metrics, mats):
                 ar = math.radians(a_deg)
                 bx = d * (w_loop + math.cos(ar) * 0.024)
                 bz = z_mid + math.sin(ar) * r_bend
-                sl_pts.append((bx, sl_y - 0.005, bz))
+                sl_pts.append((bx, sl_y - 0.004, bz))
                 sl_nrms.append((d * 0.25, 0.97, 0))
 
     # Lead diagonally across upper flap to stowed snap hook tucked flat against upper-left flap.
-    hook_pos = mathutils.Vector((0.045, sl_y + 0.006, center_z + 0.195))
-    sl_pts.append((0.095, sl_y + 0.001, center_z + 0.165))
+    hook_pos = mathutils.Vector((0.045, sl_y + 0.005, center_z + 0.180))
+    sl_pts.append((0.095, sl_y + 0.001, center_z + 0.155))
     sl_nrms.append((0, 1, 0))
     add_strap_strip(bm, sl_pts, sl_nrms, width=0.024, thickness=0.0045, mat_idx=1)
 
@@ -509,17 +513,17 @@ def build_chute_main(metrics, mats):
 
 
 def build_chute_reserve(metrics, mats):
-    """Build T-5 chest/belly reserve (~38 x 24 x 14.5 cm) with right-side metal ripcord handle."""
+    """Build T-5 chest/belly reserve (~36 x 23 x 14 cm) with right-side metal ripcord handle."""
     bm = bmesh.new()
-    res_w = 0.38
-    res_h = 0.24
-    res_d = 0.145
-    # Sit ~3.5 cm in front of bare belly/chest (clearing M1942 jacket + harness).
-    back_y = metrics["belly_front"] - 0.040
+    res_w = 0.36
+    res_h = 0.23
+    res_d = 0.140
+    # Sit cleanly in front of M1942 jacket chest pockets + harness (suit front ~ -0.199).
+    back_y = metrics["belly_front"] - 0.104
     center_y = back_y - res_d * 0.5
-    # Center Z at ~1.22 so bottom (~1.10) clears seated thighs (bare maxZ=1.078)
-    # while top (~1.34) leaves the chest strap (Z~1.39) cleanly visible above!
-    center_z = max(metrics["spine1_z"] + 0.148, 1.220)
+    # Center Z at ~1.25 so bottom (~1.13) clears musette & seated thighs
+    # while top (~1.37) leaves the chest strap (Z~1.40) cleanly visible above!
+    center_z = max(metrics["spine1_z"] + 0.175, 1.248)
 
     # 1. Plump horizontal rounded reserve body (w7_canvas).
     add_rounded_pillow(
@@ -586,8 +590,8 @@ def build_chute_reserve(metrics, mats):
 
     # 5. Rear attachment snap-hooks clipping reserve onto the harness D-rings (w7_metal).
     for sgn in (-1, 1):
-        add_box(bm, (sgn * 0.112, back_y + 0.016, center_z + 0.018), (0.024, 0.038, 0.036), mat_idx=2)
-        add_box(bm, (sgn * 0.112, back_y - 0.008, center_z + 0.018), (0.038, 0.024, 0.044), mat_idx=1)
+        add_box(bm, (sgn * 0.112, back_y + 0.002, center_z + 0.018), (0.024, 0.022, 0.036), mat_idx=2)
+        add_box(bm, (sgn * 0.112, back_y - 0.010, center_z + 0.018), (0.038, 0.024, 0.044), mat_idx=1)
 
     return finalize_mesh("chute_reserve", bm, mats, "spine_01")
 
@@ -647,8 +651,8 @@ def build_harness(bvh, metrics, mats):
     bm = bmesh.new()
     strap_w = 0.045
     strap_t = 0.0038
-    torso_off = 0.030  # ~1 cm off a 2 cm M1942 jump suit
-    thigh_off = 0.025  # ~1 cm off jump trousers
+    torso_off = 0.038  # ~1 cm off M1942 jump suit (~2.8-3.5 cm over bare body)
+    thigh_off = 0.034  # ~1 cm off jump trousers
 
     sh_z = metrics["shoulder_z"]
     sp3_z = metrics["spine3_z"]
@@ -658,9 +662,9 @@ def build_harness(bvh, metrics, mats):
     th_x = metrics["thigh_x"]
     th_y = metrics["thigh_y"]
 
-    # Chest strap sits cleanly ABOVE the reserve (reserve top is ~1.34).
-    chest_strap_z = sp3_z + 0.075  # ~1.386
-    d_ring_z = max(sp1_z + 0.148, 1.220) + 0.018  # ~1.238
+    # Chest strap sits cleanly ABOVE the reserve (reserve top is ~1.365).
+    chest_strap_z = sp3_z + 0.090  # ~1.401
+    d_ring_z = max(sp1_z + 0.175, 1.248) + 0.018  # ~1.266
     belly_band_z = sp1_z + 0.005  # ~1.077
 
     front_anchors = {}
@@ -671,24 +675,24 @@ def build_harness(bvh, metrics, mats):
     for sgn in (-1, 1):
         sx = sgn * 0.112
         raw_pts = [
-            # Rear lower back under main pack
-            (sx * 0.95, 0.145, pel_z + 0.04),
-            (sx * 1.00, 0.155, sp1_z + 0.06),
-            (sx * 1.05, 0.165, sp2_z + 0.08),
-            (sx * 1.08, 0.165, sp3_z + 0.09),
+            # Rear lower back under main pack (tight to bare back so projection hugs suit)
+            (sx * 0.95, 0.100, pel_z + 0.04),
+            (sx * 1.00, 0.110, sp1_z + 0.06),
+            (sx * 1.05, 0.125, sp2_z + 0.08),
+            (sx * 1.08, 0.140, sp3_z + 0.09),
             # Smooth shoulder arch
-            (sx * 1.10, 0.125, sh_z + 0.005),
-            (sx * 1.08, 0.070, sh_z + 0.028),
-            (sx * 1.06, 0.010, sh_z + 0.030),
-            (sx * 1.04, -0.050, sh_z + 0.010),
-            (sx * 1.02, -0.105, sh_z - 0.040),
+            (sx * 1.10, 0.115, sh_z + 0.005),
+            (sx * 1.08, 0.065, sh_z + 0.025),
+            (sx * 1.06, 0.010, sh_z + 0.028),
+            (sx * 1.04, -0.045, sh_z + 0.010),
+            (sx * 1.02, -0.095, sh_z - 0.040),
             # Down front chest & belly
-            (sx * 1.00, -0.142, chest_strap_z),
-            (sx * 1.00, -0.144, d_ring_z),
-            (sx * 1.02, -0.136, belly_band_z),
+            (sx * 1.00, -0.125, chest_strap_z),
+            (sx * 1.00, -0.128, d_ring_z),
+            (sx * 1.02, -0.112, belly_band_z),
             # Sweep smoothly down to front-outer thigh/hip junction (meeting leg strap buckle)
-            (sx * 1.10, -0.115, pel_z + 0.01),
-            (sx * 1.12, -0.092, pel_z - 0.115),
+            (sx * 1.10, -0.095, pel_z + 0.01),
+            (sx * 1.12, -0.080, pel_z - 0.115),
         ]
         raw_nrms = [
             (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0),
@@ -721,9 +725,9 @@ def build_harness(bvh, metrics, mats):
     front_y_c = min(c_r.y, c_l.y)
     chest_raw = [
         c_r,
-        mathutils.Vector((-0.055, front_y_c - 0.014, chest_strap_z)),
-        mathutils.Vector((0.0, front_y_c - 0.018, chest_strap_z)),
-        mathutils.Vector((0.055, front_y_c - 0.014, chest_strap_z)),
+        mathutils.Vector((-0.055, front_y_c - 0.010, chest_strap_z)),
+        mathutils.Vector((0.0, front_y_c - 0.014, chest_strap_z)),
+        mathutils.Vector((0.055, front_y_c - 0.010, chest_strap_z)),
         c_l,
     ]
     chest_pts, chest_n = fit_polyline_to_body(
@@ -736,20 +740,20 @@ def build_harness(bvh, metrics, mats):
     add_buckle(bm, mid_c + mathutils.Vector((-0.024, 0, 0)), chest_n[2], (0, 0, 1), width=0.036, height=0.054, thick=0.010, mat_idx=2)
     add_d_ring(bm, mid_c + mathutils.Vector((0.020, 0, 0)), chest_n[2], (1, 0, 0), radius=0.022, tube=0.005, mat_idx=2)
 
-    # 3. Horizontal Belly Band (continuous waist strap hugging torso at belly_band_z).
+    # 3. Horizontal Belly Band (continuous waist strap hugging torso within 1-3 cm of suit).
     bb_pts_raw = []
     bb_nrms_raw = []
     n_bb = 18
-    rx_bb = metrics["waist_w"] + 0.028
-    ry_bb = 0.130
+    rx_bb = metrics["waist_w"] + 0.008
+    ry_bb = 0.095
     for i in range(n_bb):
         ang = (i / n_bb) * 2.0 * math.pi
         px = math.cos(ang) * rx_bb
-        py = math.sin(ang) * ry_bb
+        py = 0.015 + math.sin(ang) * ry_bb
         bb_pts_raw.append((px, py, belly_band_z))
         bb_nrms_raw.append((math.cos(ang), math.sin(ang), 0.0))
     bb_pts, bb_n = fit_polyline_to_body(
-        bvh, bb_pts_raw, bb_nrms_raw, offset=torso_off + 0.003, smooth_iters=2, closed=True, keep_fallback_normals=True
+        bvh, bb_pts_raw, bb_nrms_raw, offset=torso_off + 0.004, smooth_iters=2, closed=True, keep_fallback_normals=True
     )
     add_strap_strip(bm, bb_pts, bb_n, width=strap_w, thickness=strap_t, closed=True, mat_idx=1)
 
@@ -772,7 +776,7 @@ def build_harness(bvh, metrics, mats):
                 px = max(px, 0.024)
             else:
                 px = min(px, -0.024)
-            py = cy + math.sin(ang) * 0.105
+            py = cy + math.sin(ang) * 0.100
             # Higher on outer hip (Z ~ 0.88), gently lower under crotch/inner thigh (Z ~ 0.79).
             pz = 0.835 + outer * 0.042
             leg_raw.append((px, py, pz))
@@ -799,8 +803,8 @@ def build_harness(bvh, metrics, mats):
         back_idx = max(range(n_leg), key=lambda k: leg_pts[k].y)
         saddle_raw = [
             leg_pts[back_idx],
-            mathutils.Vector((sgn * 0.115, 0.155, pel_z - 0.01)),
-            mathutils.Vector((sgn * 0.106, 0.152, pel_z + 0.06)),
+            mathutils.Vector((sgn * 0.115, 0.115, pel_z - 0.01)),
+            mathutils.Vector((sgn * 0.106, 0.112, pel_z + 0.06)),
         ]
         saddle_pts, saddle_n = fit_polyline_to_body(
             bvh, saddle_raw, [(sgn * 0.15, 0.98, 0)] * 3, offset=torso_off, smooth_iters=1, keep_fallback_normals=True
