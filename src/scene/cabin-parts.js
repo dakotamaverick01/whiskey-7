@@ -3,9 +3,16 @@
 // cabin stays at a handful of draw calls. Used by cabin.js only.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FRONT_Z, REAR_Z, TAPER_Z, DOOR, WIN, windowList, profileCurve, taper, wallX, seatList } from './cabin-shape.js';
+import { FRONT_Z, REAR_Z, TAPER_Z, DOOR, WIN, windowList, profileCurve, taper, wallX, SEAT_Y, SEAT_COUNT, SEAT_FIRST_Z, SEAT_GAP } from './cabin-shape.js';
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
+
+function toPlain(g) {
+  const out = g.index ? g.toNonIndexed() : g.clone();
+  if (out.attributes.uv) out.deleteAttribute('uv');
+  if (!out.attributes.normal) out.computeVertexNormals();
+  return out;
+}
 
 // Ribs (fuselage frames): one tube following the cross-section, repeated along the cabin.
 export function ribs(material) {
@@ -43,19 +50,110 @@ export function stringers(material) {
   return mesh;
 }
 
-// Aluminium bucket seats down both walls: pan, back plate against the wall, a front leg.
+// Helper: build a double-sided or single-sided grid patch from (u, v) -> [x, y, z].
+function gridPatch(nu, nv, fn, flip) {
+  const pos = [], idx = [];
+  for (let j = 0; j <= nv; j++) {
+    for (let i = 0; i <= nu; i++) pos.push(...fn(i / nu, j / nv));
+  }
+  const row = nu + 1;
+  for (let j = 0; j < nv; j++) {
+    for (let i = 0; i < nu; i++) {
+      const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+      if (flip) idx.push(a, b, c, b, d, c);
+      else idx.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return toPlain(g);
+}
+
+// Continuous pressed-metal bucket-seat troughs down both walls (NEON-013).
+// One long row per side: dished pan per seat, raised front lip + tie-down rings, fluted front
+// apron down to the floor, and a continuous back plate against the wall. One draw call.
 export function seats(material) {
-  const pan = new THREE.BoxGeometry(0.36, 0.035, 0.46); pan.translate(0.02, 0, 0);
-  const lip = new THREE.BoxGeometry(0.03, 0.06, 0.46); lip.translate(0.19, 0.02, 0);
-  const back = new THREE.BoxGeometry(0.025, 0.40, 0.44); back.translate(-0.19, 0.22, 0);
-  const leg = new THREE.BoxGeometry(0.03, 0.46, 0.03); leg.translate(0.12, -0.23, 0);
-  const geo = mergeGeometries([pan, lip, back, leg]);
-  const list = seatList();
-  const mesh = new THREE.InstancedMesh(geo, material, list.length);
-  list.forEach((st, i) => {
-    q.setFromAxisAngle(v.set(0, 1, 0), st.side < 0 ? 0 : Math.PI);   // port seats face +X
-    mesh.setMatrixAt(i, m4.compose(v.set(st.side * (wallX(0.45) - 0.21), 0.45, st.z), q, s.set(1, 1, 1)));
-  });
+  const parts = [];
+  const z0 = SEAT_FIRST_Z - SEAT_GAP / 2;
+  const len = SEAT_COUNT * SEAT_GAP;
+  const z1 = z0 + len;
+  const zMid = (z0 + z1) / 2;
+  const xFront = 0.60;                           // aisle edge of trough (clears shins & aisle)
+  const xBack = wallX(SEAT_Y) - 0.032;           // against the fuselage ribs
+  const ringBase = new THREE.TorusGeometry(0.017, 0.0038, 5, 10);
+
+  for (const side of [-1, 1]) {
+    // 1. Dished pressed-metal bucket pans (12 per side) with raised divider ridges.
+    for (let i = 0; i < SEAT_COUNT; i++) {
+      const za = z0 + i * SEAT_GAP;
+      const pan = gridPatch(6, 8, (u, t) => {
+        const x = side * (xFront + 0.012 + u * (xBack - xFront - 0.012));
+        const z = za + t * SEAT_GAP;
+        const ux = u * 2 - 1, vz = t * 2 - 1;
+        const dish = Math.pow(Math.max(0, 1 - ux * ux), 0.72) * Math.pow(Math.max(0, 1 - vz * vz), 0.62) * 0.032;
+        const edge = Math.exp(-Math.pow((1 - Math.abs(vz)) / 0.13, 2)) * 0.007;
+        return [x, SEAT_Y - dish + edge, z];
+      }, side < 0);
+      parts.push(pan);
+    }
+
+    // 2. Raised rolled front lip along the full row.
+    const lip = new THREE.BoxGeometry(0.028, 0.040, len);
+    lip.translate(side * xFront, SEAT_Y + 0.014, zMid);
+    parts.push(toPlain(lip));
+
+    // 3. Tie-down rings along the front lip (one between each seat + ends).
+    for (let k = 0; k <= SEAT_COUNT; k++) {
+      const zr = z0 + k * SEAT_GAP;
+      const tab = new THREE.BoxGeometry(0.024, 0.012, 0.022);
+      tab.translate(side * (xFront - 0.002), SEAT_Y + 0.035, zr);
+      parts.push(toPlain(tab));
+      const ring = ringBase.clone();
+      ring.rotateY(Math.PI / 2);
+      ring.rotateZ(side * 0.55);                 // tilted slightly toward the aisle
+      ring.translate(side * (xFront - 0.012), SEAT_Y + 0.044, zr);
+      parts.push(toPlain(ring));
+    }
+
+    // 4. Fluted vertical front apron panel down to the floor + bottom rail + end caps.
+    const flutes = SEAT_COUNT * 8;               // 4 pressed vertical ribs per seat
+    const apron = gridPatch(flutes, 1, (t, vFrac) => {
+      const z = z0 + t * len;
+      const y = vFrac * (SEAT_Y - 0.004);
+      const rib = (Math.round(t * flutes) % 2 === 0 ? 0.006 : -0.006);
+      return [side * (xFront + 0.014 + rib), y, z];
+    }, side > 0);
+    parts.push(apron);
+
+    const rail = new THREE.BoxGeometry(0.032, 0.018, len);
+    rail.translate(side * (xFront + 0.012), 0.009, zMid);
+    parts.push(toPlain(rail));
+
+    for (const ze of [z0, z1]) {
+      const cap = new THREE.BoxGeometry(xBack - xFront, SEAT_Y, 0.016);
+      cap.translate(side * ((xFront + xBack) / 2), SEAT_Y / 2, ze);
+      parts.push(toPlain(cap));
+    }
+
+    // 5. Continuous pressed-metal back plate against the wall + rolled top edge.
+    const back = gridPatch(SEAT_COUNT * 2, 4, (t, vFrac) => {
+      const z = z0 + t * len;
+      const y = SEAT_Y + vFrac * 0.42;           // rises from 0.46 to 0.88
+      const crease = Math.abs((t * SEAT_COUNT) % 1 - 0.5) > 0.44 ? -0.008 : 0;
+      return [side * (wallX(y) - 0.034 + crease), y, z];
+    }, side > 0);
+    parts.push(back);
+
+    const topRail = new THREE.BoxGeometry(0.022, 0.022, len);
+    topRail.translate(side * (wallX(0.88) - 0.036), 0.88, zMid);
+    parts.push(toPlain(topRail));
+  }
+
+  ringBase.dispose();
+  const mesh = new THREE.Mesh(mergeGeometries(parts), material);
+  parts.forEach((g) => g.dispose());
   mesh.name = 'seats';
   return mesh;
 }
