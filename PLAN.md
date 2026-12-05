@@ -5,7 +5,7 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026 (night, session 6)
+## Status — updated 4 Dec 2026 (late night, session 7)
 - **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
 - **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
@@ -34,10 +34,18 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   +0 draw calls, 22.4 KB over two files. Claude made the drowned hedges in the floods faint (they read as tiles).
 - **NEON-007c reviewed, not merged:** ceiling now pitch black, so the cabin vanishes into a void; men a bit
   clearer, Look B very saturated red. **John: keep 007b, drop 007c.** Lighting done; helmet rim on the polish list.
-- **Polish list:** starboard windows go pure white around t=255 (on main too: likely the searchlight window-wash sprite).
+- **White windows fixed (Claude, session 7):** it was the searchlight window-wash glow in `flak.js` (proved by switching
+  pieces off: wash off removes the white-out; bursts off doesn't). Dimmed it to ~¼ (one number): windows now glow pale
+  blue on a close pass instead of clipping to white. Both sides and the back were affected, not just starboard.
+- **John's round 5 (iPhone):** lighting progression works (keep it). Sky looks like twilight before the coast, then
+  goes dark at once: cause is the instant look A→C snap at 2:15 (A's sky is lighter/bluer). **NEON-009 written:**
+  one steady night outside, cabin changes fade over ~12 s. Terrain: hedges better, but it feels like rural Iowa,
+  a road cuts across at random; wants real-feeling ground (real main roads, other features). GROK-003 is vague on
+  roads ("exact sequence uncertain"), so this needs real-map research first (proposed GROK-004, then a Neon land pass).
+- **Polish list:** helmet rim light; real roads/landmarks (above).
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** iPhone check of lighting + land (`?story&t=120`); iPhone model.
+- **Waiting on John:** send NEON-009 to Neon; decide on GROK-004 (real roads); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -112,6 +120,7 @@ iPhone model: _(John to fill in)_
 | NEON-008 land rebuild | Neon | 1 | Minor: faded the drowned hedges in the floods (one line). Strong work; my brief's camera views were poor, not Neon's fault. | merged 4 Dec |
 | NEON-007c helmets/ceiling | Neon | 1 | none | dropped 4 Dec: overshot (black ceiling); John kept 007b |
 | GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
+| White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked

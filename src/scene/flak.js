@@ -169,7 +169,7 @@ export function create(ctx) {
       if (cA > .004) put(b.bx, GY+3, b.bz, 28, .55, .78, 1.15, cA*1.25);
       if (w > .006) {
         const wy = py-1.1, wz = pz-1.5, wd = hypot(px, wy, wz) || 1, sf = max(wd, 11.5);
-        put((px/wd)*sf, 1.1+(wy/wd)*sf*.5, 1.5+(wz/wd)*sf, 26+w*22, .62, .84, 1.2, w*.58);
+        put((px/wd)*sf, 1.1+(wy/wd)*sf*.5, 1.5+(wz/wd)*sf, 26+w*22, .62, .84, 1.2, w*.16); // Claude: was .58, clipped windows to white
       }
     }
     flush(beam, BEAMS);
