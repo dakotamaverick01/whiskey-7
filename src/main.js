@@ -5,6 +5,7 @@ import { createRenderer } from './core/renderer.js';
 import { createControls } from './core/controls.js';
 import { createPerf } from './core/perf.js';
 import { createPost } from './core/post.js';
+import { createBench } from './core/bench.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
@@ -34,6 +35,7 @@ const controls = createControls(ctx, cabin.WALK_BOUNDS, start);
 const post = createPost(ctx);
 window.addEventListener('resize', () => post.setSize(window.innerWidth, window.innerHeight));
 const perf = createPerf(ctx);
+const bench = createBench(ctx, post);   // ?bench: one-tap phone speed test
 if (new URLSearchParams(location.search).has('debug')) window.__w7 = ctx;   // for review tools
 
 document.getElementById('go').addEventListener('click', () => {
@@ -48,7 +50,7 @@ function frame(now) {
   const t = now / 1000;
   controls.update(dt);
   for (const m of modules) m.update?.(dt, t);
-  post.render();
+  if (bench?.update(dt)) ctx.renderer.render(ctx.scene, ctx.camera); else post.render();
   perf.update(dt);
   requestAnimationFrame(frame);
 }

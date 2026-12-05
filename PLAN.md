@@ -12,9 +12,12 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   panels at red gone, no bulkhead leak. **Claude repair:** Neon switched *all* cabin lamps off at green, so t6 went
   black (88%); now they go dim and cold instead (one line in `lighting.js`), t6 readable. **NEON-015e is next**
   (r13 beam notes + fps fix 4 to fill in from John's phone test). Not ready until fix 4 is written.
-- **fps: ~31 in flak on the iPhone** (fine before flak). Claude added `?off=beams,flak,shadows` (`main.js`) to
-  switch parts off; with the existing `?shadows=0`, `?post=0`, `?pr=1.5` that's the phone test now on the review card
-  (r15-fps-culprit). Next: read John's numbers → write fix 4 of 015e (or a Claude repair if it's core: post/renderer).
+- **fps: ~31 in flak on the iPhone** (fine before flak). The 6-link manual test was too fiddly (John), so Claude built
+  **`?bench`** (`src/core/bench.js`, wired in `main.js`; `director.js` freezes the story while it runs): one link
+  `?story&t=215&bench`, tap start, ~80 s hands-off, 7 phases (all on / beams off / flak off / shadow updates off /
+  film look off / pixel ratio 1.5 / all on again), 8 s each, then one line `key:avg/low` + Copy button. `?bench=2`
+  = short run for headless checks. `?off=beams,flak,shadows` stays for one-off tests. Review card r16-bench.
+  Next: John's line → write fix 4 of 015e (or a Claude repair if the cost is in post/renderer).
 - **Men vanishing at stand-up fixed (Claude, `stick-moves.js`):** all seated men were hidden at once, each standing
   man only appeared when his own walk started (up to ~2.5 s later, door end first). Now each man stays seated until
   his turn. Headless check: 19 visible throughout (was 0 at stand-up).

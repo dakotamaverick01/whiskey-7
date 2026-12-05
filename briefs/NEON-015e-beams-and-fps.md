@@ -19,7 +19,7 @@ with them, and fps has fallen: 60 → 40 → **~31 in flak** (budget: 50 typical
 3. **The roving searchlight passing through the cabin "doesn't really look like anything."** Watch the windows at
    `?story&t=180` to ~230. Make it read as one hard, cold beam sliding across the cabin through the windows for a
    second or two. If it can't read inside this budget, remove its inside effect and say so. Don't touch `flak*.js`.
-4. **fps in flak.** _(Claude fills this in from John's test with `?off=` / `?shadows=0` / `?post=0` / `?pr=1.5`.)_
+4. **fps in flak.** _(Claude fills this in from John's `?story&t=215&bench` result.)_
 
 ## Allowed files
 - `src/scene/beams.js`, `src/scene/shadows.js`, `src/scene/lighting.js`, `src/scene/lighting-lamps.js`
