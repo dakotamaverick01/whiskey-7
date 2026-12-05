@@ -5,7 +5,7 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026 (night, session 4)
+## Status — updated 4 Dec 2026 (night, session 6)
 - **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
 - **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
@@ -22,11 +22,14 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   at the back, strong flat fill). **NEON-007 round 1 reviewed (session 5):** front/back now even (a 17.8/17.4, c 12.4/10.6,
   b 10.3/16.3), +2 draws, check PASS, no errors. Not merged: the lamp pools land on the ceiling, the men are flat
   black cut-outs, no visible rim light. **NEON-007b written** (same branch): light the men, 3–4 pools, rim on helmets.
-- **Claude to fix (not Neon's):** during flak an outside searchlight beam (`flak.js`) can draw a flat pale disc over
-  the back of the cabin (seen in headless shots; additive beam passes through the fuselage). Fix after 007b lands.
-- **Terrain redo (John, 4 Dec):** GROK-003 written (the ground under the path at night: bocage, floods, dark villages,
-  the Sainte-Mère-Église fire). Then NEON-008 rebuilds `outside-land.js` from Grok's "strip for the scene".
-- **Waiting on John:** run NEON-007b; paste GROK-003 into Grok; round-3c note (land + new sea, stand-up link); iPhone model.
+- **NEON-007b merged (session 6):** men now emerge by lit shoulders and harness; even front/back
+  (a 17.2/17.0, b 9.3/10.9, c 10.3/9.1); 22 draws, 64.1k tris. Still missing: lit helmet tops; the ceiling is the
+  brightest warm area in look a. **NEON-007c written** (new branch from main): spotlights aimed down, helmet rim.
+- **Searchlight disc fixed (Claude, session 6):** beams now fade by distance from the whole fuselage, not its
+  centre point (`flak.js`, one line). Couldn't force a close pass headless: John, watch the back of the cabin in flak.
+- **GROK-003 filed** as `reference/ground-at-night.md`, with a review note: no per-fact sources, and its flood
+  left/right was wrong (Merderet crosses under the path; Douve is to the right). **NEON-008 written** from the corrected strip.
+- **Waiting on John:** run NEON-007c and NEON-008 (can run at the same time); iPhone check of the merged lighting; iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -97,7 +100,8 @@ iPhone model: _(John to fill in)_
 | Round 2 fixes (windows, light, searchlights) | Claude | – | – | done 4 Dec (foundation + one-line tweak; quicker than a Neon round) |
 | NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec; **round 3b Claude repair** after iPhone test: render order (my brief never gave the flak's draw order), hex-looking fields, flood far too bright (partly my tone-mapping fix brightening Neon's colours). Lesson: review looks at full size, and send Neon screenshots in follow-ups. |
 | NEON-006 sea tiling | Neon | 1 (reply came in two parts) | none. 5 rotated layers + macro patches, 18.6 KB over two files, +0 draw calls. | merged 4 Dec |
-| NEON-007 cabin lighting | Neon | 1 | none. Route worked first time (branch, screenshots, check PASS). Brightness and budget on target; men unlit, pools on the ceiling. | 007b fix list written 4 Dec |
+| NEON-007 cabin lighting | Neon | 2 (007, 007b) | Minor: branch was cut before the 007b brief reached main, so `check.mjs` couldn't find the brief; Claude copied Neon's 3 files onto main instead of merging. Lesson: fix-round briefs now start a fresh branch from main. | 007b merged 4 Dec; 007c (helmets, ceiling) written |
+| GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
