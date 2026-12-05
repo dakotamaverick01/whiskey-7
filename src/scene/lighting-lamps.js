@@ -3,15 +3,19 @@ import * as THREE from 'three';
 import { FRONT_Z, DOOR, wallX } from './cabin-shape.js';
 
 const LAMP_SLOTS = [
-  { side: -1, z: -3.25, weight: 0.82 },
-  { side: 1, z: -1.45, weight: 1.30 },
-  { side: -1, z: 0.35, weight: 1.28 },
-  { side: 1, z: 2.10, weight: 0.68 },
+  { side: -1, z: -3.25, weight: 1.15 },
+  { side: 1, z: -1.45, weight: 1.35 },
+  { side: -1, z: 0.35, weight: 1.25 },
+  { side: 1, z: 2.10, weight: 0.65 },
 ];
 const LAMP_Y = 1.65;
 const BULB_INSET = 0.045;
-const LIGHT_Y = 1.28;
-const LIGHT_INSET = 0.50;
+const LIGHT_Y = 1.60;
+const LIGHT_X = 0.54;
+const TARGET_X = 0.70;
+const TARGET_Y = 0.35;
+const SPOT_ANGLE = 0.96;
+const SPOT_PENUMBRA = 0.65;
 
 const INDICATORS = [
   { pos: [0.43, 1.40, FRONT_Z + 0.015], color: 0xff9a28 },
@@ -21,14 +25,15 @@ const INDICATORS = [
 
 export function createCabinLamps(parent) {
   const wx = wallX(LAMP_Y);
-  const lightX = wallX(LIGHT_Y) - LIGHT_INSET;
   const dummy = new THREE.Object3D();
 
-  // 4 persistent PointLights (reconfigured per look via intensity/color/distance, never added/removed).
+  // 4 persistent downward SpotLights (reconfigured per look, never added/removed; no shadows).
   const lights = LAMP_SLOTS.map(({ side, z }) => {
-    const light = new THREE.PointLight(0xe29c58, 0.56, 2.25, 1.65);
-    light.position.set(side * lightX, LIGHT_Y, z);
-    parent.add(light);
+    const light = new THREE.SpotLight(0xe29c58, 1.3, 2.7, SPOT_ANGLE, SPOT_PENUMBRA, 1.5);
+    light.position.set(side * LIGHT_X, LIGHT_Y, z);
+    light.target.position.set(side * TARGET_X, TARGET_Y, z);
+    light.castShadow = false;
+    parent.add(light, light.target);
     return light;
   });
 
@@ -64,11 +69,15 @@ export function createCabinLamps(parent) {
   function applyLook(spec) {
     if (!spec) return;
     const decay = spec.decay ?? 2.0;
+    const angle = spec.angle ?? SPOT_ANGLE;
+    const penumbra = spec.penumbra ?? SPOT_PENUMBRA;
     for (let i = 0; i < lights.length; i++) {
       lights[i].color.setHex(spec.color);
       lights[i].intensity = spec.intensity * (LAMP_SLOTS[i].weight ?? 1);
       lights[i].distance = spec.distance;
       lights[i].decay = decay;
+      lights[i].angle = angle;
+      lights[i].penumbra = penumbra;
     }
     bulbMat.color.setHex(spec.bulb);
   }
