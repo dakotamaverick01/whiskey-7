@@ -28,7 +28,8 @@ Current: <N> draw calls, <N>k triangles at the start view. Allowed after your ch
 <+N draw calls, +Nk triangles, lights, textures>. Each `.js` file under 15 KB.
 
 ## Look at it
-Run `node tools/serve.mjs`, browser at 844×390. Save these screenshots to `review/NEON-NNN/`:
+Run `node tools/serve.mjs`, browser at 844×390. Save these screenshots to `review/NEON-NNN/`
+(for Visual upgrade passes, use the fixed trailer shots listed in `tools/shoot.mjs`):
 1. `<name>.jpg`: `http://localhost:8000/<query>` (<what to check>)
 2. <…>
 

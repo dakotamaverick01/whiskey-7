@@ -3,16 +3,50 @@
 **Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR (John's hub. **One** card: what to test right now (db doc `focus/current`: id, title, link, lookFor list) and **one** note box, saved to `feedback/<focus id>`. Below it: quick links and the helper-job list (`jobs`). Claude reads `feedback/` at the start of each session, sets a new `focus/current` when the thing to test changes, and keeps `jobs` current whenever a brief is written, sent or merged.)
 **Finish line:** a public link that runs smoothly on John's iPhone: about 5 minutes riding in
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
-light, ending as you go out the door. When it does that, it's done, polished or not.
+light, ending as you go out the door. **Visual bar (from 5 Dec): it should look like a AAA game trailer**,
+on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, 01:10, session 9 start.** Checked: neither `neon/012-…` nor `neon/013-…` is pushed yet; no new
-  review-page feedback since round 8 (already logged). Nothing half-done on Claude's side.
-  Next: when John says "Neon pushed NEON-012/013", review that branch (`check.mjs`, `shoot.mjs`, lit close-up).
-  Still owed by John: iPhone fps with the new men.
-- John is running his weekly usage down to the cap, then using a reset: chats may stop mid-reply.
+- **5 Dec, session 9.** John's iPhone holds ~60 fps even in flak, so there's a lot of headroom. New direction: the
+  **Visual upgrade** below (same scope, AAA-trailer look). Written: **NEON-014** (film look: post-processing,
+  sharper picture, 3 grades) and **GROK-006** (CC0 texture and model sources). Baseline trailer shots saved in
+  `reference/trailer-shots/00-baseline/`.
+- With Neon: NEON-012 (men round 2) and NEON-013 (cabin from photos). John asked to hold off reviewing them
+  until the big picture was set; review them next, then NEON-014 when it's pushed.
+- Waiting on John: send NEON-014 to Neon (it touches only core files, no overlap with 012/013) and GROK-006 to Grok.
 
-## Status — updated 5 Dec 2026 (session 8)
+## Visual upgrade (decided 5 Dec, session 9)
+**Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
+**Why it's possible:** the iPhone 17 runs at ~60 fps using a fraction of its power. Before this upgrade the
+renderer had no shadows, no textures (flat colours), no post-processing, a 1.5× pixel ratio and no antialiasing.
+That was the ceiling, not Neon's skill. More passes of shape and lamp tuning would hit diminishing returns
+(the Defiance lesson).
+
+**Four tiers, in order. Each one brings in a new technique that shows on every frame:**
+1. **Film look:** post-processing (bloom, grade, grain, vignette, slight chromatic aberration), 4× MSAA,
+   pixel ratio 2+. Three grades shown to John; he picks. *NEON-014.*
+2. **Shadows and light beams:** shadow maps for moonlight, flak and searchlights through the windows (window
+   patches sweeping over men and floor as the plane banks), the jump lights and a few lamps. Cabin haze so
+   the beams show.
+3. **Real surfaces:** CC0 photo-scanned textures (ambientCG / Poly Haven): worn olive-drab paint, rivets,
+   floor plate, canvas, webbing, with normal and roughness maps. Sources from GROK-006.
+4. **Real-model men:** after 1–3, replace the code-built men with proper 3D models (CC0 base or Blender-built,
+   glTF), one shared model with variations, instanced. NEON-012 is the last code-built round.
+
+**Rules for this stage:**
+- **Trailer shots:** six fixed shots (spots and moments in `tools/shoot.mjs`, run with
+  `node tools/shoot.mjs . /tmp/x trailer`). They're taken after every pass and saved to
+  `reference/trailer-shots/NN-name/`; the review page shows before and after. **If a pass doesn't visibly change
+  the trailer shots, that line of work stops.**
+- One technique per pass, never a retune-only pass. Packs of 2–3 items, up to two Neon jobs in parallel.
+- fps gets checked on the iPhone after every tier (the readout shows the pixel ratio and grade).
+- Grok researches the next tier while Neon builds the current one.
+- Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
+
+## Status — updated 5 Dec 2026 (session 9)
+- **Session 9: Visual upgrade decided** (section above). John's round 8 fps report: rarely below 60, no hiccup in flak.
+  John's picks: film look first, then shadows, surfaces, real-model men; CC0 photo textures; see 3 grades first.
+
 - **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
 - **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
@@ -71,8 +105,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **Polish list:** helmet rim (now in NEON-012) light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send NEON-012 and NEON-013 to Neon (two conversations); iPhone check of round 8 (land, sky, new men, fps); iPhone check of the sky (round 7); iPhone model.
-- **Next:** John re-plays → polish list → ship.
+- **Next:** review NEON-012/013 → Visual upgrade tiers 1–4 → ship.
 
 ## Decisions
 | Date | Decision |
@@ -89,6 +122,8 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Neon works in the repo via Antigravity (branch-and-push); Claude reviews and merges. |
 | 4 Dec | Terrain: Grok researches the ground (GROK-003), then Neon rebuilds the land (NEON-008). Priority: hedgerows, moonlit floods, one fire. |
 | 4 Dec | Interior pass before shipping: cabin + troopers are where the viewer looks. Packs of 2–3 items, parallel Neon jobs. |
+| 5 Dec | **Visual upgrade:** AAA-trailer look, same scope. Tiers: film look → shadows/beams → CC0 textures → real-model men. Fixed trailer shots judge every pass. |
+| 5 Dec | Budget raised (iPhone 17 holds 60 fps with large headroom); CC0/CC-BY files allowed with credits in `assets/CREDITS.md`. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
@@ -98,10 +133,13 @@ Each stage ends with something on the phone. Don't start the next one until the 
 3. **The night outside.** Moonlit sea and coast, cloud banks, formation C-47s with lights, engine drone and vibration.
 4. **The stick.** The stand-ins become paratroopers with idle motion; jumpmaster; a few lines.
 5. **The run-in.** Flak, tracers, searchlights, the plane bucks; red light; stand up, hook up, sound off.
-6. **The jump.** Green light, the stick shuffles out, you step out, canopy crack, fade. Then ship it.
+6. **The jump.** Green light, the stick shuffles out, you step out, canopy crack, fade.
+7. **Visual upgrade** (from 5 Dec): the four tiers above. Then ship it.
 
 ## Phone budget (checked on the iPhone every stage)
-fps ≥ 50 typical and ≥ 30 worst · draw calls ≤ 150 · triangles ≤ 300k · total download ≤ 15 MB · each JS file ≤ 15 KB.
+fps ≥ 50 typical and ≥ 30 worst (the judge; everything else is a guide) · draw calls ≤ 250 (including post passes)
+· triangles ≤ 600k · total download ≤ 40 MB (textures ≤ 2K, most 1K; models compressed) · each JS file ≤ 15 KB
+· each asset file ≤ 2 MB. *(Raised 5 Dec from 150 / 300k / 15 MB after the iPhone 17 held 60 fps at 26 draws / 120k.)*
 iPhone model: iPhone 17
 
 | Date | Build | iPhone fps | Draws / tris (start view) |
@@ -109,9 +147,10 @@ iPhone model: iPhone 17
 | 4 Dec | Blockout cabin | steady 59–60 | 21 / 3.5k |
 | 4 Dec | + stand-in stick (19 figures) | _(to check)_ | 22 / 9.7k |
 | 4 Dec | Stage 2 cabin + stick + motion + sound | _(to check)_ | 15 / 19.9k |
+| 5 Dec | Round 8: real map + new men (NEON-010/011) | ~60, rarely lower, steady in flak | 26 / 120k |
 
 ## Workflow
-- **Save as you go (usage cap).** Every reply that changes anything: commit and push it before the reply
+- **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
   ends, and overwrite *Right now* above with where things stand and the exact next step. Before any long
   step (a review, a brief, a build), push what's done first and note the step in *Right now*. Work only
   lives in the repo (and the review page), never only in the chat, so a chat cut off mid-reply loses at
@@ -162,6 +201,8 @@ iPhone model: iPhone 17
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
+- Sound upgrade (a trailer is half sound): parked 5 Dec, John said visuals only for now.
+- A cinematic camera mode (`?trailer`, cuts and dolly shots) for a real trailer video. Scope growth: decide after the Visual upgrade.
 - Parachute descent over Sainte-Mère-Église (possible stage 7 after shipping).
 - Tilt-the-phone-to-look option.
 - You can walk through the seated men's boots (they reach into the aisle, as in the real plane).

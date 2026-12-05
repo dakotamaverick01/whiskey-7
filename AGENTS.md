@@ -44,6 +44,9 @@ John pastes its brief in and its reply back.
 5. **Stay inside the performance budget** in the brief. Check it on the on-screen readout.
 6. **Original content and real history only.** No copied models, textures or sounds unless the
    brief names a source and its licence. No film or game assets. No gore.
+   Outside files (textures, models) are allowed only when they're **CC0**, or **CC-BY** with credit. They go in
+   `assets/`, each ≤ 2 MB (textures normally 1K, 2K for hero surfaces; models as compressed GLB), and every file
+   gets a line in `assets/CREDITS.md`: file, source URL, author, licence.
 7. **Don't "improve" things outside the brief.** Small and finished beats big and half-done.
 
 ## Module contract
@@ -67,6 +70,10 @@ Shared values are **read-only** for everyone except their owner:
 - `ctx.stick` (`stick.js` + `stick-moves.js`): `mesh`, `standing`, `seats`, `material`,
   `standUp()`, `go()`, `lastZ()`, `remaining()`.
 
+The frame is drawn by `src/core/post.js` (post-processing: bloom, grade, grain; from NEON-014), not
+straight by `renderer.render()`. Make bright light sources bright enough to glow; don't add your own
+full-screen effects outside `post.js`.
+
 Module order (`SCENE_MODULES` in `src/main.js`): `cabin`, `lighting`, `stick`, `outside`,
 `outside-land`, `flak`, `motion`, `sound`, `director`.
 
@@ -79,5 +86,7 @@ Module order (`SCENE_MODULES` in `src/main.js`): `cabin`, `lighting`, `stick`, `
 ## Claude's review before merging
 - `node tools/check.mjs NEON-NNN` prints PASS on the branch.
 - `node tools/shoot.mjs . /tmp/nnn` runs with no page errors; screenshots match the brief.
-- Draw calls and triangles within budget.
+- Draw calls and triangles within budget (PLAN.md, "Phone budget").
+- **Visual upgrade passes:** `node tools/shoot.mjs . /tmp/nnn trailer` (the six fixed trailer shots), compared
+  with the last set in `reference/trailer-shots/`. A pass that doesn't visibly change them isn't merged as an upgrade.
 - Log the round in `PLAN.md`'s helper log, including any repair Claude made.

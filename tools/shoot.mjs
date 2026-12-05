@@ -26,8 +26,19 @@ const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
 page.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && console.log('CONSOLE', m.text()));
 // Each view is a fresh page load with ?cam=x,z,yaw,pitch (see main.js). Extra query from argv[4].
-const extra = (process.argv[4] || '').replace(/^\?/, '');
-const VIEWS = process.env.W7_VIEW ? { custom: process.env.W7_VIEW } : {
+// "trailer" as argv[4] shoots the six fixed TRAILER SHOTS (PLAN.md, "Visual upgrade"): same spots and
+// moments every pass, so before/after shows whether a pass really changed the picture.
+const TRAILER = {
+  t1_aisle: 'story&t=45&look=a',                          // boarding light, front of aisle looking aft at the stick
+  t2_faces: 'story&t=60&cam=0.1,-1.6,1.9,-0.12',         // close on seated men, starboard bench
+  t3_coast: 'story&t=128&cam=0.25,0.4,1.57,-0.15',       // across the aisle at the port bench and windows, coast below
+  t4_flak: 'story&t=165&cam=-0.2,1.0,2.05,-0.05',        // flak, looking aft toward the door
+  t5_red: 'story&t=214',                                  // red light, stick standing, from the front
+  t6_door: 'story&t=272',                                 // green light: the stick heads for the door
+};
+const trailer = process.argv[4] === 'trailer';
+const extra = trailer ? '' : (process.argv[4] || '').replace(/^\?/, '');
+const VIEWS = process.env.W7_VIEW ? { custom: process.env.W7_VIEW } : trailer ? TRAILER : {
   start: '',                          // the real starting position: front of the aisle, looking aft
   door: 'cam=-0.2,1.0,2.05,0.08',    // mid-aisle, looking aft at the jump door
   fwd: 'cam=0,3.3,0,0',               // from the back of the aisle, looking forward
