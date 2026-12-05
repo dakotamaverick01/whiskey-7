@@ -7,6 +7,20 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Google time limit until midnight (John, 5 Dec 16:56):** weekly usage fine, Neon/Scout blocked until ~00:00. No plan
+  rework: merge what Neon finished, low-usage Claude work meanwhile. **Performance chat merged (~17:10): NEON-041,
+  022b, 025b** (all PASS, review/ dropped). **041:** the "alien scan" was a bug: an inverted `smoothstep` in `beams.js`
+  lit every window *except* the one near the light, plus all panes brightened; fixed, cabin boosts zeroed, borrowed spot
+  narrowed (22°) and aimed down at the far bench. Shaft tilt changed slightly (+0.18 → −0.24, so shaft and patch line up).
+  +0 draws/lights. **022b:** net/packet/chin cup per brief, 1,760 tris; Neon's apt Blender had no Draco (helmet.glb
+  43 KB uncompressed, fine). **025b:** nothing floats seated, helmet visible with rim light, same height as neighbours;
+  tan and a bit brighter than the old men, small white flecks (metal ×2.2 tone) → judge on the phone. Claude re-ran
+  `assemble.py` here so `trooper_mock.glb` wears the 022b helmet (Draco, 117 KB). Scout's QA-002 for 025b was not
+  pushed (no `scout/` branch), so not read. **Next for John:** `?newman` look (approve the one dressed man → wave 2
+  NEON-032 after midnight); searchlight on the ride. Still to do after midnight: NEON-042 (not started).
+- **Perf r25b (16:38): John: "still showing me the old one".** Live files were new (checked). Claude change: the
+  ride-test badge now shows `Ride test · build r25c` **on the start screen**, before you tap, and `main.js?v=r25c`.
+  Card **r25c**: check the badge says r25c before running; if not, close the tab and reopen. Pass rules unchanged.
 - **NEON-HEAVY AGAIN (John, 5 Dec 16:17, all chats; replaces the 16:00 rationing).** Google usage reset to 100%.
   **Neon is the workhorse again; Claude usage is now the bottleneck, so spend Claude only on decisions, reviews and
   foundation repairs.** Rules: every fix round goes back to Neon as a `b` brief (Claude repairs only core/perf);
