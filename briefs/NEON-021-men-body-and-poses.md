@@ -1,6 +1,6 @@
 # NEON-021 — Men, part 1: the body, the jump suit, boots, faces and the pose library
 
-**Branch:** `neon/021-men-body` · Follow `AGENTS.md` (incl. "Blender route") and **`tools/blender/README.md`**
+**Model:** Gemini 4 Carbon (trial) · **Branch:** `neon/021-men-body` · Follow `AGENTS.md` (incl. "Blender route") and **`tools/blender/README.md`**
 (the men pipeline contract). Runs at the same time as NEON-019, 022, 023, 024: stay inside your allowed files.
 
 ## Goal

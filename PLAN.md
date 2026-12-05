@@ -11,6 +11,9 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   on main, files don't overlap: NEON-019 (tier 3 cabin surfaces) · NEON-021 body + suit + faces + pose library ·
   NEON-022 helmet · NEON-023 chutes + harness · NEON-024 carried gear · SCOUT-001 kit dossier + public-domain photos
   · QA-001 full-ride fault report. NEON-015b still running (review desk).
+- **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; **trial on
+  NEON-021**, then use for the hardest jobs, e.g. the assembler, if clearly better and usage holds); Scout = Gemini 4
+  Hydrogen (research, QA). Every job on the review page names its model.
 - **Scout = Gemini 4 Hydrogen in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
 - Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
   as a Python module; renders with Cycles), so Claude re-runs Neon's scripts when reviewing tier 4 parts.
