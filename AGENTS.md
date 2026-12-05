@@ -20,6 +20,12 @@ commands, open the scene in its browser and push branches.
    5. Commits (message starts with `NEON-NNN:`) and runs `git push -u origin neon/NNN-short-name`.
    6. Ends with at most 5 lines: what changed, draw calls / triangles from the on-screen readout,
       anything it was unsure of, and "Pushed neon/NNN-short-name".
+   7. **Self-check** (from 5 Dec): also write `review/NEON-NNN/SELF-CHECK.md`: each line of the brief's
+      "Done when" marked ✓ / ✗ / ? with the screenshot that shows it, the readout numbers against the
+      brief's budget, and the six trailer shots (`TRAILER` in `tools/shoot.mjs`) saved as
+      `review/NEON-NNN/trailer/t1…t6.jpg` unless the brief says otherwise. If anything is ✗, fix it before
+      pushing, or say why you couldn't. Be honest: Scout and Claude check it against the pictures.
+   After the push, **Scout** pre-reviews the branch (brief `QA-002`), then Claude reviews.
 4. **John** tells Claude: *"Neon pushed NEON-NNN."*
 5. **Claude** reviews the branch, then merges it into `main` (dropping `review/`), or writes a
    follow-up brief `NEON-NNNb` with a numbered fix list for Neon to do on the **same branch**.

@@ -7,11 +7,19 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Usage rationing (John, 5 Dec ~16:00, all chats):** Google is at **35% of the week left** (the Carbon trial cost
-  ~10–15%). Decided: **Neon = the men only**: 025b → NEON-032 (all 18) → NEON-026 (men surfaces), ~4–6 jobs ≈ 15–20%,
-  ~10% held back for fix rounds. **Claude takes NEON-022b** (helmet fixes; Claude runs Blender here) plus all
-  performance work and small repairs. **NEON-031 (formation C-47) parked** until the men are done. Scout (Hydrogen,
-  cheapest) only for end-of-stage ride checks. No new Neon brief outside the men without John's OK.
+- **NEON-HEAVY AGAIN (John, 5 Dec 16:17, all chats; replaces the 16:00 rationing).** Google usage reset to 100%.
+  **Neon is the workhorse again; Claude usage is now the bottleneck, so spend Claude only on decisions, reviews and
+  foundation repairs.** Rules: every fix round goes back to Neon as a `b` brief (Claude repairs only core/perf);
+  Neon writes `review/NEON-NNN/SELF-CHECK.md` + trailer shots on every push (AGENTS.md step 7); **Scout
+  pre-reviews every push** with reusable brief **QA-002** ("Do brief QA-002 for NEON-NNN") before Claude looks;
+  Claude reads `qa/pre-NEON-NNN.md` + images and re-runs Blender only at merge gates. John batches "pushed" relays.
+  **Wave 1 (parallel, no shared files):** NEON-025b men fixes (**running**) · NEON-022b helmet (**back to Neon**) ·
+  NEON-041 searchlight "alien scan" (new, r20 note; 015e is already merged, so this is a fresh pass) · NEON-042
+  baked-light mock-up behind `?baked` (new; P3 unparked as a mock-up: AO look + can 4 live lamps be baked).
+  **Wave 2 (after John approves the one dressed man):** NEON-032 all 18 → NEON-026 men surfaces → NEON-027 moments.
+  **Still parked:** NEON-031 formation C-47 (John didn't pick it). 022b and 025b both touch the man: if 022b merges
+  first, re-run `assemble.py` at the 025b merge (unchanged rule). 042 needs `baked.js` registered in `main.js` by
+  Claude at review.
 - **Performance chat (5 Dec, session 17, ~16:05): r24 read, clean 30 accepted.** r24 `?ridetest`: `cruise 59/56 ·
   flak 38/29 · red 31/29 · green 30/29`, all pr 1.5; 30 lock on at 151 s, retries at 182/246 s judder ~3 s each.
   **John chose: accept 60 in cruise and a clean locked 30 from flak on** (within the target's "clean locked 30" rule);

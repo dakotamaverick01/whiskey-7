@@ -35,4 +35,5 @@ Run `node tools/serve.mjs`, browser at 844×390. Save these screenshots to `revi
 
 ## Done when
 - <Visible result, judged on the screenshots.>
-- `node tools/check.mjs NEON-NNN` prints PASS, branch pushed, ≤ 5 lines of notes (see AGENTS.md).
+- `node tools/check.mjs NEON-NNN` prints PASS, `review/NEON-NNN/SELF-CHECK.md` + trailer shots saved, branch
+  pushed, ≤ 5 lines of notes (see AGENTS.md).
