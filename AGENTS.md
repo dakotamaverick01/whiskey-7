@@ -25,8 +25,11 @@ commands, open the scene in its browser and push branches.
    follow-up brief `NEON-NNNb` with a numbered fix list for Neon to do on the **same branch**.
    John tests the live link on his iPhone.
 
-Grok (research, second opinions, no code) works the same way if it can reach the repo; otherwise
-John pastes its brief in and its reply back.
+## Scout (research and testing, no code)
+**Scout** is a lighter Gemini model in Antigravity, used for research (`SCOUT-NNN` briefs) and testing (`QA-NNN`
+briefs). Same route as Neon: branch `scout/NNN-short-name` (or `scout/qa-NNN`), only the brief's allowed files
+(usually `reference/`, `qa/`, `review/`), `node tools/check.mjs <ID>` until PASS, push, ≤ 5 lines of notes.
+Scout never changes code, assets or anything under `src/` or `tools/`. (Grok, used earlier, is retired.)
 
 ## Never
 - Push to `main`, merge, rebase or force-push, or touch any branch except your own `neon/NNN-…`.
@@ -54,8 +57,10 @@ Blender on John's computer is allowed as a **model-building tool**, never as par
 - Every model is built by a Python script in `tools/blender/`, run with no window:
   `blender --background --python tools/blender/<script>.py -- <args>`. One command, no clicks, so it can
   be re-run and reviewed. No hand edits saved only in a `.blend` file.
-- Downloaded source models stay **outside the repo** (e.g. `~/w7-sources/`); only CC0 / CC-BY sources,
-  credited in `assets/CREDITS.md`.
+- Source models (CC0 only) are committed under `tools/blender/sources/` so anyone, Claude included, can re-run the
+  scripts; credited in `assets/CREDITS.md`. They are never loaded by the website.
+- **The men** (tier 4) follow the contract in `tools/blender/README.md`: part files, bone names, material palette,
+  triangle budgets. Read it before any men job.
 - Output: compressed `.glb` files in `assets/` (Draco, ≤ 2 MB each), loaded with `GLTFLoader` /
   `DRACOLoader` from `three/addons`. Scripts also render a preview JPG into `review/NEON-NNN/`.
 

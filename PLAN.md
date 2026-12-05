@@ -7,16 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 10 (review desk).** **NEON-016, 017, 018 merged** (own wing + exhaust; formation + clouds; flak,
-  tracers, searchlights). Trailer shots `04-wing-flak/`. Main now: worst shot 49 draws, ~254k tris (desktop
-  readout). **GROK-007 filed** as `reference/textures-tier3.md` → strategy chat writes NEON-019.
-- **NEON-015b running** (Neon, same branch as 015, cut from main before 016–018; its files don't overlap, so the
-  merge should be clean). When pushed: review on latest main, shoot trailer, compare with `04-wing-flak/`.
-- Review page: one test card for everything outside the windows (016–018). Job list kept to ~6 current jobs.
-- Noted for 015b review: during flak flashes the whole cabin washes grey-white (the moon-carried flash in
-  `lighting.js`, t4 at 2:45). 015b's moon change should be judged against that, not just the calm shots.
-- **NEON-020 merged (strategy chat):** headless Blender → seated Quaternius man → 78 KB Draco `.glb` → `?glbman`. Tier 4 planning (high effort) happens in the strategy chat.
-- Review desk = separate chat: reviews/merges 015b (and later Neon jobs). Strategy chat: NEON-019 (tier 3), tier 4 plan.
+- **5 Dec, session 10 (strategy chat, high effort).** Tier 4 planned (section below). **Seven new jobs written**, all
+  on main, files don't overlap: NEON-019 (tier 3 cabin surfaces) · NEON-021 body + suit + faces + pose library ·
+  NEON-022 helmet · NEON-023 chutes + harness · NEON-024 carried gear · SCOUT-001 kit dossier + public-domain photos
+  · QA-001 full-ride fault report. NEON-015b still running (review desk).
+- **Scout = a lighter Gemini in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
+- Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
+  as a Python module; renders with Cycles), so Claude re-runs Neon's scripts when reviewing tier 4 parts.
+- Next: the review desk reviews 015b, 019 and QA-001 as they come; **the strategy chat reviews 021–024** (needs the
+  tier 4 context) and then writes **NEON-025, the assembler**: parts → posed, varied, LOD'd trooper `.glb` →
+  replaces the men in the game, after John sees one dressed man (mock-up gate).
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -43,8 +43,31 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
   the trailer shots, that line of work stops.**
 - One technique per pass, never a retune-only pass. Packs of 2–3 items, up to two Neon jobs in parallel.
 - fps gets checked on the iPhone after every tier (the readout shows the pixel ratio and grade).
-- Grok researches the next tier while Neon builds the current one.
+- Scout researches the next tier while Neon builds the current one.
 - Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
+
+## Tier 4 plan: the real-model men (decided 5 Dec, session 10)
+**John's direction:** faces a **mix** (blackened, streaked, clean). The stick is **"subtle but nervous"**: nobody keeps
+perfectly still (knees bouncing, hands to straps, quick glances, shifting), each man on his own rhythm, plus 3–4
+distinct moments. Neon stays the workhorse, driving Blender from scripts on John's computer (NEON-020 proved it).
+**How it's built:** a CC0 base body (Quaternius, regular male) + kit modelled in Blender scripts, one part per job,
+fitted together by an assembler (contract: `tools/blender/README.md`). Kit is modelled by us, not downloaded:
+consistent style, CC0, no licence tangles.
+**How it runs on the phone:** each pose (seated a/b/c, standing hooked, shuffle) is baked into one mesh with the
+kit on, instanced (one draw call per pose and variant). Nervousness = **morph targets** (shape keys baked from the
+fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), each man on his own random rhythm.
+3 kit/face variants + per-man colour tints. Full detail ≤ 18k triangles per man near the camera, ≈ 6k further away.
+**Stages, each a visible jump:**
+- **4a parts** (now, parallel): 021 body/suit/faces/poses, 022 helmet, 023 chutes/harness, 024 gear. Judged on
+  Blender renders (Claude re-runs the scripts); not in the game yet.
+- **4b assembler + swap** (NEON-025): parts → three dressed variants, poses, morphs, far versions → the game. First
+  output is one dressed man in the cabin for John to approve (mock-up gate), then all 18. Old men stay behind
+  `?oldmen2`. This is the big trailer-shot change.
+- **4c surfaces on the men** (NEON-026): cloth, webbing, leather, helmet net textures (tier 3 picks), flag armband,
+  82nd patches, face camouflage detail.
+- **4d moments** (NEON-027): 3–4 distinct men (asleep head back, praying head down, checking a buckle, staring out
+  the window), timed with the story; the standing and shuffle motion polished.
+- Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
 ## Status — updated 5 Dec 2026 (session 10)
 - **NEON-016 merged:** striped wing fills the windows, nacelle, prop disc, exhaust glow. +3 draws, +3k tris. Modest
@@ -153,6 +176,7 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 | 5 Dec | Film grade: **1, "War film"** (John, round 10). |
 | 5 Dec | Outside view upgraded alongside tier 2 (NEON-016/017/018): own wing + engines, formation + clouds, flak. Only what the windows really showed; no new story content. |
 | 5 Dec | Tier 4 men: Neon builds them with Blender driven by scripts (headless), from a CC0 base model; proof first (NEON-020). |
+| 5 Dec | Tier 4 plan (section above): faces a mix; stick subtle but nervous (morph-target fidgets); parts in parallel, then assembler. Grok retired; Scout (Gemini) for research and QA. |
 | 5 Dec | Budget raised (iPhone 17 holds 60 fps with large headroom); CC0/CC-BY files allowed with credits in `assets/CREDITS.md`. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
@@ -195,8 +219,8 @@ iPhone model: iPhone 17
 - **Neon (Antigravity on John's computer, in the repo):** builds on its own `neon/NNN-…` branch,
   checks its result in its browser, runs `tools/check.mjs`, pushes the branch. Never touches `main`.
   Briefs follow `briefs/TEMPLATE.md`; the full route and rules are in `AGENTS.md`.
-- **Grok:** research and second opinions. Writes `reference/*.md`, no code. Paste-in route if it
-  can't reach the repo.
+- **Scout** (lighter Gemini in Antigravity; replaced Grok 5 Dec): research (`SCOUT-NNN`) and testing (`QA-NNN`) on
+  `scout/…` branches, no code. Writes `reference/`, `qa/`, `review/`.
 - **John:** the starter and the tester.
   1. New Antigravity conversation in the whiskey-7 folder: "Do brief NEON-NNN."
   2. When Neon says it pushed, tell Claude: "Neon pushed NEON-NNN."
