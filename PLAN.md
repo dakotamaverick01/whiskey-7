@@ -11,7 +11,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   on main, files don't overlap: NEON-019 (tier 3 cabin surfaces) · NEON-021 body + suit + faces + pose library ·
   NEON-022 helmet · NEON-023 chutes + harness · NEON-024 carried gear · SCOUT-001 kit dossier + public-domain photos
   · QA-001 full-ride fault report. NEON-015b still running (review desk).
-- **Scout = a lighter Gemini in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
+- **Scout = Gemini 4 Hydrogen in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
 - Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
   as a Python module; renders with Cycles), so Claude re-runs Neon's scripts when reviewing tier 4 parts.
 - Next: the review desk reviews 015b, 019 and QA-001 as they come; **the strategy chat reviews 021–024** (needs the
@@ -219,7 +219,7 @@ iPhone model: iPhone 17
 - **Neon (Antigravity on John's computer, in the repo):** builds on its own `neon/NNN-…` branch,
   checks its result in its browser, runs `tools/check.mjs`, pushes the branch. Never touches `main`.
   Briefs follow `briefs/TEMPLATE.md`; the full route and rules are in `AGENTS.md`.
-- **Scout** (lighter Gemini in Antigravity; replaced Grok 5 Dec): research (`SCOUT-NNN`) and testing (`QA-NNN`) on
+- **Scout** (Gemini 4 Hydrogen in Antigravity; replaced Grok 5 Dec): research (`SCOUT-NNN`) and testing (`QA-NNN`) on
   `scout/…` branches, no code. Writes `reference/`, `qa/`, `review/`.
 - **John:** the starter and the tester.
   1. New Antigravity conversation in the whiskey-7 folder: "Do brief NEON-NNN."
