@@ -1,12 +1,15 @@
 // Renderer, scene and camera. Shared with every module through `ctx`.
 import * as THREE from 'three';
 
-// Pixel-ratio cap: iPhones report 3, which triples the work for little visible gain.
-const MAX_PIXEL_RATIO = 1.5;
+// Pixel-ratio cap: iPhones report 3; default 2x is sharp and fast, ?pr= overrides for phone testing.
+const MAX_PIXEL_RATIO = 2;
+const PR_OVERRIDES = new Set([1.5, 2, 2.5, 3]);
 
 export function createRenderer(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+  const qPr = parseFloat(new URLSearchParams(location.search).get('pr'));
+  const pr = PR_OVERRIDES.has(qPr) ? qPr : Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+  renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
