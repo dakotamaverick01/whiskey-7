@@ -7,15 +7,21 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 14, ~13:25):** P1 built (pr **1.5** start, shadows every 2nd frame, 2nd film
-  buffer no MSAA) + `?bench` v4. **r21 (warm, pr 1.5): frame ~23 ms.** Saved per test: **shadows fully off ~11 ms**
-  (all4 22.5 → noshadow 10.9, adjacent readings), moon light 3.8, fills 2.8, lamps 0.1, red 0.1. Not trustworthy:
-  pcf / maps / outside / msaa: after the noshadow phase every reading stayed ~10.5 ms until the maps phase
-  (shadows probably didn't come back on the phone; headless shows them restored, cause unknown). Treat outside ≈ 4,
-  msaa ≈ 0, maps ≈ 0 as rough. John picked **cheaper real shadows** → **NEON-040** (light diet: PCF filter, maps
-  1024/512, fewer receivers/casters, jump shadow only red/green, frontFill folded into hemi; cost ticket shadows ≤ 4 ms,
-  frame ≤ 16 ms warm). Ready for John to send to Neon. **Performance chat reviews NEON-040.** Next after merge: John
-  runs `?bench` v4 warm; if ≤ 16 ms → `?ridetest` ship check; if not → P3 baked light (G) mock-up.
+- **Performance chat (5 Dec, session 16, ~14:40): NEON-040 merged** (+1 Claude repair: `bulkheadPlacards` back to
+  receiving shadows; unshadowed, the NO SMOKING placards and first-aid box glowed red at the red light). Neon's part 2
+  was cautious: it kept nearly all receivers (its reason holds: an interior mesh that doesn't receive lets the moon
+  shine through the hull), dropped casting on the hull (the hidden shell casts instead), bundles and placards.
+  Headless: trailer shots match `08-surfaces`, no acne, no leaks, edges a touch crisper; draws −2 to −4, tris −6 to −11k.
+  **r21 mystery solved (likely):** the raw line shows "all on" went 22.5 → **10.2 → 10.7** → 21.7: shadows came back
+  only when the maps test forced *brand-new* shaders. The noshadow undo only flagged shaders for update, and the
+  phone apparently reused a cached no-shadow one. So r21's moon 3.8 / fills 2.8 are fine; noshadow, pcf, maps, outside,
+  msaa savings were not. **Bench v5** built: restores dispose the shaders (true rebuild), shadow test split into
+  **moonsh** (moon shadow only) and **jumpsh** (jump-light shadow only), noshadow runs **last**, pcf test dropped (its
+  undo would have switched NEON-040's filter back to soft), and the line flags any "all on" reading >25% below the
+  middle one. **Card r23-bench5** set: John runs `?story&t=215&bench` warm. Then: if all-on ≤ 16 ms → `?ridetest`
+  ship check; if 16–20 → next cut picked from moonsh/jumpsh; if > 20 → P3 baked light (G) mock-up.
+  Side note (not fixed): turning the jump shadow on at red rebuilds every shader once (a one-off hitch at red);
+  same as before 040. Fix later if John notices a stutter at the red light.
 - **For the review desk (r20, John on the searchlight):** it feels like two lightings alternate: one sweeps through
   the windows hauntingly and realistically (keep), the other is a dull white scan of the whole cabin "like being scanned
   by aliens" (fix or remove). Sharpness 1.5 looked fine to him.
@@ -340,7 +346,7 @@ otherwise one-tap Copy as today. Claude reads `perf/` at the start of every perf
   real numbers. *Done when* we know each system's ms on a warm phone.
 - **P1 Core quick wins** (Claude, core only, safe alongside 015e): options A–D. **Built 5 Dec s14:** A (start 1.5, no sharpening yet), B part (2nd buffer no MSAA), C (shadows every 2nd frame), D done in P0; plus `?bench` v3. *Done when* `?ridetest` on a warm
   phone shows 60 avg / ≥ 50 low in every part, or a clean 30 where it can't.
-- **P2 After NEON-015e merges:** E + F as one Neon pack (lighting.js, shadows.js, beams.js), look must match the
+- **P2 After NEON-015e merges:** (E part 1 = NEON-040, merged 5 Dec s16) E + F as one Neon pack (lighting.js, shadows.js, beams.js), look must match the
   trailer shots; pile-up rules added to 028/029 reviews. *Done when* warm bench total ≤ 12 ms in flak.
 - **P3 Baked cabin light** (G): only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
 - **P4 Men** (tier 4): each men job gets a cost ticket in ms from `?bench` v2 (≤ 2 ms total), not just tris.
@@ -359,6 +365,8 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | 5 Dec | r16 `?bench` (warm, frozen) | 60 for ~20 s, then 31; pr 1.5 → 60 | – |
 | 5 Dec | r18 `?ridetest` (live) | cruise 57; flak 46/36, red 43, green 41, all at pr 1.25 | – |
 | 5 Dec | r19 `?bench` v2 (3-min soak, pr 2) | 29 all phases; 32.6 ms draw; pr 1.5 → 36 fps / 25.8 ms | 70 / 463k |
+| 5 Dec | r21 `?bench` v4 (warm, pr 1.5) | 39 fps; all-on 24.5 → 22.5 ms; shadows off −11 (restore failed after) | 70 / 463k |
+| 5 Dec | NEON-040 merged | phone: r23 pending | flak 55 (−4) / 369k |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
@@ -391,6 +399,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
 | NEON-025 assembler + mock-up man | Neon | 1 so far | none | 5 Dec: not merged; floating kit, unreadable in cabin → 025b |
+| NEON-040 light diet (perf) | Neon | 1 | **Yes, small:** placards back to receiving shadows (glowed at red). Neon's receiver cut was cautious but correctly reasoned. | merged 5 Dec (performance) |
 | NEON-028 clouds deck + fog bank | Neon | 1 | none | merged 5 Dec (strategy); puffs gone, bank reads |
 | NEON-029 three AA types | Neon | 1 | none | merged 5 Dec (strategy); same draw, ≤1.5× count |
 | NEON-022 helmet | Neon | 1 | none (rebuilt here to verify); fixes → 022b | merged 5 Dec |
