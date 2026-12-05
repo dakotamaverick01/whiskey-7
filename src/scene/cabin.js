@@ -4,7 +4,9 @@
 // Axes: -Z = towards the cockpit, -X = port (left) side, where the jump door is.
 import * as THREE from 'three';
 import { FRONT_Z, REAR_Z, TAPER_END, DOOR, WIN, windowList, profileCurve, taper, wallX, seatList } from './cabin-shape.js';
-import { ribs, stringers, seats, doorFrame, jumpLamps, anchorCable, windows, nightDome } from './cabin-parts.js';
+import { seats, doorFrame, jumpLamps, anchorCable, windows, nightDome } from './cabin-parts.js';
+import { applySkinDetail, flangedRibs, cabinStructure, crewRecess, bulkheadPlacards } from './cabin-detail.js';
+import { floorRails, kitBags } from './cabin-kit.js';
 
 // The floor area you can walk on: the aisle between the seated men's knees. Used by controls.js.
 export const WALK_BOUNDS = { minX: -0.3, maxX: 0.3, minZ: FRONT_Z + 0.45, maxZ: DOOR.z1 + 0.2 };
@@ -69,13 +71,13 @@ export function create(ctx) {
 
   // Materials. Colours are starting values; lighting.js / looks.js retune them per look.
   const skin = new THREE.MeshStandardMaterial({ color: 0x6f7563, roughness: 0.8, metalness: 0.15, side: THREE.DoubleSide });
+  applySkinDetail(skin);
   const metal = new THREE.MeshStandardMaterial({ color: 0x5a5e55, roughness: 0.6, metalness: 0.3 });
   const wood = new THREE.MeshStandardMaterial({ color: 0x3b3c36, roughness: 0.8, metalness: 0.3 });   // the floor (metal plate)
   const glass = new THREE.MeshBasicMaterial({ color: 0x2a3a55, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
   const sky = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
   const redLamp = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
   const greenLamp = new THREE.MeshBasicMaterial({ color: 0x0c2a12 });     // off until the green light
-  const leak = new THREE.MeshBasicMaterial({ color: 0x3a1a0c });          // light under the cockpit door
 
   group.add(new THREE.Mesh(shellGeometry(), skin));
 
@@ -84,14 +86,10 @@ export function create(ctx) {
   floor.rotation.x = -Math.PI / 2;
   group.add(floor);
 
-  // Cockpit bulkhead with its doorway; a closed door with a thin line of light around it.
+  // Forward cockpit bulkhead with open crew doorway leading into dark radio-rack recess.
   const front = new THREE.Mesh(bulkheadGeometry(1, { x0: -0.3, x1: 0.3, y0: 0.02, y1: 1.68 }), metal);
   front.position.z = FRONT_Z;
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 1.7), leak);
-  glow.position.set(0, 0.86, FRONT_Z - 0.06);
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 1.63), metal);
-  door.position.set(0, 0.86, FRONT_Z - 0.02);
-  group.add(front, glow, door);
+  group.add(front, crewRecess(), bulkheadPlacards());
 
   // Rear bulkhead (smaller: the fuselage has narrowed by here).
   const rear = new THREE.Mesh(bulkheadGeometry(TAPER_END), metal);
@@ -99,7 +97,13 @@ export function create(ctx) {
   rear.rotation.y = Math.PI;
   group.add(rear);
 
-  group.add(ribs(metal), stringers(metal), seats(metal), doorFrame(metal), anchorCable(metal), windows(glass));
+  const seatData = seatList();
+  const kit = kitBags(seatData, WALK_BOUNDS);
+  group.add(
+    flangedRibs(metal), cabinStructure(metal), seats(metal),
+    floorRails(metal), kit.mesh,
+    doorFrame(metal), anchorCable(metal), windows(glass),
+  );
   const lamps = jumpLamps(redLamp, greenLamp);
   group.add(lamps.red, lamps.green);
   ctx.plane.add(group);
@@ -112,10 +116,10 @@ export function create(ctx) {
     doorPos: new THREE.Vector3(-(wallX(0.9)), 0.9, (DOOR.z0 + DOOR.z1) / 2),
     door: DOOR,
     walkBounds: WALK_BOUNDS,          // the story narrows this while the stick is standing
-    seats: seatList(),
+    seats: seatData,
     // `door` is the night outside the doorway (looks tint it), `glass` the windows.
     materials: { skin, metal, wood, glass, door: sky, redLamp, greenLamp },
   };
 
-  return { update() {} };
+  return { update() { kit.update(ctx); } };
 }
