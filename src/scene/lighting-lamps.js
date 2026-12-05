@@ -3,15 +3,15 @@ import * as THREE from 'three';
 import { FRONT_Z, DOOR, wallX } from './cabin-shape.js';
 
 const LAMP_SLOTS = [
-  { side: -1, z: -3.25, weight: 0.82 },
-  { side: 1, z: -1.45, weight: 1.30 },
-  { side: -1, z: 0.35, weight: 1.28 },
-  { side: 1, z: 2.10, weight: 0.68 },
+  { side: -1, z: -3.25, weight: 0.90 },
+  { side: 1, z: -1.45, weight: 1.26 },
+  { side: -1, z: 0.35, weight: 1.24 },
+  { side: 1, z: 2.10, weight: 0.80 },
 ];
 const LAMP_Y = 1.65;
 const BULB_INSET = 0.045;
-const LIGHT_Y = 1.28;
-const LIGHT_INSET = 0.50;
+const LIGHT_Y = 1.30;
+const LIGHT_INSET = 0.62;
 
 const INDICATORS = [
   { pos: [0.43, 1.40, FRONT_Z + 0.015], color: 0xff9a28 },
