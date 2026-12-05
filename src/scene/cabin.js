@@ -3,7 +3,7 @@
 // measurements from cabin-shape.js. About a dozen draw calls in total.
 // Axes: -Z = towards the cockpit, -X = port (left) side, where the jump door is.
 import * as THREE from 'three';
-import { FRONT_Z, REAR_Z, TAPER_END, DOOR, profileCurve, taper, wallX, seatList } from './cabin-shape.js';
+import { FRONT_Z, REAR_Z, TAPER_END, DOOR, WIN, windowList, profileCurve, taper, wallX, seatList } from './cabin-shape.js';
 import { ribs, stringers, seats, doorFrame, jumpLamps, anchorCable, windows, nightDome } from './cabin-parts.js';
 
 // The floor area you can walk on: the aisle between the seated men's knees. Used by controls.js.
@@ -18,7 +18,9 @@ function shellGeometry() {
   const pts = curve.getSpacedPoints(N - 1);
   const zs = [];
   for (let z = FRONT_Z; z < REAR_Z - 0.01; z += 0.3) zs.push(z);
+  const wins = windowList();
   zs.push(REAR_Z, DOOR.z0, DOOR.z1);
+  for (const [, z] of wins) zs.push(z - WIN.w / 2, z + WIN.w / 2);
   zs.sort((a, b) => a - b);
 
   const pos = [], uv = [], idx = [];
@@ -31,7 +33,9 @@ function shellGeometry() {
     for (let i = 0; i < N - 1; i++) {
       const xm = (pts[i].x + pts[i + 1].x) / 2, ym = (pts[i].y + pts[i + 1].y) / 2;
       const inDoor = xm < 0 && zm > DOOR.z0 && zm < DOOR.z1 && ym > DOOR.y0 && ym < DOOR.y1;
-      if (inDoor) continue;
+      const inWin = Math.abs(ym - WIN.y) < WIN.h / 2 &&
+        wins.some(([side, z]) => Math.sign(xm) === side && Math.abs(zm - z) < WIN.w / 2);
+      if (inDoor || inWin) continue;
       const a = j * N + i, b = a + 1, c = a + N, d = c + 1;
       idx.push(a, c, b, b, c, d);
     }
@@ -67,7 +71,7 @@ export function create(ctx) {
   const skin = new THREE.MeshStandardMaterial({ color: 0x6f7563, roughness: 0.8, metalness: 0.15, side: THREE.DoubleSide });
   const metal = new THREE.MeshStandardMaterial({ color: 0x5a5e55, roughness: 0.6, metalness: 0.3 });
   const wood = new THREE.MeshStandardMaterial({ color: 0x3b3c36, roughness: 0.8, metalness: 0.3 });   // the floor (metal plate)
-  const glass = new THREE.MeshBasicMaterial({ color: 0x2a3a55 });
+  const glass = new THREE.MeshBasicMaterial({ color: 0x2a3a55, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
   const sky = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
   const redLamp = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
   const greenLamp = new THREE.MeshBasicMaterial({ color: 0x0c2a12 });     // off until the green light

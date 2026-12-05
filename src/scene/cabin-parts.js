@@ -3,7 +3,7 @@
 // cabin stays at a handful of draw calls. Used by cabin.js only.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FRONT_Z, REAR_Z, TAPER_Z, DOOR, profileCurve, taper, wallX, seatList } from './cabin-shape.js';
+import { FRONT_Z, REAR_Z, TAPER_Z, DOOR, WIN, windowList, profileCurve, taper, wallX, seatList } from './cabin-shape.js';
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
 
@@ -113,14 +113,10 @@ export function anchorCable(material) {
   return mesh;
 }
 
-// Small windows along both walls, glowing faintly with the night outside (one draw call).
+// Window glass along both walls: a faint sheen over real holes in the shell (one draw call).
 export function windows(material) {
-  const geo = new THREE.PlaneGeometry(0.26, 0.32);
-  const y = 1.22, list = [];
-  for (let z = -3.9; z < 2.6; z += 1.0) {
-    list.push([1, z]);
-    if (z < DOOR.z0 - 0.5) list.push([-1, z]);
-  }
+  const geo = new THREE.PlaneGeometry(WIN.w, WIN.h);
+  const y = WIN.y, list = windowList();
   const mesh = new THREE.InstancedMesh(geo, material, list.length);
   const e = new THREE.Euler();
   list.forEach(([side, z], i) => {
