@@ -21,7 +21,7 @@ export function createAutoRes(ctx, post) {
   let level = 0, frames = 0, time = 0, sinceChange = 0, last = 0;
   let triedUp = false, wait = RETRY;
   const holdLock = q.has('story');            // story: the 30 lock, once on, stays on
-  ctx.autoRes = { level: 0, cap30: false };
+  ctx.autoRes = { level: 0, cap30: false, hold: holdLock };
 
   function set(i) {
     const prev = level;
@@ -30,7 +30,7 @@ export function createAutoRes(ctx, post) {
     if (i < CAP && (prev >= CAP || STEPS[prev] !== STEPS[i])) {
       if (renderer.getPixelRatio() !== STEPS[i]) { renderer.setPixelRatio(STEPS[i]); post.setSize(innerWidth, innerHeight); }
     }
-    ctx.autoRes = { level: i, cap30: i >= CAP };
+    ctx.autoRes = { level: i, cap30: i >= CAP, hold: holdLock };
   }
 
   return {
