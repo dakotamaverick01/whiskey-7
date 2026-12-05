@@ -7,14 +7,15 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 14, ~13:05):** P1 built (start pr **1.5**, shadows every 2nd frame, 2nd film buffer
-  no MSAA). **r20 bench v3 was spoiled:** the phone slept during the soak (first phase 0 fps), so the tests ran on a
-  cooled phone warming up again; draw ms rose steadily with time (11 → 16 → 20 → 22 → 23), which buried the per-part
-  savings. **Still learned:** at pr 1.5 a cool phone draws in **~11 ms (60 fps)**, warm **~23 ms**; heat roughly
-  **doubles** the cost. pr 2 warm = 33.9 ms. John: **1.5 looks fine** (keep). **Built `?bench` v4:** screen kept awake,
-  a sleep restarts the phase, every test sits between two "all" readings and the line prints **ms saved** per test
-  plus the all-readings over time. Card **r21-bench4**. **Next:** read r21 → **NEON-040** light diet (perf briefs use
-  NEON-040+; lighting.js, lighting-lamps.js, looks.js, shadows.js stay performance-chat files until then).
+- **Performance chat (5 Dec, session 14, ~13:25):** P1 built (pr **1.5** start, shadows every 2nd frame, 2nd film
+  buffer no MSAA) + `?bench` v4. **r21 (warm, pr 1.5): frame ~23 ms.** Saved per test: **shadows fully off ~11 ms**
+  (all4 22.5 → noshadow 10.9, adjacent readings), moon light 3.8, fills 2.8, lamps 0.1, red 0.1. Not trustworthy:
+  pcf / maps / outside / msaa: after the noshadow phase every reading stayed ~10.5 ms until the maps phase
+  (shadows probably didn't come back on the phone; headless shows them restored, cause unknown). Treat outside ≈ 4,
+  msaa ≈ 0, maps ≈ 0 as rough. John picked **cheaper real shadows** → **NEON-040** (light diet: PCF filter, maps
+  1024/512, fewer receivers/casters, jump shadow only red/green, frontFill folded into hemi; cost ticket shadows ≤ 4 ms,
+  frame ≤ 16 ms warm). Ready for John to send to Neon. **Performance chat reviews NEON-040.** Next after merge: John
+  runs `?bench` v4 warm; if ≤ 16 ms → `?ridetest` ship check; if not → P3 baked light (G) mock-up.
 - **For the review desk (r20, John on the searchlight):** it feels like two lightings alternate: one sweeps through
   the windows hauntingly and realistically (keep), the other is a dull white scan of the whole cabin "like being scanned
   by aliens" (fix or remove). Sharpness 1.5 looked fine to him.
