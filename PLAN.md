@@ -15,7 +15,10 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 - **For the strategy chat (not briefed here):** John's r11 note: our wing great; formation planes need a lot of
   refinement (maybe a CC0 C-47 model); flak amazing but green tracers off-putting and end too low (think about a few
   AA types); **clouds distracting, "biggest point of failure" now.**
-- Still running/queued: NEON-019, 021–024, SCOUT-001, QA-001 (unchanged).
+- **SCOUT-001 merged (review desk):** `reference/kit-dossier.md` + 26 public-domain/CC photos in
+  `reference/kit-photos/` (SOURCES.md). Good, usable for 021–024. Claude dropped one mislabelled modern photo and
+  fixed small errors. Gaps: no clear back view of a full rig, no close-up of the T-5 packs, no Griswold case.
+- Still running/queued: NEON-019, 021–024, QA-001.
 - **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; trial on
   NEON-021: **usage far too high, so not used again** unless John says so; Neon stays the default for everything); Scout = Gemini 4
   Hydrogen (research, QA). Every job on the review page names its model.
@@ -78,6 +81,9 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
 ## Status — updated 5 Dec 2026 (session 11)
+- **SCOUT-001 merged (review desk).** 26 photos, all US Government public domain or Commons CC BY-SA, each in
+  SOURCES.md; dossier head to toe with prevalence, positions and noted disagreements (scrim 101st vs bare net 82nd,
+  leg bags rare in 505th, crickets disputed), silhouette top 8, seated posture, flight behaviour with sources.
 - **NEON-015b merged (review desk, session 11).** On latest main (clean merge over 016–018), check PASS, no page
   errors. Draws 54–74 (cap 110); readout tris 470k cabin shots, **674k at t5/t6** (shadow passes; guide 600k, iPhone
   is the judge). Trailer vs 04: t1 faint cold patch down the aisle; t5 cold floor patches; t6 green spot spills down
@@ -276,6 +282,7 @@ iPhone model: iPhone 17
 | NEON-016 own wing + engines | Neon | 1 | none | merged 5 Dec |
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | NEON-015 shadows + beams | Neon | 2 (015, 015b) | none; Claude diagnosed for 015c | 015b merged 5 Dec as foundation; patches on men + beams still missing → 015c (last round) |
+| SCOUT-001 kit dossier | Scout | 1 | Claude: removed 1 modern photo labelled 1944, fixed jump-suit fabric (poplin, not HBT), marked helmet stencil unverified | merged 5 Dec; solid, on time |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
