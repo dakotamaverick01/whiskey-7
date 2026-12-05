@@ -15,7 +15,7 @@ export function createRenderer(container) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = new URLSearchParams(location.search).get('shadows') !== '0';
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;   // main.js redraws shadow maps every ctx.shadowEvery frames (P1-C)
   container.appendChild(renderer.domElement);
 

@@ -74,7 +74,8 @@ export function create(ctx) {
   const hemi = new THREE.HemisphereLight(0x3e567d, 0x06080d, 0.36);
   const moon = new THREE.DirectionalLight(0xaec9f0, 1.35);
   moon.castShadow = true;
-  moon.shadow.mapSize.set(2048, 2048);
+  moon.shadow.mapSize.set(1024, 1024);
+  moon.shadow.radius = 2.5;
   const wb = cabin?.walkBounds;
   const halfLen = wb ? Math.max(Math.abs(wb.minZ), Math.abs(wb.maxZ)) + 2.4 : 6.8;
   Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: 1.5, bottom: -1.5, near: 0.5, far: 14 });
@@ -86,8 +87,9 @@ export function create(ctx) {
   const jumpSpot = new THREE.SpotLight(0xff2816, 0, 13.5, Math.PI / 3.0, 0.30, 0.72);
   jumpSpot.position.copy(jumpSpotPos);
   jumpSpot.target.position.copy(JUMP_SPOT_TARGET);
-  jumpSpot.castShadow = true;
-  jumpSpot.shadow.mapSize.set(1024, 1024);
+  jumpSpot.castShadow = false;
+  jumpSpot.shadow.mapSize.set(512, 512);
+  jumpSpot.shadow.radius = 2.5;
   jumpSpot.shadow.camera.near = 0.25;
   jumpSpot.shadow.camera.far = 13.5;
   jumpSpot.shadow.bias = -0.0004;
@@ -96,13 +98,11 @@ export function create(ctx) {
   const doorFill = new THREE.PointLight(0x8ab2e8, 2.4, 7.5, 1.8);
   const rearFill = new THREE.PointLight(0x4c6894, 0.30, 3.8, 1.6);
   rearFill.position.set(0, 1.05, 4.35);
-  const frontFill = new THREE.PointLight(0x5a687c, 0.30, 3.2, 1.8);
-  frontFill.position.set(0, 1.15, -4.35);
 
   red.position.copy(jumpPos);
   scene.add(hemi, moon, moon.target);
   const cabinParent = ctx.plane || scene;
-  cabinParent.add(red, jumpSpot, jumpSpot.target, doorFill, rearFill, frontFill); // cabin lights move with the aircraft
+  cabinParent.add(red, jumpSpot, jumpSpot.target, doorFill, rearFill); // cabin lights move with the aircraft
   const cabinLamps = createCabinLamps(cabinParent);
 
   const fog = new THREE.FogExp2(0x060a14, 0.052);
@@ -169,8 +169,8 @@ export function create(ctx) {
     if (jumpLight !== 'off' || !searchlight.active) {
       restoreJumpSpot();
       jumpSpot.color.copy(col);
-      jumpSpot.castShadow = jumpLight !== 'off';
     }
+    jumpSpot.castShadow = jumpLight !== 'off';
 
     // At green the red overhead lamps lose their red but stay on, dim and cold (dark, not black). Claude, 015d review.
     const greenOff = jumpLight === 'green';
@@ -208,8 +208,6 @@ export function create(ctx) {
 
     rearFill.color.copy(cur.rearFill);
     rearFill.intensity = cur.rearFillInt;
-    frontFill.color.copy(cur.hemiSky).lerp(cur.lamp, 0.35);
-    frontFill.intensity = 0.30;
 
     fog.color.copy(cur.fog);
     bgColor.copy(cur.bg);
