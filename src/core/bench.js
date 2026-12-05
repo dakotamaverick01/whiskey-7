@@ -1,4 +1,4 @@
-// Phone speed test v3 (?bench). Claude-owned (core). Performance plan P0 (v2), P1 (v3: splits the main lit pass), 5 Dec.
+// Phone speed test v4 (?bench). Claude-owned (core). Performance plan P0 (v2), P1 (v3: splits the main lit pass), 5 Dec.
 // One link, phone down ~6 min: ?story&t=215&bench
 // 1. Heat soak: the full scene runs ~3 min so we measure the WARM phone (the one that matters).
 // 2. Then each part is switched off in turn (story frozen, flak still live). v3 phases split r19's ~26 ms main pass:
@@ -7,8 +7,9 @@
 //    fps (avg / slowest 5%), CPU ms (our JavaScript per frame) and draw ms (drawing, with the GPU forced to
 //    finish on every 4th frame by reading back one pixel). ms numbers don't have Safari's 60/30 cliff.
 // 3. Result: Save to the review page (perf/ collection) or Copy. ?bench=short is Claude's headless run.
-const PHASES = [
-  ['all', 'Everything on'],
+// v4 (r20 lesson): the phone heats up during the test, so a part measured late looks slower than one measured early.
+// Every test now sits between two 'all' readings and its saving is measured against their average.
+const TESTS = [
   ['lamps', '4 cabin lamps off'],
   ['fills', 'Fill lights off (sky, door, rear, front)'],
   ['red', 'Red light and jump spot off'],
@@ -18,10 +19,9 @@ const PHASES = [
   ['maps', 'Surface detail maps off'],
   ['outside', 'Outside world hidden'],
   ['msaa', 'Anti-aliasing off'],
-  ['post', 'Film look off'],
-  ['pr2', 'Sharpness 2'],
-  ['all2', 'Everything on again'],
 ];
+const PHASES = [['all', 'Everything on']];
+for (const t of TESTS) PHASES.push(t, ['all', 'Everything on']);
 const REVIEW = 'https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR';
 const SYNC_EVERY = 4;
 
@@ -29,7 +29,7 @@ export function createBench(ctx, post) {
   const q = new URLSearchParams(location.search);
   if (!q.has('bench')) return null;
   const short = q.get('bench') === 'short';
-  const SOAK = short ? 4 : Number(q.get('soak') ?? 180), SETTLE = short ? 1 : 4, MEASURE = short ? 2 : 8;
+  const SOAK = short ? 4 : Number(q.get('soak') ?? 180), SETTLE = short ? 1 : 3, MEASURE = short ? 2 : 6;
   const { THREE, renderer, scene, camera } = ctx;
   const gl = renderer.getContext();
   const px = new Uint8Array(4);
@@ -39,7 +39,7 @@ export function createBench(ctx, post) {
   panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;max-width:86vw;' +
     'padding:14px 18px;border-radius:12px;background:rgba(0,0,0,.78);color:#f0e6d0;font:15px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;';
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-  panel.textContent = 'Speed test v3: tap start, then put the phone down for about 6 minutes (Low Power Mode off, not charging).';
+  panel.textContent = 'Speed test v4: tap start, then put the phone down for about 6 minutes. Keep the screen on (Low Power Mode off, not charging).';
   document.body.append(panel);
 
   let phase = -1, clock = 0, done = false, last = 0, n = 0, syncN = 0, compiled = false;
@@ -122,10 +122,17 @@ export function createBench(ctx, post) {
     const top = Object.entries(cpuBy).sort((a, b) => b[1] - a[1]).slice(0, 4)
       .map(([k, v]) => `${k} ${r1(v / Math.max(1, n))}`).join(', ');
     const ua = navigator.userAgent.match(/iPhone OS [\d_]+/)?.[0] || 'not iPhone';
-    const line = `Bench v3 (soak ${SOAK}s; fps avg/low, cpu ms, draw ms, pr): ` +
-      results.map((r) => `${r.k} ${r.fps}/${r.low} c${r.cpu} d${r.draw} pr${r.pr}`).join(' · ') +
+    // Saving of each test = average of the 'all' readings either side minus the test's own draw ms.
+    const saves = [];
+    for (let i = 1; i < results.length - 1; i += 2) {
+      const base = (results[i - 1].draw + results[i + 1].draw) / 2;
+      saves.push(`${results[i].k} ${r1(base - results[i].draw)}`);
+    }
+    const alls = results.filter((r) => r.k === 'all').map((r) => r.draw).join('→');
+    const line = `Bench v4 (soak ${SOAK}s, pr ${results[0].pr}; ms saved): ` + saves.join(' · ') +
+      ` · all draw ms over time: ${alls} · fps first/last ${results[0].fps}/${results.at(-1).fps}` +
       ` · draws ${results[0].draws} tris ${results[0].tris}k · cpu top: ${top} · ${ua}`;
-    const record = { v: 3, at: new Date().toISOString(), soak: SOAK, ua, results, cpuTop: top, url: location.search };
+    const record = { v: 4, at: new Date().toISOString(), soak: SOAK, ua, results, cpuTop: top, url: location.search };
     window.__bench = { line, record };   // for Claude's headless check
 
     panel.innerHTML = ''; panel.style.pointerEvents = 'auto';
@@ -151,11 +158,15 @@ export function createBench(ctx, post) {
       last = now;
       if (done || !ctx.started) return null;
       if (!compiled) { compiled = true; try { renderer.compile(scene, camera); } catch { /* best effort */ } }
-      if (phase < 0) { phase = 0; clock = -SOAK; acc = fresh(); apply('all'); }
+      if (phase < 0) {
+        phase = 0; clock = -SOAK; acc = fresh(); apply('all');
+        navigator.wakeLock?.request('screen').catch(() => {});   // r20: the phone slept mid-test
+      }
+      if (dt > (short ? 30 : 2)) { if (clock >= 0) { clock = 0; acc = fresh(); } return PHASES[phase][0] === 'post' ? 'plain' : 'film'; }   // woke from sleep: redo this phase
       clock += dt;
       const key = PHASES[phase][0];
       if (clock < 0) {
-        panel.textContent = `Speed test v3: warming the phone up, ${Math.ceil(-clock)} s. Leave it still.`;
+        panel.textContent = `Speed test v4: warming the phone up, ${Math.ceil(-clock)} s. Leave it still.`;
       } else {
         if (clock > SETTLE && dt > 0) {
           acc.frames.push(dt); acc.cpu.push(cpuMs);
@@ -166,7 +177,7 @@ export function createBench(ctx, post) {
           if (phase >= PHASES.length) { finish(); return null; }
           apply(PHASES[phase][0]);
         }
-        panel.textContent = `Speed test v3, ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}. Leave the phone still.`;
+        panel.textContent = `Speed test v4, ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}. Leave the phone still.`;
       }
       hide(PHASES[phase][0]);
       return PHASES[phase][0] === 'post' ? 'plain' : 'film';

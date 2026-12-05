@@ -7,22 +7,17 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 14, ~12:30):** r19 bench v2 read: **warm pr 2 = 32.6 ms (~29 fps), 2.7× the
-  12 ms target; CPU 0.1–0.3 ms.** Main lit pass ≈ 26 ms is the problem (budget table filled). John: P1 shape left to
-  Claude; light diet = **Neon after bench v3**; fallback = decide after P2. **Built P1 (core only):** start sharpness
-  **1.5** (`renderer.js`; `?pr=2` to compare), shadow maps redraw **every 2nd frame** (`main.js`, `ctx.shadowEvery`;
-  every frame at the 30 lock), film look's second buffer **without MSAA** (`post.js`), **`?bench` v3**: 13 phases
-  splitting the main pass (lamps, fills, red, moon, shadows fully off, PCF edges, surface maps off, outside hidden,
-  MSAA off, film look off, pr 2). Headless: no errors, everything restored after each phase, trailer shots unchanged.
-  Review card **r20-bench3**. **Next:** read r20 → write **NEON-040** (light diet; perf chat uses NEON-040+ so numbers never clash with strategy, aimed by r20 numbers; lighting.js,
-  lighting-lamps.js, looks.js, shadows.js are performance-chat files until then).
-- **Strategy chat, session 14 (~12:55):** **NEON-022 merged** (helmet, 1,724/1,800 tris; Claude rebuilt it here: identical
-  geometry). Shell right, sits level, no clipping. Wrong: net reads as a cage with a spoked crown, bright white
-  first-aid brick on the crown, chin cup a flap, tan net + scrim (dossier: 505th = bare dark OD net) → **NEON-022b**
-  (helmet.py/glb only, runs **alongside NEON-025**; packet becomes its own object). Before shots `reference/men/helmet-022-*`.
-  Also: SCOUT-002 filed; John picked "build on the Sketchfab DC3" → **NEON-031** (model + previews only; John downloads
-  it to `tools/blender/sources/dc3-panderlaike/` first). **Ready for John:** 025, 022b, 028, 029, 031.
-  **Next (strategy):** "Neon pushed 025 / 022b / 028 / 029 / 031" → review here; 028/029 apply the pile-up rules.
+- **Performance chat (5 Dec, session 14, ~13:05):** P1 built (start pr **1.5**, shadows every 2nd frame, 2nd film buffer
+  no MSAA). **r20 bench v3 was spoiled:** the phone slept during the soak (first phase 0 fps), so the tests ran on a
+  cooled phone warming up again; draw ms rose steadily with time (11 → 16 → 20 → 22 → 23), which buried the per-part
+  savings. **Still learned:** at pr 1.5 a cool phone draws in **~11 ms (60 fps)**, warm **~23 ms**; heat roughly
+  **doubles** the cost. pr 2 warm = 33.9 ms. John: **1.5 looks fine** (keep). **Built `?bench` v4:** screen kept awake,
+  a sleep restarts the phase, every test sits between two "all" readings and the line prints **ms saved** per test
+  plus the all-readings over time. Card **r21-bench4**. **Next:** read r21 → **NEON-040** light diet (perf briefs use
+  NEON-040+; lighting.js, lighting-lamps.js, looks.js, shadows.js stay performance-chat files until then).
+- **For the review desk (r20, John on the searchlight):** it feels like two lightings alternate: one sweeps through
+  the windows hauntingly and realistically (keep), the other is a dull white scan of the whole cabin "like being scanned
+  by aliens" (fix or remove). Sharpness 1.5 looked fine to him.
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
