@@ -27,6 +27,15 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 - **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen.
 - **Claude's Blender here:** `uv venv -p 3.11` + `pip install bpy==5.0.1` (Cycles CPU; scripts force Eevee, so swap
   the engine line in a scratch copy). ~1–2 min per script.
+- **Review desk, session 13 (~11:45):** no review-desk branch waiting (015e not pushed yet). John r17: surfaces
+  great; tail black until you walk up to it; "can you automate this test?" **Claude repairs:** (1) tail lit:
+  `rearFill` was the only light behind the door (0.36–0.42) → ×4.5 in `looks.js` (a 1.90, b 1.70, c 1.60), a dim cold
+  pool that falls off, not flat brightening; headless tail close-up black 96% → 34%, trailer shots unchanged.
+  (2) **`?ridetest`** (`src/core/ridetest.js`): `?story&t=130&ridetest` rides flak → green (~2.7 min), logs real
+  fps (avg/low 5%) and lowest sharpness per part plus each autores step, then one line with Copy for the note box.
+  The phone still runs it; nothing here can measure it. Review card **r18-ridetest**.
+- **Next (review desk):** read r18. When "Neon pushed NEON-015e": check on latest main, trailer shots vs
+  `08-surfaces/`, merge or fix brief `015f`, new set `09-…`, card.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -306,6 +315,7 @@ iPhone model: iPhone 17
 | NEON-024 carried gear | Neon | 1 | none | merged 5 Dec (strategy); musette/Griswold placement → 025 |
 | Auto resolution (fps) + `?bench` | Claude | – | – | done 5 Dec: core; bench showed GPU edge at pr 2, no single part to blame |
 | Stand-up vanishing men (QA-001 #1, John r14) | Claude | – | – | done 5 Dec: seated men hidden before standing ones appeared; quicker than a brief |
+| Black tail + automated ride test (John r17) | Claude | – | – | done 5 Dec: rearFill ×4.5; `?ridetest` one-line fps report |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
