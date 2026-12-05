@@ -28,11 +28,19 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 - **John's decisions (5 Dec):** slim the Superhero (assembler, pose-bone scale); clouds = far dark deck + one fog bank
   at 1:45 (NEON-028); formation = CC0 C-47 if one exists (SCOUT-002), else Neon builds one in Blender; AA = three types
   (NEON-029); fps: see **Performance plan** (performance chat owns it).
-- **Ready for John now:** NEON-028 (clouds), NEON-029 (AA types), SCOUT-002 (C-47 model), alongside NEON-015e (review
-  desk) and NEON-022 (helmet, not pushed yet). **NEON-025** (assembler + one dressed man, mock-up gate) starts when
-  022 is merged. All new pushes → strategy chat, except 015e/QA → review desk.
-- **Next (strategy):** when "Neon pushed 022/025/028/029" or "Scout pushed SCOUT-002": re-run/review, merge or fix
-  brief. After John approves the 025 mock-up: NEON-025b (all 18, variants, fidgets, far versions).
+- **Strategy chat, session 15 (~13:15):** **NEON-028 and NEON-029 merged** (review/ dropped). GitHub check: only
+  028 and 029 were pushed; **025, 022b, 031 not pushed yet** (no branches). Both PASS, no page errors on merged main.
+  **028 clouds:** puffs gone; dark broken deck below (cold, below bloom), gone before the coast; fog bank 105–124 s =
+  flat milky grey at the windows/door, deck and formation hidden inside it, formation back slightly spread. Draws
+  equal or −1. **029 AA:** 20 mm streams climb past us and burn out high (orange/yellow-white/15% muted green), 37 mm
+  softer orange balls in waves with small top puffs, faint small arms in the last ~60 s; same single draw, max 410
+  rounds (≤1.5×). **Pile-up check:** 029 fixed max count, small marks, no big soft shapes → pass. 028 bank shell is one
+  near-opaque layer that *replaces* deck + formation (≤3 layers at any spot) and is outside the flak; it covers >25%
+  only when standing at the door, 20 s, cheap 2-tap shader → accepted, John watches it on the phone. Before/after:
+  `reference/outside/`. Small leftover: unused `buildCloudTexture` in `outside-shared.js` (harmless).
+- **Ready for John (strategy):** NEON-025, NEON-022b (parallel), NEON-031 (download the model first).
+- **Next (strategy):** "Neon pushed 025 / 022b / 031" → review here. After John approves the 025 mock-up: NEON-025b
+  (all 18, variants, fidgets, far versions). Then NEON-026 (men surfaces).
 - **Review desk owns:** NEON-015d, 015e, NEON-019, QA follow-ups. **Strategy chat owns:** everything else.
 - **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen.
 - **Claude's Blender here:** `uv venv -p 3.11` + `pip install bpy==5.0.1` (Cycles CPU; scripts force Eevee, so swap
@@ -371,6 +379,8 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-028 clouds deck + fog bank | Neon | 1 | none | merged 5 Dec (strategy); puffs gone, bank reads |
+| NEON-029 three AA types | Neon | 1 | none | merged 5 Dec (strategy); same draw, ≤1.5× count |
 | NEON-022 helmet | Neon | 1 | none (rebuilt here to verify); fixes → 022b | merged 5 Dec |
 | NEON-001 looks | Neon | 1 | **Yes:** reply cut off mid-`lighting.js`, no `looks.js`. Claude finished both (~150 lines), then retuned the looks for the new cabin. Lesson: briefs now ask Neon to stop at a clean point and say CONTINUE NEXT. | merged 4 Dec |
 | GROK-001 references | Grok | 1 | none (review note added: modern-manual commands, vague photo links) | merged 4 Dec |
