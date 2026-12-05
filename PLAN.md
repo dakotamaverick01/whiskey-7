@@ -20,7 +20,16 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   **Still parked:** NEON-031 formation C-47 (John didn't pick it). 022b and 025b both touch the man: if 022b merges
   first, re-run `assemble.py` at the 025b merge (unchanged rule). 042 needs `baked.js` registered in `main.js` by
   Claude at review.
-- **Performance chat (5 Dec, session 17, ~16:05): r24 read, clean 30 accepted.** r24 `?ridetest`: `cruise 59/56 ·
+- **Performance chat (5 Dec, session 18, ~16:20): r25 ship check = no result (old build ran).** r25: `cruise 58/56 ·
+  flak 37/29 · red 30/29 · green 30/29`, pr 1.5, no pr changes, John felt no judder, but the lock went **on 149, off 180,
+  on 183, off 244, on 247**. With the story hold an "off" is impossible, so the phone ran the **cached old
+  autores.js** (Pages went live 15:58, files cache 10 min, note saved 16:09). **John chose: stamp + rerun.** Claude
+  change: the ridetest line now starts `[build r25b hold]` (`BUILD` const in `ridetest.js`, bump on every perf change;
+  `hold` = story lock-hold active). A line without it = old cached build, doesn't count. Headless: line correct, no page
+  errors. **Next: card r25b** = same ship check in a **new Private tab** after 16:35, warm phone. Pass = line starts
+  `[build r25b hold]`, cruise ≥ 57 avg, flak/red/green 30lock with lows ≥ 29, one "on" and no "off", no judder felt.
+  Pass → ship gate met (60 cruise, clean locked 30 from flak). Fail → read his note here.
+- **(earlier) Performance chat (5 Dec, session 17, ~16:05): r24 read, clean 30 accepted.** r24 `?ridetest`: `cruise 59/56 ·
   flak 38/29 · red 31/29 · green 30/29`, all pr 1.5; 30 lock on at 151 s, retries at 182/246 s judder ~3 s each.
   **John chose: accept 60 in cruise and a clean locked 30 from flak on** (within the target's "clean locked 30" rule);
   no more light cuts, P3 baked light parked (too heavy for the budget). **Claude change:** in the story ride the 30

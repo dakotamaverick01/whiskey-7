@@ -3,6 +3,7 @@
 // night. When it's over it shows one line with a Copy button for the review page note box. Nothing to watch.
 // Use: ?story&t=130&ridetest  (flak → red → stand-up → green, about 2.7 minutes). Autores stays on, as in the ride.
 // Claude-owned (core). Headless runs only check that it works (e.g. &t=280); their fps numbers mean nothing.
+const BUILD = 'r25b';   // bump on every performance change, so a cached old version shows in the line
 const PARTS = [[0, 'cruise'], [135, 'flak'], [200, 'red'], [264, 'green']];   // story times from director.js
 const END_AT = 290;
 
@@ -33,7 +34,7 @@ export function createRideTest(ctx) {
     });
     const stepText = steps.length ? steps.map(([s, p]) => `${Math.round(s)}s→${p}`).join(', ') : 'none';
     const capText = caps.length ? caps.map(([s, on]) => `${Math.round(s)}s ${on ? 'on' : 'off'}`).join(', ') : 'none';
-    const line = `Ride test from t=${Number(q.get('t')) || 0} (avg/low fps, lowest pr): ${parts.join(' · ') || 'too short to measure'}` +
+    const line = `[build ${BUILD}${ctx.autoRes?.hold ? ' hold' : ''}] Ride test from t=${Number(q.get('t')) || 0} (avg/low fps, lowest pr): ${parts.join(' · ') || 'too short to measure'}` +
       ` · pr changes: ${stepText} · 30 lock: ${capText} · ${navigator.userAgent.match(/iPhone OS [\d_]+/)?.[0] || 'not iPhone'}`;
     window.__rideTest = line;   // for Claude's headless check
 
