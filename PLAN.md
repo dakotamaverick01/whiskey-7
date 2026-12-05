@@ -42,6 +42,8 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   one steady night outside, cabin changes fade over ~12 s. Terrain: hedges better, but it feels like rural Iowa,
   a road cuts across at random; wants real-feeling ground (real main roads, other features). GROK-003 is vague on
   roads ("exact sequence uncertain"), so this needs real-map research first (**GROK-004 written**, thorough: coordinates, roads as town-to-town chains, relief, rail, woods, pictures; then a Neon land pass).
+- **NEON-009 merged (session 7):** one night sky for all looks (look C's), cabin changes fade over 12 s; check PASS,
+  same draws. Small miss accepted: a `?story&t=` jump may fade in instead of snapping (testing only).
 - **GROK-004b filed:** middle filled (Bricquebec keep, Magneville, Orglandes, Gourbesville…), railway confirmed by the DZ,
   Bricquebec branch line. Claude converted it to game coordinates (×0.239 along, ×0.5 sideways). Finding: the real
   Merderet is in the last ~10 s before the green light, not at 3:00–3:30; Sainte-Mère-Église is ~2 km past the DZ.
@@ -49,7 +51,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **Polish list:** helmet rim light; ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send NEON-009 to Neon; NEON-009 in progress; NEON-010 ready after it; iPhone model.
+- **Waiting on John:** send NEON-009 to Neon; send NEON-010 to Neon; iPhone check of the sky (round 7); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -124,6 +126,7 @@ iPhone model: _(John to fill in)_
 | NEON-008 land rebuild | Neon | 1 | Minor: faded the drowned hedges in the floods (one line). Strong work; my brief's camera views were poor, not Neon's fault. | merged 4 Dec |
 | NEON-007c helmets/ceiling | Neon | 1 | none | dropped 4 Dec: overshot (black ceiling); John kept 007b |
 | GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
+| NEON-009 night sky | Neon | 1 | none | merged 4 Dec |
 | GROK-004 real ground | Grok | 2 (004, 004b; plus an Expert re-run, not worth it) | none; review note: start/end good, km 8–32 empty, railway doubtful, sources are names not links | filed as `reference/real-ground.md` |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
