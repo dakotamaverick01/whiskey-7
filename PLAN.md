@@ -33,11 +33,11 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   Merderet floods crossing under (silver, brightest door side), the Sainte-Mère-Église fire to starboard near the end.
   +0 draw calls, 22.4 KB over two files. Claude made the drowned hedges in the floods faint (they read as tiles).
 - **NEON-007c reviewed, not merged:** ceiling now pitch black, so the cabin vanishes into a void; men a bit
-  clearer, Look B very saturated red. John liked 007b; his call whether to keep 007b or ask for a middle ground.
+  clearer, Look B very saturated red. **John: keep 007b, drop 007c.** Lighting done; helmet rim on the polish list.
 - **Polish list:** starboard windows go pure white around t=255 (on main too: likely the searchlight window-wash sprite).
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** iPhone check of lighting + land (`?story&t=120`); 007c decision; iPhone model.
+- **Waiting on John:** iPhone check of lighting + land (`?story&t=120`); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -110,7 +110,7 @@ iPhone model: _(John to fill in)_
 | NEON-006 sea tiling | Neon | 1 (reply came in two parts) | none. 5 rotated layers + macro patches, 18.6 KB over two files, +0 draw calls. | merged 4 Dec |
 | NEON-007 cabin lighting | Neon | 2 (007, 007b) | Minor: branch was cut before the 007b brief reached main, so `check.mjs` couldn't find the brief; Claude copied Neon's 3 files onto main instead of merging. Lesson: fix-round briefs now start a fresh branch from main. | 007b merged 4 Dec; 007c (helmets, ceiling) written |
 | NEON-008 land rebuild | Neon | 1 | Minor: faded the drowned hedges in the floods (one line). Strong work; my brief's camera views were poor, not Neon's fault. | merged 4 Dec |
-| NEON-007c helmets/ceiling | Neon | 1 | none | not merged: overshot (black ceiling); John to decide |
+| NEON-007c helmets/ceiling | Neon | 1 | none | dropped 4 Dec: overshot (black ceiling); John kept 007b |
 | GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
