@@ -15,12 +15,12 @@ const JUMP_SPOT_GAIN = 52;
 const BLEND_DURATION = 12;
 
 const COLOR_KEYS = [
-  'bg', 'fog', 'hemiSky', 'hemiGround', 'moon', 'doorFill', 'red',
+  'bg', 'fog', 'hemiSky', 'hemiGround', 'moon', 'doorFill', 'rearFill', 'red',
   'lamp', 'bulb', 'skin', 'metal', 'wood', 'glass', 'door', 'redLamp',
 ];
 const NUM_KEYS = [
   'exposure', 'fogDensity', 'hemiInt', 'moonInt',
-  'doorFillInt', 'doorFillDist', 'doorFillDecay',
+  'doorFillInt', 'doorFillDist', 'doorFillDecay', 'rearFillInt',
   'redInt', 'redDist', 'redDecay', 'redFlicker',
   'lampInt', 'lampDist', 'lampDecay',
 ];
@@ -39,6 +39,7 @@ function loadLook(s, look) {
   s.hemiGround.setHex(look.hemi.ground);
   s.moon.setHex(look.moon.color);
   s.doorFill.setHex(look.doorFill.color);
+  s.rearFill.setHex(look.rearFill?.color ?? 0x44608c);
   s.red.setHex(look.red.color);
   s.lamp.setHex(look.lamps.color);
   s.bulb.setHex(look.lamps.bulb);
@@ -59,6 +60,7 @@ function loadLook(s, look) {
   s.doorFillInt = look.doorFill.intensity;
   s.doorFillDist = look.doorFill.distance;
   s.doorFillDecay = look.doorFill.decay;
+  s.rearFillInt = look.rearFill?.intensity ?? 0.25;
   s.redInt = look.red.intensity;
   s.redDist = look.red.distance;
   s.redDecay = look.red.decay;
@@ -97,7 +99,7 @@ export function create(ctx) {
   moon.castShadow = true;
   moon.shadow.mapSize.set(2048, 2048);
   const wb = cabin?.walkBounds;
-  const halfLen = wb ? Math.max(Math.abs(wb.minZ), Math.abs(wb.maxZ)) + 1.2 : 5.5;
+  const halfLen = wb ? Math.max(Math.abs(wb.minZ), Math.abs(wb.maxZ)) + 2.4 : 6.8;
   Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: 1.5, bottom: -1.5, near: 0.5, far: 14 });
   moon.shadow.bias = -0.0003;
   moon.shadow.normalBias = 0.004;
@@ -114,11 +116,15 @@ export function create(ctx) {
   jumpSpot.shadow.normalBias = 0.006;
 
   const doorFill = new THREE.PointLight(0x8ab2e8, 2.4, 7.5, 1.8);
+  const rearFill = new THREE.PointLight(0x4c6894, 0.30, 3.8, 1.6);
+  rearFill.position.set(0, 1.05, 4.35);
+  const frontFill = new THREE.PointLight(0x5a687c, 0.30, 3.2, 1.8);
+  frontFill.position.set(0, 1.15, -4.35);
 
   red.position.copy(jumpPos);
   scene.add(hemi, moon, moon.target);
   const cabinParent = ctx.plane || scene;
-  cabinParent.add(red, jumpSpot, jumpSpot.target, doorFill); // cabin lights move with the aircraft
+  cabinParent.add(red, jumpSpot, jumpSpot.target, doorFill, rearFill, frontFill); // cabin lights move with the aircraft
   const cabinLamps = createCabinLamps(cabinParent);
 
   const fog = new THREE.FogExp2(0x060a14, 0.052);
@@ -143,9 +149,9 @@ export function create(ctx) {
 
   // Jump lamp colours: red/green switch instantly via setJumpLight().
   const GREEN = new THREE.Color(0x30ff6a);
-  const LAMP_OFF_RED = new THREE.Color(0x1c0806);
+  const LAMP_OFF_RED = new THREE.Color(0x0c0302);
   const LAMP_OFF_GREEN = new THREE.Color(0x0a2410);
-  let jumpLight = 'red';
+  let jumpLight = 'off';
 
   let activeLook = LOOKS.a;
 
@@ -172,6 +178,15 @@ export function create(ctx) {
     red.color.copy(col);
     jumpSpot.color.copy(col);
     jumpSpot.castShadow = jumpLight !== 'off';
+
+    // When the jump light goes green, turn off the red overhead lamps' bulb, glow and bloom.
+    const greenOff = jumpLight === 'green';
+    lampSpec.color = greenOff ? 0x000000 : cur.lamp.getHex();
+    lampSpec.bulb = greenOff ? 0x100808 : cur.bulb.getHex();
+    lampSpec.intensity = greenOff ? 0 : cur.lampInt;
+    lampSpec.distance = cur.lampDist;
+    lampSpec.decay = cur.lampDecay;
+    cabinLamps.applyLook(lampSpec);
   }
 
   function applyDoorFillPos(look) {
@@ -198,6 +213,11 @@ export function create(ctx) {
     doorFill.distance = cur.doorFillDist;
     doorFill.decay = cur.doorFillDecay;
 
+    rearFill.color.copy(cur.rearFill);
+    rearFill.intensity = cur.rearFillInt;
+    frontFill.color.copy(cur.hemiSky).lerp(cur.lamp, 0.35);
+    frontFill.intensity = 0.30;
+
     fog.color.copy(cur.fog);
     bgColor.copy(cur.bg);
 
@@ -216,13 +236,6 @@ export function create(ctx) {
     if (mats.skin?.color) mats.skin.color.copy(cur.skin);
     if (mats.metal?.color) mats.metal.color.copy(cur.metal);
     if (mats.wood?.color) mats.wood.color.copy(cur.wood);
-
-    lampSpec.color = cur.lamp.getHex();
-    lampSpec.bulb = cur.bulb.getHex();
-    lampSpec.intensity = cur.lampInt;
-    lampSpec.distance = cur.lampDist;
-    lampSpec.decay = cur.lampDecay;
-    cabinLamps.applyLook(lampSpec);
 
     showLamps();
     if (!flash.active) restorePresetBase();
@@ -353,9 +366,14 @@ export function create(ctx) {
     if (mats.door?.color) mats.door.color.lerpColors(cur.door, flashDoorColor, c);
   }
 
-  applyLook(LOOKS[getInitialLookId()]);
   const story = new URLSearchParams(location.search).has('story');
-  if (!story) createLookSwitcher(getInitialLookId(), (id) => applyLook(LOOKS[id]));
+  const initId = getInitialLookId();
+  if (!story) jumpLight = initId === 'b' ? 'red' : 'off';
+  applyLook(LOOKS[initId]);
+  if (!story) createLookSwitcher(initId, (id) => {
+    jumpLight = id === 'b' ? 'red' : 'off';
+    applyLook(LOOKS[id]);
+  });
 
   ctx.lighting = {
     setLook(id) {
