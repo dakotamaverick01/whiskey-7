@@ -8,6 +8,9 @@ NEON-007b is merged and live: good work. The men now emerge from the dark by the
 harness, and front/back brightness is even. Two things are still missing from the target shot:
 the **helmet tops** catching a rim of light, and the **ceiling** staying dark.
 
+**John likes the 007b look.** Change only what the task lists; keep the overall mood, warmth and
+brightness the same. If in doubt, do less.
+
 ## What Claude saw on main (844×390, average brightness)
 a 17.2 / 17.0 · b 9.3 / 10.9 · c 10.3 / 9.1 (start / fwd), 22 draws, 64.1k triangles. All good; keep them.
 In `?look=a&cam=0.3,-1.2,1.57,-0.25` you can count five men, but by shoulders and window silhouettes.
