@@ -13,7 +13,8 @@ export function createRideTest(ctx) {
   let t = Number(q.get('t')) || 0, last = 0, done = false;
   const stats = {};           // part -> { frames: [], minPr }
   const steps = [];           // [story time, new pixel ratio]
-  let pr = null;
+  let pr = null, cap = false;
+  const caps = [];            // [story time, true/false] when the clean 30 lock turns on/off
 
   const badge = document.createElement('div');
   badge.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:20;padding:4px 10px;border-radius:10px;' +
@@ -28,11 +29,12 @@ export function createRideTest(ctx) {
       const f = stats[k].frames, sorted = [...f].sort((a, b) => b - a);
       const avg = Math.round(f.length / f.reduce((a, b) => a + b, 0));
       const low = Math.round(1 / sorted[Math.floor(sorted.length * 0.05)]);   // the slowest 5% of frames
-      return `${k} ${avg}/${low} pr${stats[k].minPr}`;
+      return `${k} ${avg}/${low} pr${stats[k].minPr}${stats[k].cap ? ' 30lock' : ''}`;
     });
     const stepText = steps.length ? steps.map(([s, p]) => `${Math.round(s)}s→${p}`).join(', ') : 'none';
+    const capText = caps.length ? caps.map(([s, on]) => `${Math.round(s)}s ${on ? 'on' : 'off'}`).join(', ') : 'none';
     const line = `Ride test from t=${Number(q.get('t')) || 0} (avg/low fps, lowest pr): ${parts.join(' · ') || 'too short to measure'}` +
-      ` · pr changes: ${stepText} · ${navigator.userAgent.match(/iPhone OS [\d_]+/)?.[0] || 'not iPhone'}`;
+      ` · pr changes: ${stepText} · 30 lock: ${capText} · ${navigator.userAgent.match(/iPhone OS [\d_]+/)?.[0] || 'not iPhone'}`;
     window.__rideTest = line;   // for Claude's headless check
 
     const panel = document.createElement('div');
@@ -60,9 +62,13 @@ export function createRideTest(ctx) {
       const p = Number(renderer.getPixelRatio().toFixed(2));
       if (pr !== null && p !== pr) steps.push([t, p]);
       pr = p;
+      const c = ctx.frameCap === 30;
+      if (c !== cap) caps.push([t, c]);
+      cap = c;
       const part = partAt(t);
       const s = (stats[part] ||= { frames: [], minPr: p });
       s.minPr = Math.min(s.minPr, p);
+      if (c) s.cap = true;
       if (real > 0 && real < 0.5) s.frames.push(real);   // skip loading hitches and background tabs
       const left = Math.max(0, END_AT - t);
       badge.textContent = `Ride test · ${part} · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left`;

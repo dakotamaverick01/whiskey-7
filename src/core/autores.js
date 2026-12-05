@@ -1,24 +1,33 @@
-// Automatic resolution (Claude, from John's ?bench result, 5 Dec): the iPhone holds 60 fps at pixel ratio 2 until
-// it warms up, then halves to 30; at 1.5 it holds 60. So when the frame rate sags, step the pixel ratio down
-// (2 → 1.75 → 1.5 → 1.25). Once per 30 s it tries one step back up and keeps it only if fps holds.
-// Off with ?pr=… (fixed ratio) or during ?bench.
-const ALL_STEPS = [2, 1.75, 1.5, 1.25];
-const WINDOW = 2, LOW_FPS = 50, RETRY_AFTER = 30;
+// Automatic resolution + clean 30 (Claude, Performance plan P1-D, 5 Dec; first version 5 Dec from ?bench).
+// When the frame rate sags: step sharpness down 2 → 1.75 → 1.5 (never lower: John's r18 ride test showed 1.25 looks
+// soft and doesn't save flak). If 1.5 still can't hold 60, lock to a clean 30 (ctx.frameCap, main.js) instead of a
+// 40-ish judder. Fix from r18: a sharpness change rebuilds the film-look buffers (a hitch); the old version counted
+// that hitch as low fps and slid to the floor in 4 s. Now the first second after any change is ignored.
+// Once per RETRY seconds it tries one step back up and keeps it only if fps holds; each failed try doubles the wait.
+// Off with ?pr=… (fixed ratio), ?bench, or ?autores=0. ?cap=30 forces the 30 lock (testing).
+const ALL_STEPS = [2, 1.75, 1.5];
+const WINDOW = 2, SETTLE = 1, LOW_FPS = 55, HIGH_FPS = 58, RETRY = 30, RETRY_MAX = 120;
 
 export function createAutoRes(ctx, post) {
   const q = new URLSearchParams(location.search);
+  if (q.get('cap') === '30') ctx.frameCap = 30;
   if (q.has('pr') || q.has('bench') || q.get('autores') === '0') return { update() {} };
   const { renderer } = ctx;
   const start = renderer.getPixelRatio();
   const STEPS = [start, ...ALL_STEPS.filter((s) => s < start - 1e-6)];   // never above the starting ratio
-  if (STEPS.length < 2) return { update() {} };
-  let level = 0;
-  let frames = 0, time = 0, sinceChange = 0, failedUp = new Set(), triedUp = -1, last = 0;
+  const CAP = STEPS.length;                 // the level past the last sharpness step = locked 30
+  let level = 0, frames = 0, time = 0, sinceChange = 0, last = 0;
+  let triedUp = false, wait = RETRY;
+  ctx.autoRes = { level: 0, cap30: false };
 
   function set(i) {
+    const prev = level;
     level = i; sinceChange = 0; frames = 0; time = 0;
-    renderer.setPixelRatio(STEPS[i]);
-    post.setSize(innerWidth, innerHeight);
+    ctx.frameCap = i >= CAP ? 30 : undefined;
+    if (i < CAP && (prev >= CAP || STEPS[prev] !== STEPS[i])) {
+      if (renderer.getPixelRatio() !== STEPS[i]) { renderer.setPixelRatio(STEPS[i]); post.setSize(innerWidth, innerHeight); }
+    }
+    ctx.autoRes = { level: i, cap30: i >= CAP };
   }
 
   return {
@@ -26,17 +35,23 @@ export function createAutoRes(ctx, post) {
       const now = performance.now() / 1000, dt = last ? now - last : 0;
       last = now;
       if (!ctx.started || dt <= 0 || dt > 0.5) return;   // skip loading hitches and background tabs
-      frames++; time += dt; sinceChange += dt;
+      sinceChange += dt;
+      if (sinceChange < SETTLE) return;                  // ignore the hitch right after a change
+      frames++; time += dt;
       if (time < WINDOW) return;
       const fps = frames / time;
       frames = 0; time = 0;
-      if (fps < LOW_FPS && level < STEPS.length - 1 && sinceChange > WINDOW) {
-        if (triedUp === level) failedUp.add(level);   // the last step up didn't hold: don't try it again
-        triedUp = -1;
+      const target = level >= CAP ? 29 : LOW_FPS;          // at the 30 lock, "too slow" means under 30
+      if (fps < target && level < CAP) {
+        if (triedUp) wait = Math.min(RETRY_MAX, wait * 2);   // the last step up didn't hold: wait longer next time
+        triedUp = false;
         set(level + 1);
-      } else if (fps >= 58 && level > 0 && sinceChange > RETRY_AFTER && !failedUp.has(level - 1)) {
-        triedUp = level - 1;
+      } else if (level > 0 && sinceChange > wait && (level >= CAP ? fps >= 29.5 : fps >= HIGH_FPS)) {
+        triedUp = true;
         set(level - 1);
+      } else if (triedUp && sinceChange > WINDOW * 3) {
+        triedUp = false;                                   // the step up held
+        wait = RETRY;
       }
     },
   };

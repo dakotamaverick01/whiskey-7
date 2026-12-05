@@ -7,8 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 13):** wrote **Performance plan** (below). r18 ride test folded in (cost that resolution
-  doesn't fix; autores slide bug). Waiting on John's picks (target, stage order, bench save route). Next: P0 `?bench` v2 in `src/core/` (no 015e files touched).
+- **Performance chat (5 Dec, session 13):** Performance plan written; John picked **steady 60 + clean 30 fallback**,
+  **P0 + autores fix first**, **auto-save with Copy fallback**. Built (core only, no 015e files): `?bench` v2
+  (`bench.js`: 3-min heat soak, then CPU ms + draw ms per part, Save → review page `perf/` or Copy), per-part CPU timing
+  in `main.js`, `ctx.frameCap` clean 30 lock, `autores.js` fix (ignores the hitch after a change, floor 1.5, then 30
+  lock, retry backs off to 2 min), `?ridetest` notes the 30 lock. Headless: bench and ride run with no errors;
+  autores logic checked in a simulated hot phone. Review card **r19-bench2**. **Next:** read `perf/` (or r19), fill
+  the budget table with real ms, then P1 cuts aimed at whatever is biggest.
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
@@ -221,7 +226,8 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 | 5 Dec | Clouds: remove near puffs; far dark deck + one fly-through fog bank at 1:45 (NEON-028). |
 | 5 Dec | Formation C-47s: CC0/CC-BY model if Scout finds one (SCOUT-002), else Neon builds one in Blender. |
 | 5 Dec | AA fire: three types (20 mm streams that pass us, 37 mm strings, small arms near DZ) (NEON-029). |
-| 5 Dec | **fps cost ticket:** no pass may lower John's `?bench` flak number; men ≤ 12k near (~6 nearest) / ≈ 4k far. Auto-resolution stays as safety net. |
+| 5 Dec | **Performance:** steady 60 on a warm phone, clean locked 30 fallback; measure first (`?bench` v2), then cut. See Performance plan. |
+| 5 Dec | ~~fps cost ticket:~~ (replaced by the ms cost ticket in Performance plan) no pass may lower John's `?bench` flak number; men ≤ 12k near (~6 nearest) / ≈ 4k far. Auto-resolution stays as safety net. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
@@ -261,7 +267,7 @@ Each stage ends with something on the phone. Don't start the next one until the 
    see-through glow (beams, haze, searchlight wash, flak, tracers, clouds); bloom + output + grade = three more
    full-screen passes; and per-frame JavaScript in flak.
 
-**Target (proposed, John to pick):** **steady 60 on a warm phone** (after 10 min of play), never bouncing between 60
+**Target (John, 5 Dec):** **steady 60 on a warm phone** (after 10 min of play), never bouncing between 60
 and 30. If a moment can't hold 60, it drops to a **clean locked 30**, not a judder. Measured as GPU+render time per
 frame: **≤ 12 ms on a warm phone** (16.7 ms is the limit; the gap is heat margin).
 
@@ -302,7 +308,7 @@ otherwise one-tap Copy as today. Claude reads `perf/` at the start of every perf
 **Before each phone test:** Low Power Mode off, not charging, case off if it's thick, note "cold" or "warm".
 
 **Stages (each ends with a warm-phone number):**
-- **P0 Measure** (Claude, core only): `?bench` v2 + save route. John runs it once warm. Fills the budget table with
+- **P0 Measure** (Claude, core only): `?bench` v2 + save route **built 5 Dec**, plus option D (autores fix + 30 lock). John runs it. Fills the budget table with
   real numbers. *Done when* we know each system's ms on a warm phone.
 - **P1 Core quick wins** (Claude, core only, safe alongside 015e): options A–D. *Done when* `?ridetest` on a warm
   phone shows 60 avg / ≥ 50 low in every part, or a clean 30 where it can't.
@@ -395,6 +401,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | Auto resolution (fps) + `?bench` | Claude | – | – | done 5 Dec: core; bench showed GPU edge at pr 2, no single part to blame |
 | Stand-up vanishing men (QA-001 #1, John r14) | Claude | – | – | done 5 Dec: seated men hidden before standing ones appeared; quicker than a brief |
 | Black tail + automated ride test (John r17) | Claude | – | – | done 5 Dec: rearFill ×4.5; `?ridetest` one-line fps report |
+| Performance P0: `?bench` v2, autores fix, 30 lock | Claude | – | – | done 5 Dec (performance chat); waiting on John's warm run |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
