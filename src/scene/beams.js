@@ -75,11 +75,14 @@ export function create(ctx) {
   const fades = new Float32Array(openings.length);
   const fadeAttr = new THREE.InstancedBufferAttribute(fades, 1);
   geo.setAttribute('aFade', fadeAttr);
+  const searches = new Float32Array(openings.length);
+  const searchAttr = new THREE.InstancedBufferAttribute(searches, 1);
+  geo.setAttribute('aSearch', searchAttr);
 
   const hazeTex = makeHazeTexture();
   const uniforms = {
     uColor: { value: new THREE.Color(0x86a8dc) },
-    uStrength: { value: 0.24 },
+    uStrength: { value: 0.09 },
     uTime: { value: 0 },
     uHaze: { value: hazeTex },
   };
@@ -93,9 +96,11 @@ export function create(ctx) {
     fog: false,
     vertexShader: /* glsl */ `
       attribute float aFade;
+      attribute float aSearch;
       varying vec2 vUv;
       varying float vAlong;
       varying float vFade;
+      varying float vSearch;
       varying vec3 vNorm;
       varying vec3 vViewDir;
       varying float vViewDist;
@@ -103,6 +108,7 @@ export function create(ctx) {
         vUv = uv;
         vAlong = position.z;
         vFade = aFade;
+        vSearch = aSearch;
         vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
         // Exact inverse-transpose normal for rotation + non-uniform scale (op.w, op.h, len).
         mat3 im = mat3(instanceMatrix);
@@ -125,14 +131,18 @@ export function create(ctx) {
       varying vec2 vUv;
       varying float vAlong;
       varying float vFade;
+      varying float vSearch;
       varying vec3 vNorm;
       varying vec3 vViewDir;
       varying float vViewDist;
       void main() {
-        if (vFade <= 0.001 || uStrength <= 0.001) discard;
-        // Soft edges via cubic view-angle Fresnel + smooth fade near window, far end, and camera lens.
-        float edge = pow(max(0.0, dot(normalize(vNorm), normalize(vViewDir))), 3.0);
-        float along = smoothstep(0.0, 0.14, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.5);
+        float s = clamp(vSearch, 0.0, 1.0);
+        float str = mix(uStrength, 0.26, s);
+        if (vFade <= 0.001 || str <= 0.001) discard;
+        // Soft Fresnel so shafts read as air; slightly tighter & crisper for the sweeping searchlight.
+        float ndv = max(0.0, dot(normalize(vNorm), normalize(vViewDir)));
+        float edge = pow(ndv, mix(3.0, 2.2, s));
+        float along = smoothstep(0.0, mix(0.14, 0.08, s), vAlong) * pow(max(0.0, 1.0 - vAlong), mix(1.5, 1.25, s));
         float camFade = smoothstep(0.35, 1.05, vViewDist);
 
         // Two slowly drifting haze/dust layers so the shaft reads as air, not glass.
@@ -140,8 +150,9 @@ export function create(ctx) {
         float h2 = texture2D(uHaze, vec2(vUv.x * 2.3 - uTime * 0.015, vAlong * 1.85 - uTime * 0.021)).r;
         float haze = 0.62 + 1.05 * (h1 * 0.6 + h2 * 0.4);
 
-        float a = edge * along * camFade * haze * vFade * uStrength;
-        gl_FragColor = vec4(uColor * a, 1.0);
+        vec3 col = mix(uColor, vec3(0.62, 0.80, 1.12), s);
+        float a = edge * along * camFade * haze * vFade * str;
+        gl_FragColor = vec4(col * a, 1.0);
       }
     `,
   });
@@ -157,14 +168,26 @@ export function create(ctx) {
   const vTarget = new THREE.Vector3();
   const vDirW = new THREE.Vector3();
   const vDirL = new THREE.Vector3();
+  const sDirL = new THREE.Vector3();
+  const slDirL = new THREE.Vector3();
   const qInv = new THREE.Quaternion();
   const xAxis = new THREE.Vector3();
   const yAxis = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
   const rot = new THREE.Matrix4();
+  const slRot = new THREE.Matrix4();
   const scale = new THREE.Matrix4();
   const mat4 = new THREE.Matrix4();
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  let dirInit = false;
+
+  function basisFromDir(dir, out) {
+    xAxis.crossVectors(up, dir);
+    if (xAxis.lengthSq() < 1e-5) xAxis.set(0, 0, 1);
+    else xAxis.normalize();
+    yAxis.crossVectors(dir, xAxis).normalize();
+    out.makeBasis(xAxis, yAxis, dir);
+  }
 
   return {
     update(dt, t) {
@@ -173,35 +196,62 @@ export function create(ctx) {
       uniforms.uTime.value = t;
       uniforms.uColor.value.copy(moon.color);
 
-      // Calm moonlight (~4.4) stays faint and atmospheric; flak flashes (~6.5..8.0) flare clearly without white bars in grade 2.
-      const inten = moon.intensity;
-      const calm = inten > 0.1 ? Math.max(0.085, Math.min(1, inten / 4.4) * 0.18) : 0;
-      const flare = Math.max(0, (inten - 4.4) / 2.2) * 0.56;
-      uniforms.uStrength.value = Math.min(0.74, calm + flare);
-
       moon.getWorldPosition(vMoon);
       moon.target.getWorldPosition(vTarget);
       vDirW.subVectors(vTarget, vMoon).normalize();
       ctx.plane.getWorldQuaternion(qInv).invert();
       vDirL.copy(vDirW).applyQuaternion(qInv).normalize();
 
-      // Upright basis with +Z along the light ray.
-      xAxis.crossVectors(up, vDirL);
-      if (xAxis.lengthSq() < 1e-5) xAxis.set(0, 0, 1);
-      else xAxis.normalize();
-      yAxis.crossVectors(vDirL, xAxis).normalize();
-      rot.makeBasis(xAxis, yAxis, vDirL);
+      // Ease light direction over ~1 s so side switches never snap across the cabin.
+      if (!dirInit) {
+        sDirL.copy(vDirL);
+        dirInit = true;
+      } else {
+        sDirL.lerp(vDirL, 1 - Math.exp(-Math.min(dt, 0.1) * 3.0));
+        if (sDirL.lengthSq() < 1e-4) sDirL.set(0, -1, 0);
+        else sDirL.normalize();
+      }
+      basisFromDir(sDirL, rot);
+
+      // Calm moonlight (~4.4) stays faint and atmospheric; flak flashes flare clearly when aligned.
+      const inten = moon.intensity;
+      const align = Math.max(0, sDirL.dot(vDirL));
+      const calm = inten > 0.1 ? Math.max(0.04, Math.min(1, inten / 4.4) * 0.09) : 0;
+      const flare = Math.max(0, (inten - 4.4) / 2.2) * 0.56 * align;
+      uniforms.uStrength.value = Math.min(0.74, calm + flare);
+
+      const sl = ctx.lighting?.searchlight;
+      const slOn = !!(sl && sl.active && sl.strength > 0.01);
+      if (slOn) {
+        slDirL.set(-sl.side, 0.18, 0.06).normalize();
+        basisFromDir(slDirL, slRot);
+      }
 
       for (let i = 0; i < openings.length; i++) {
         const op = openings[i];
-        const inward = vDirL.x * (-op.side);
-        const fade = THREE.MathUtils.smoothstep(inward, 0.05, 0.35) * op.gain;
+        const hit = slOn && op.side === sl.side
+          ? THREE.MathUtils.smoothstep(Math.abs(op.pos.z - sl.z), 0.95, 0.0) * sl.strength
+          : 0;
+
+        if (hit > 0.01) {
+          searches[i] = hit;
+          fades[i] = Math.min(1.15, hit * Math.max(0.85, op.gain));
+          scale.makeScale(op.w * 0.92, op.h * 0.92, 2.15);
+          mat4.copy(slRot).multiply(scale);
+          mat4.setPosition(op.pos);
+          mesh.setMatrixAt(i, mat4);
+          continue;
+        }
+
+        searches[i] = 0;
+        const inward = sDirL.x * (-op.side);
+        const fade = THREE.MathUtils.smoothstep(inward, 0.02, 0.45) * op.gain;
         fades[i] = fade;
         if (fade <= 0.001) {
           mesh.setMatrixAt(i, hidden);
           continue;
         }
-        const dFloor = vDirL.y < -0.05 ? (op.pos.y + 0.05) / (-vDirL.y) : 2.5;
+        const dFloor = sDirL.y < -0.05 ? (op.pos.y + 0.05) / (-sDirL.y) : 2.5;
         const dWall = (Math.abs(op.pos.x) + 0.90) / Math.max(0.15, inward);
         const len = Math.max(0.45, Math.min(2.35, dFloor, dWall));
 
@@ -212,6 +262,7 @@ export function create(ctx) {
       }
       mesh.instanceMatrix.needsUpdate = true;
       fadeAttr.needsUpdate = true;
+      searchAttr.needsUpdate = true;
     },
   };
 }
