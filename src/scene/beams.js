@@ -173,10 +173,10 @@ export function create(ctx) {
       uniforms.uTime.value = t;
       uniforms.uColor.value.copy(moon.color);
 
-      // Calm moonlight (~4.7) stays faint and atmospheric; flak flashes (~6.5..8.0) flare clearly without white bars in grade 2.
+      // Calm moonlight (~4.4) stays faint and atmospheric; flak flashes (~6.5..8.0) flare clearly without white bars in grade 2.
       const inten = moon.intensity;
-      const calm = Math.min(1, inten / 4.7) * 0.18;
-      const flare = Math.max(0, (inten - 4.7) / 2.2) * 0.56;
+      const calm = inten > 0.1 ? Math.max(0.085, Math.min(1, inten / 4.4) * 0.18) : 0;
+      const flare = Math.max(0, (inten - 4.4) / 2.2) * 0.56;
       uniforms.uStrength.value = Math.min(0.74, calm + flare);
 
       moon.getWorldPosition(vMoon);

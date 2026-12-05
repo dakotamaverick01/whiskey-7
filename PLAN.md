@@ -7,9 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 12 (review desk), ~10:45.** No new pushes yet. **NEON-015d is running** (Neon started before the r13
-  notes), so the 015d brief is back to its original text and r13 beam notes are now **NEON-015e** (NOT READY: starts
-  after 015d merges; fix 4 = fps, to fill in from John's test).
+- **5 Dec, session 12 (review desk), ~10:55. NEON-015d merged.** Check PASS; draws/tris unchanged (51–70, 373k/463k).
+  Trailer shots `07-dark-not-black/`: t1–t4 clearly better (black share of frame ~55% → ~31%, shapes readable), white
+  panels at red gone, no bulkhead leak. **Claude repair:** Neon switched *all* cabin lamps off at green, so t6 went
+  black (88%); now they go dim and cold instead (one line in `lighting.js`), t6 readable. **NEON-015e is next**
+  (r13 beam notes + fps fix 4 to fill in from John's phone test). Not ready until fix 4 is written.
 - **fps: ~31 in flak on the iPhone** (fine before flak). Claude added `?off=beams,flak,shadows` (`main.js`) to
   switch parts off; with the existing `?shadows=0`, `?post=0`, `?pr=1.5` that's the phone test now on the review card
   (r15-fps-culprit). Next: read John's numbers → write fix 4 of 015e (or a Claude repair if it's core: post/renderer).
@@ -75,7 +77,7 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
 ## Status — updated 5 Dec 2026 (session 12)
-- **Session 12 (review desk):** no new pushes. r13 beam notes → NEON-015e (015d was already running). iPhone ~31 fps in
+- **Session 12 (review desk): NEON-015d merged** (+ Claude repair: green-light blackout). Earlier: no new pushes. r13 beam notes → NEON-015e (015d was already running). iPhone ~31 fps in
   flak → `?off=` switch added for a phone test. **Stand-up vanishing fixed** (Claude repair, `stick-moves.js`).
 - **NEON-015c merged (review desk).** Check PASS. Draws 51–70, tris 373k cabin shots / 463k red-green (was 674k:
   only the active pose casts shadows, ribs and kit bags receive only). Trailer vs 05: beams show in t1, t5, t6 and as a
@@ -287,6 +289,7 @@ iPhone model: iPhone 17
 | QA-001 full ride | Scout | 1 | Claude kept 6 shots, triaged faults | merged 5 Dec; useful; 2 of 11 were false |
 | SCOUT-001 kit dossier | Scout | 1 | Claude: removed 1 modern photo labelled 1944, fixed jump-suit fabric (poplin, not HBT), marked helmet stencil unverified | merged 5 Dec; solid, on time |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
+| NEON-015d dark not black + QA fixes | Neon | 1 | Minor: green light switched every cabin lamp off (cabin went black); Claude made them dim and cold instead (one line) | merged 5 Dec; t1–t4 clearly better |
 | Stand-up vanishing men (QA-001 #1, John r14) | Claude | – | – | done 5 Dec: seated men hidden before standing ones appeared; quicker than a brief |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
