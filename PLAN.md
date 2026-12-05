@@ -7,13 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 10.** NEON-014 merged. **John picked grade 1 "War film"** (already the default; still 60 fps at 2×).
-  **NEON-015 (shadows and beams) is with Neon.** **GROK-007 (tier 3 exact texture picks + phone technique) written**,
-  John pasting it to Grok.
-- Next: review NEON-015 when pushed (trailer shots vs `02-film-look/g1-…`, draws ≤ 110). File GROK-007's answer as
-  `reference/textures-tier3.md` and write the tier 3 brief (NEON-016) from it.
-- Idea to decide (John): tier 4 men via Blender on John's computer (Claude drives it through the Blender connector),
-  instead of code-built kit. Plan it in a high-effort session before tier 4.
+- **5 Dec, session 10.** Grade 1 "War film" picked. **Four Neon jobs running in parallel** (files don't overlap):
+  NEON-015 shadows + beams (tier 2) · NEON-016 our own wing, engines, exhaust out the windows · NEON-017 formation
+  + clouds at trailer quality · NEON-018 flak, tracers, searchlights at trailer quality. **GROK-007** (tier 3 texture
+  picks) with Grok.
+- **Reviews happen in a separate "review desk" chat** (John's choice; this chat keeps strategy). Review one branch at
+  a time, merging onto the latest main. Merge order if several are ready: 015 first (it changes lighting and
+  adds `ctx.lighting.moon`), then 016/017/018 in any order. Claude registers nothing new: 016 is built from
+  `outside.js`, 018's files are imported by `flak.js`.
+- Next (strategy chat): plan tier 4 men (Blender on John's computer via the connector) at high effort.
+  Tier 3 brief = **NEON-019**, written when GROK-007's answer is filed as `reference/textures-tier3.md`.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -140,6 +143,7 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 | 4 Dec | Interior pass before shipping: cabin + troopers are where the viewer looks. Packs of 2–3 items, parallel Neon jobs. |
 | 5 Dec | **Visual upgrade:** AAA-trailer look, same scope. Tiers: film look → shadows/beams → CC0 textures → real-model men. Fixed trailer shots judge every pass. |
 | 5 Dec | Film grade: **1, "War film"** (John, round 10). |
+| 5 Dec | Outside view upgraded alongside tier 2 (NEON-016/017/018): own wing + engines, formation + clouds, flak. Only what the windows really showed; no new story content. |
 | 5 Dec | Budget raised (iPhone 17 holds 60 fps with large headroom); CC0/CC-BY files allowed with credits in `assets/CREDITS.md`. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
