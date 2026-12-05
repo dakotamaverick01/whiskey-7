@@ -16,4 +16,8 @@ Every external texture or 3D model stored in `assets/` is listed here with its s
 
 | File | Source URL | Author | Licence | Notes |
 | --- | --- | --- | --- | --- |
-| *(NEON-019 adds the texture sets here)* | | | | |
+| `assets/textures/PaintedMetal014/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=PaintedMetal014 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG; `Color.jpg` desaturated for neutral tinting. Cabin walls (`skin`). |
+| `assets/textures/Metal016/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=Metal016 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG; `Color.jpg` desaturated (used over `PaintedMetal017`, which is a warning sign). Ribs, seats, rails (`metal`). |
+| `assets/textures/DiamondPlate003/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=DiamondPlate003 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG; `Color.jpg` desaturated. Cabin floor (`wood`). |
+| `assets/textures/Fabric030/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=Fabric030 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG; `Color.jpg` desaturated (used over `Fabric078`, which is a striped plaid). Kit bags (`kitBags`). |
+| `assets/textures/SurfaceImperfections017/Grime.jpg` | https://ambientcg.com/view?id=SurfaceImperfections017 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG Opacity channel, contrast-normalized (used over `Ground065`, which is medieval stone). Cabin grime overlay. |
