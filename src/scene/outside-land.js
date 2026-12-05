@@ -1,7 +1,7 @@
 import * as THREE from 'three';
+import { GROUND_Y, VERT, FRAG_HELPERS } from './outside-land-shader.js';
 
 const SPEED = 65;
-const GROUND_Y = -150;
 const DOME_RADIUS = 370;
 const TEX_SIZE = 256;
 
@@ -39,67 +39,31 @@ function sampleTileGrid(grid, n, u, v) {
   return (a + (b - a) * wx) * (1 - wy) + (c + (d - c) * wx) * wy;
 }
 
-// 256x256 tileable RGBA map:
-// R, G = smooth value noise; B = bocage field border distance; A = per-field shade ID
+// 256x256 tileable RGBA noise map:
+// R, G = smooth multi-octave value noise (warp, macro terrain, field variation)
+// B, A = finer clumpy noise (hedgerow foliage, orchards, water ripple gradients)
 function buildLandTexture() {
   const rng = makeRng(19440606);
-  const n8a = makeTileGrid(8, rng);
-  const n16a = makeTileGrid(16, rng);
-  const n8b = makeTileGrid(8, rng);
-  const n16b = makeTileGrid(16, rng);
-
-  const cells = 10;
-  const ox = new Float32Array(cells * cells);
-  const oy = new Float32Array(cells * cells);
-  const cid = new Float32Array(cells * cells);
-  for (let i = 0; i < cells * cells; i++) {
-    ox[i] = 0.02 + rng() * 0.96;
-    oy[i] = 0.02 + rng() * 0.96;
-    cid[i] = rng();
-  }
+  const g4a = makeTileGrid(4, rng), g8a = makeTileGrid(8, rng), g16a = makeTileGrid(16, rng);
+  const g4b = makeTileGrid(4, rng), g8b = makeTileGrid(8, rng), g16b = makeTileGrid(16, rng);
+  const g16c = makeTileGrid(16, rng), g32c = makeTileGrid(32, rng);
+  const g16d = makeTileGrid(16, rng), g32d = makeTileGrid(32, rng);
 
   const data = new Uint8Array(TEX_SIZE * TEX_SIZE * 4);
   for (let y = 0; y < TEX_SIZE; y++) {
     const v = (y + 0.5) / TEX_SIZE;
-    const gy = v * cells;
-    const iy = Math.floor(gy);
-
     for (let x = 0; x < TEX_SIZE; x++) {
       const u = (x + 0.5) / TEX_SIZE;
-      const gx = u * cells;
-      const ix = Math.floor(gx);
+      const r = 0.50 * sampleTileGrid(g4a, 4, u, v) + 0.33 * sampleTileGrid(g8a, 8, u, v) + 0.17 * sampleTileGrid(g16a, 16, u, v);
+      const g = 0.50 * sampleTileGrid(g4b, 4, u, v) + 0.33 * sampleTileGrid(g8b, 8, u, v) + 0.17 * sampleTileGrid(g16b, 16, u, v);
+      const b = 0.58 * sampleTileGrid(g16c, 16, u, v) + 0.42 * sampleTileGrid(g32c, 32, u, v);
+      const a = 0.58 * sampleTileGrid(g16d, 16, u, v) + 0.42 * sampleTileGrid(g32d, 32, u, v);
 
-      const r = 0.65 * sampleTileGrid(n8a, 8, u, v) + 0.35 * sampleTileGrid(n16a, 16, u, v);
-      const g = 0.65 * sampleTileGrid(n8b, 8, u, v) + 0.35 * sampleTileGrid(n16b, 16, u, v);
-
-      let d1 = 99;
-      let d2 = 99;
-      let bestId = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        const ny = (iy + dy + cells) % cells;
-        for (let dx = -1; dx <= 1; dx++) {
-          const nx = (ix + dx + cells) % cells;
-          const idx = ny * cells + nx;
-          const px = ix + dx + ox[idx] - gx;
-          const py = iy + dy + oy[idx] - gy;
-          const ax = Math.abs(px) * 1.35, ay = Math.abs(py);
-          const dist = 0.65 * Math.max(ax, ay) + 0.35 * Math.hypot(ax, ay); // boxy, field-like cells
-          if (dist < d1) {
-            d2 = d1;
-            d1 = dist;
-            bestId = cid[idx];
-          } else if (dist < d2) {
-            d2 = dist;
-          }
-        }
-      }
-
-      const edge = Math.min(1, (d2 - d1) * 2.6);
       const o = (y * TEX_SIZE + x) * 4;
       data[o] = (r * 255) | 0;
       data[o + 1] = (g * 255) | 0;
-      data[o + 2] = (edge * 255) | 0;
-      data[o + 3] = (bestId * 255) | 0;
+      data[o + 2] = (b * 255) | 0;
+      data[o + 3] = (a * 255) | 0;
     }
   }
 
@@ -109,18 +73,10 @@ function buildLandTexture() {
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
+  tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
   return tex;
 }
-
-const VERT = /* glsl */ `
-varying vec3 vWorldPos;
-void main() {
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vWorldPos = wp.xyz;
-  gl_Position = projectionMatrix * viewMatrix * wp;
-}
-`;
 
 const FRAG = /* glsl */ `
 precision highp float;
@@ -131,60 +87,7 @@ uniform float uTime;
 uniform vec3 uMoonDir;
 
 varying vec3 vWorldPos;
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-// Irregular elongated flooded valley lobe (returns 0..1 water mask)
-float floodBlob(vec2 g, vec2 center, vec2 radii, float angle, vec2 warp) {
-  vec2 d = g - center;
-  float ca = cos(angle), sa = sin(angle);
-  d = vec2(ca * d.x - sa * d.y, sa * d.x + ca * d.y);
-  d += warp;
-  float q = length(d / radii);
-  return 1.0 - smoothstep(0.76, 1.06, q);
-}
-
-// Small dark cluster of Normandy farm buildings with faint moonlit roof edge
-vec2 farmCluster(vec2 g) {
-  const float CELL = 420.0;
-  vec2 id = floor(g / CELL);
-  float rnd = hash21(id);
-  if (rnd > 0.42) return vec2(0.0);
-
-  vec2 ofs = vec2(hash21(id + 7.1), hash21(id + 19.3)) - 0.5;
-  vec2 lp = (fract(g / CELL) - 0.5) * CELL - ofs * 220.0;
-
-  // Two or three small structures (~10x16 m, ~9x11 m, ~8x8 m)
-  vec2 b1 = abs(lp) - vec2(6.5, 10.0);
-  vec2 b2 = abs(lp - vec2(16.0, -9.0)) - vec2(5.0, 6.5);
-  vec2 b3 = abs(lp - vec2(-13.0, 12.0)) - vec2(4.5, 4.5);
-
-  float d1 = max(b1.x, b1.y);
-  float d2 = max(b2.x, b2.y);
-  float d3 = max(b3.x, b3.y);
-  float d = min(d1, min(d2, d3));
-
-  float body = 1.0 - smoothstep(0.0, 2.5, d);
-  // Thin moonlit roof glint on port (-X) slope
-  float roof = body * smoothstep(2.0, -4.0, lp.x) * 0.6;
-  return vec2(body, roof);
-}
-
-// Distant flickering fire (core + subtle ground glow)
-vec3 fireGlow(vec2 g, vec2 pos, float phase, float f1, float f2) {
-  vec2 d = g - pos;
-  float d2 = dot(d, d);
-  if (d2 > 4500.0) return vec3(0.0);
-  float flick = 0.72 + 0.28 * sin(uTime * f1 + phase) * sin(uTime * f2 + phase * 1.7);
-  float core = exp(-d2 * 0.055);
-  float halo = exp(-d2 * 0.0014) * 0.11;
-  return (vec3(1.85, 0.55, 0.09) * core + vec3(0.85, 0.22, 0.03) * halo) * flick;
-}
-
+${FRAG_HELPERS}
 void main() {
   vec3 dir = normalize(vWorldPos - cameraPosition);
   if (dir.y >= -0.002) discard;
@@ -193,123 +96,187 @@ void main() {
   if (t <= 0.0 || t > 5800.0) discard;
 
   vec3 hit = cameraPosition + dir * t;
-  // Ground-fixed coordinates in metres: g.y = 0 at nominal coast, > 0 inland
   vec2 g = vec2(hit.x, uCoastZ - hit.z);
 
-  // Lookup 1: large-scale noise (coast irregularity, flood warp, macro terrain)
-  vec4 macro = texture2D(uTex, g * 0.00043);
+  // Lookup 1 (static): large-scale noise (~2.6 km tile)
+  vec4 macro = texture2D(uTex, g * 0.00038);
 
   float coastWave =
     sin(g.x * 0.00105) * 92.0 +
     sin(g.x * 0.00285 + 1.7) * 44.0 +
     sin(g.x * 0.0072 - 0.8) * 16.0 +
     (macro.r - 0.5) * 34.0;
-
   float inland = g.y + coastWave;
   if (inland < -28.0) discard;
 
-  // Lookup 2: rotated & lightly warped Normandy bocage fields + hedgerows
-  vec2 bocRot = vec2(g.x * 0.94 - g.y * 0.34, g.x * 0.34 + g.y * 0.94);
-  vec4 boc = texture2D(uTex, bocRot * 0.00125 + (macro.rg - 0.5) * 0.08);
+  // Lookup 2 (static): medium-fine terrain/foliage grain (~270 m tile)
+  vec4 grain = texture2D(uTex, g * 0.0037);
 
-  // Lookup 3: fine animated ripple / surf detail
-  vec4 detail = texture2D(uTex, g * 0.0075 + vec2(uTime * 0.012, -uTime * 0.028));
+  float pxM = t * 0.0024;
+  float aa = max(1.5, pxM * 0.85);
+  float distFade = 1.0 - smoothstep(1900.0, 4200.0, t);
 
-  // --- Base bocage fields (very dark moonlit green-greys, occasional lighter field) ---
-  float fieldId = boc.a;
-  vec3 col = mix(vec3(0.005, 0.008, 0.008), vec3(0.010, 0.014, 0.012), fieldId);
-  // A few lighter plowed/meadow fields
-  col = mix(col, vec3(0.015, 0.018, 0.016), smoothstep(0.80, 0.95, fieldId));
-  // Occasional dark orchard / woodlot
-  col = mix(col, vec3(0.003, 0.005, 0.005), 1.0 - smoothstep(0.08, 0.18, fieldId));
-  // Subtle micro-variation and macro terrain modulation
-  col *= 0.82 + 0.36 * boc.g; // static (detail scrolls; would make fields crawl)
-  col *= 0.85 + 0.30 * macro.g;
+  // --- 1. Normandy bocage fields & hedgerows ---
+  float coastOpen = smoothstep(320.0, 1050.0, inland);
+  vec4 boc = sampleBocage(g, macro.rg - 0.5, coastOpen);
+  float dHedge = boc.x;
+  float fieldId = boc.y;
+  float moonDot = boc.z;
 
-  // Darker hedgerow lines along field borders
-  float hedge = 1.0 - smoothstep(0.05, 0.21, boc.b);
-  col = mix(col, vec3(0.002, 0.003, 0.004), hedge * 0.85);
+  // Dark, low-contrast cool moonlit grey-green fields
+  vec3 col = mix(vec3(0.0085, 0.0115, 0.0110), vec3(0.0145, 0.0185, 0.0168), fieldId);
+  col = mix(col, vec3(0.0225, 0.0265, 0.0235), smoothstep(0.72, 0.94, fieldId));
+  float isWood = 1.0 - smoothstep(0.06, 0.15, fieldId);
+  col = mix(col, vec3(0.0038, 0.0055, 0.0052) * (0.65 + 0.70 * grain.b), isWood);
+  // Static organic interior mottling + sparse orchard/tree clumps
+  col *= (0.76 + 0.48 * grain.r) * (0.78 + 0.44 * macro.g);
+  float treeDot = smoothstep(0.75, 0.90, grain.b * 0.62 + grain.a * 0.52) * coastOpen * distFade;
+  col *= 1.0 - treeDot * 0.42;
+  col = mix(col * vec3(0.94, 0.98, 1.05), col, coastOpen);
 
-  // --- Faint pale roads ---
-  float rCoast = abs(inland - (250.0 + sin(g.x * 0.0017) * 65.0 + (macro.r - 0.5) * 45.0));
-  float rIn1 = abs(g.x - (-220.0 + sin(g.y * 0.0013 + 0.6) * 145.0 + (macro.g - 0.5) * 55.0));
-  float rIn2 = abs(g.x - (270.0 + sin(g.y * 0.0011 - 1.1) * 160.0 + (macro.r - 0.5) * 55.0));
-  float road = max(
-    1.0 - smoothstep(2.0, 5.5, rCoast),
-    max(1.0 - smoothstep(2.0, 5.2, rIn1), 1.0 - smoothstep(2.0, 5.2, rIn2))
-  );
-  road *= smoothstep(55.0, 95.0, inland);
-  col = mix(col, vec3(0.016, 0.018, 0.021), road * 0.6);
+  // Near-black 5-8 m hedgerows with organic leafy edges, moonlit port rim & starboard shadow
+  float hedgePresence = smoothstep(140.0, 620.0, inland);
+  float dLeafy = dHedge + (grain.b - 0.5) * 3.4 + (grain.a - 0.5) * 1.8;
+  float hedgeHalfW = 3.2 + grain.b * 1.8 + pxM * 0.40;
+  float hedgeMask = (1.0 - smoothstep(hedgeHalfW - aa * 0.6, hedgeHalfW + aa * 1.9 + 1.8, dLeafy)) * hedgePresence;
+  float rimBand = smoothstep(hedgeHalfW - 0.5, hedgeHalfW + 2.2, dLeafy)
+                * (1.0 - smoothstep(hedgeHalfW + 2.2, hedgeHalfW + 6.5 + aa, dLeafy));
+  float rimLight = rimBand * smoothstep(0.15, 0.85, moonDot) * hedgePresence * distFade;
+  float shBand = smoothstep(hedgeHalfW - 0.5, hedgeHalfW + 1.8, dLeafy)
+               * (1.0 - smoothstep(hedgeHalfW + 4.5, hedgeHalfW + 14.0 + aa, dLeafy));
+  float hedgeShadow = shBand * smoothstep(0.10, 0.80, -moonDot) * hedgePresence * distFade;
 
-  // --- Small dark clusters of farm buildings ---
-  vec2 farm = farmCluster(g);
-  float farmMask = farm.x * smoothstep(80.0, 130.0, inland);
-  vec3 farmCol = mix(vec3(0.004, 0.005, 0.006), vec3(0.020, 0.024, 0.029), farm.y);
-  col = mix(col, farmCol, farmMask * 0.9);
+  col = mix(col, col * 0.38, hedgeShadow * 0.75);
+  col = mix(col, vec3(0.0010, 0.0015, 0.0018), hedgeMask * (0.85 + 0.13 * distFade));
+  col += vec3(0.012, 0.015, 0.017) * rimLight * 0.72;
 
-  // --- Flooded river valleys (3 large irregular areas mirroring moonlight) ---
-  vec2 fWarp = (macro.rg - 0.5) * 170.0 + (detail.rg - 0.5) * 28.0;
-  float flood = 0.0;
-  flood = max(flood, floodBlob(g, vec2(-330.0, 690.0), vec2(210.0, 125.0), 0.35, fWarp));
-  flood = max(flood, floodBlob(g, vec2(340.0, 1360.0), vec2(225.0, 135.0), -0.42, fWarp));
-  flood = max(flood, floodBlob(g, vec2(-470.0, 2180.0), vec2(300.0, 165.0), 0.22, fWarp));
-  flood *= smoothstep(140.0, 240.0, inland);
+  // --- 2. Faint pale country roads (hedged verges) ---
+  float rCoast = abs(inland - (340.0 + sin(g.x * 0.0015) * 60.0 + (macro.r - 0.5) * 55.0));
+  float rPortX = -480.0 + sin((g.y - 2650.0) * 0.0011) * 140.0 + (macro.g - 0.5) * 48.0;
+  float rPort = abs(g.x - rPortX);
+  float rStbdBase = mix(430.0, 580.0, smoothstep(2000.0, 8720.0, g.y));
+  float rStbdX = rStbdBase + sin((g.y - 5200.0) * 0.00095) * 95.0 + (macro.r - 0.5) * 44.0;
+  float rStbd = abs(g.x - rStbdX);
 
-  vec3 V = normalize(cameraPosition - hit);
-  if (flood > 0.01) {
-    vec3 N = normalize(vec3((detail.r - 0.5) * 0.09, 1.0, (detail.g - 0.5) * 0.09));
-    vec3 H = normalize(uMoonDir + V);
-    float ndh = max(dot(N, H), 0.0);
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  float rMin = min(rCoast, min(rPort, rStbd));
+  float roadTrack = (1.0 - smoothstep(2.2, 4.8 + aa, rMin)) * smoothstep(100.0, 180.0, inland);
+  float roadVerge = (smoothstep(3.2, 5.4, rMin) * (1.0 - smoothstep(5.8, 10.2 + aa, rMin)))
+                  * smoothstep(180.0, 340.0, inland);
+  col = mix(col, vec3(0.0012, 0.0017, 0.0020), roadVerge * 0.62);
+  col = mix(col, vec3(0.022, 0.026, 0.028) * (0.86 + 0.28 * grain.g), roadTrack * 0.72);
 
-    vec3 water = vec3(0.010, 0.016, 0.024);
-    water += vec3(0.020, 0.030, 0.045) * fresnel;
-    water += vec3(0.72, 0.84, 1.0) * (pow(ndh, 24.0) * 0.035 + pow(ndh, 160.0) * 0.12);
-    // Tops of drowned hedgerows faintly breaking the surface
-    water = mix(water, vec3(0.006, 0.009, 0.011), hedge * 0.12);
+  // --- 3. Villages (blackout: no lights) + Sainte-Mere-Eglise + scattered farms ---
+  vec4 vil = vec4(0.0);
+  vil = max(vil, evalVillage(g, vec2(-480.0, 2650.0),  0.28, 1.0));
+  vil = max(vil, evalVillage(g, vec2( 490.0, 5200.0), -0.36, 1.05));
+  vil = max(vil, evalVillage(g, vec2( 580.0, 8720.0),  0.18, 1.30));
 
-    col = mix(col, water, flood);
+  float inVillage = clamp(vil.x + vil.w, 0.0, 1.0);
+  col = mix(col, vec3(0.023, 0.027, 0.030) * (0.9 + 0.2 * grain.g), vil.w * 0.80);
+  col = mix(col, vec3(0.0009, 0.0013, 0.0016), vil.z * 0.90);
+  col = mix(col, mix(vec3(0.0025, 0.0032, 0.0040), vec3(0.026, 0.030, 0.035), vil.y), vil.x * 0.94);
+
+  if (inVillage < 0.05) {
+    vec2 farm = farmCluster(g);
+    float fMask = farm.x * smoothstep(180.0, 320.0, inland);
+    col = mix(col, mix(vec3(0.0025, 0.0032, 0.0040), vec3(0.022, 0.026, 0.030), farm.y), fMask * 0.9);
   }
 
-  // --- Coastline: pale beach, low moonlit dunes, wet foreshore, surf ---
-  float beachW = 26.0 + macro.g * 18.0;
-  float beachMask = smoothstep(-2.0, 4.0, inland) * (1.0 - smoothstep(beachW, beachW + 26.0, inland));
-  float duneRidge = smoothstep(8.0, 20.0, inland) * (1.0 - smoothstep(22.0, beachW + 18.0, inland));
-  vec3 sandCol = vec3(0.044, 0.050, 0.056) * (0.85 + 0.30 * detail.g);
-  sandCol += vec3(0.022, 0.026, 0.032) * duneRidge * (0.5 + 0.5 * detail.r);
+  // --- 4. Merderet floods (95-120 s = 6,200-7,800 m, crossing under the path) ---
+  float valleyY = 6960.0 + g.x * 0.14 + sin(g.x * 0.0013) * 210.0 + (macro.r - 0.5) * 320.0;
+  float valleyHalfW = 680.0 + sin(g.x * 0.0021 + 0.9) * 180.0 + (macro.g - 0.5) * 240.0;
+  float fNorm = abs(g.y - valleyY) / max(valleyHalfW, 200.0);
+  float shoreNoise = (grain.r - 0.5) * 0.16 + (macro.g - 0.5) * 0.18;
+  float flood = 1.0 - smoothstep(0.76, 1.04, fNorm + shoreNoise);
+  float knoll = smoothstep(0.78, 0.90, macro.r * 0.65 + grain.g * 0.35) * smoothstep(0.25, 0.75, fNorm);
+  flood *= (1.0 - knoll * 0.85) * smoothstep(5400.0, 5800.0, g.y);
 
-  // Wet foreshore sheen near water's edge
-  float wetMask = smoothstep(-2.0, 2.0, inland) * (1.0 - smoothstep(5.0, 14.0, inland));
-  vec3 Hflat = normalize(uMoonDir + V);
-  float wetSpec = pow(max(Hflat.y, 0.0), 32.0) * 0.14;
-  sandCol = mix(sandCol, vec3(0.022, 0.030, 0.040) + vec3(0.65, 0.78, 0.95) * wetSpec, wetMask * 0.75);
+  vec3 V = normalize(cameraPosition - hit);
+  vec4 ripple = vec4(0.5);
 
-  col = mix(col, sandCol, beachMask);
+  // Lookup 3 (animated): water ripple & surf detail ONLY where water/surf exists
+  if (flood > 0.005 || inland < 45.0) {
+    ripple = texture2D(uTex, g * 0.0082 + vec2(uTime * 0.011, -uTime * 0.023));
+  }
 
-  // Small irregular surf line on the sea side
-  float wavePhase = sin(inland * 0.34 - uTime * 1.15 + detail.r * 3.5);
-  float shoreFoam = exp(-pow((inland + 1.5) * 0.26, 2.0)) * (0.55 + 0.45 * detail.g);
-  float outerSurf = exp(-pow((inland + 13.0) * 0.15, 2.0)) * smoothstep(0.25, 0.85, wavePhase) * detail.r;
-  float surf = clamp(shoreFoam + outerSurf * 0.65, 0.0, 1.0);
-  vec3 surfCol = vec3(0.085, 0.105, 0.130);
-  col = mix(col, surfCol, surf * (1.0 - smoothstep(2.0, 10.0, inland)));
+  if (flood > 0.005) {
+    // Lookup 4 (animated): cross-ripple for natural broken silver glint
+    vec4 rip2 = texture2D(uTex, g * 0.0145 + vec2(-uTime * 0.014, uTime * 0.017));
+    vec2 rGrad = (ripple.ba - 0.5) * 0.065 + (rip2.ba - 0.5) * 0.045;
+    vec3 N = normalize(vec3(rGrad.x, 1.0, rGrad.y));
+    vec3 H = normalize(uMoonDir + V);
+    float ndh = max(dot(N, H), 0.0);
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+    float moonSide = smoothstep(-0.35, 0.85, dot(normalize(dir.xz), normalize(uMoonDir.xz)));
 
-  // Alpha: solid on land/beach, feathered on surf into the sea below
+    vec3 water = vec3(0.009, 0.015, 0.024);
+    water += vec3(0.022, 0.033, 0.048) * fres * (0.40 + 0.60 * moonSide);
+    float sheen = pow(ndh, 20.0) * 0.032;
+    float glint = pow(ndh, 96.0) * 0.085 * (0.50 + 0.90 * ripple.r);
+    water += vec3(0.66, 0.78, 0.94) * (sheen + glint) * (0.32 + 0.68 * moonSide);
+
+    float drowned = hedgeMask * mix(0.55, 0.24, smoothstep(0.15, 0.85, flood));
+    water = mix(water, vec3(0.003, 0.005, 0.008), drowned);
+
+    float mud = smoothstep(0.02, 0.18, flood) * (1.0 - smoothstep(0.18, 0.45, flood));
+    col = mix(col, vec3(0.004, 0.006, 0.009), mud * 0.65);
+    col = mix(col, water, smoothstep(0.08, 0.42, flood));
+  }
+
+  // --- 5. Coastline: pale beach, low moonlit dunes, wet foreshore, surf ---
+  if (inland < 75.0) {
+    float beachW = 26.0 + macro.g * 18.0;
+    float beachMask = smoothstep(-2.0, 4.0, inland) * (1.0 - smoothstep(beachW, beachW + 26.0, inland));
+    float duneRidge = smoothstep(8.0, 20.0, inland) * (1.0 - smoothstep(22.0, beachW + 18.0, inland));
+    vec3 sandCol = vec3(0.044, 0.050, 0.056) * (0.85 + 0.30 * grain.g);
+    sandCol += vec3(0.022, 0.026, 0.032) * duneRidge * (0.5 + 0.5 * grain.r);
+
+    float wetMask = smoothstep(-2.0, 2.0, inland) * (1.0 - smoothstep(5.0, 14.0, inland));
+    vec3 Hflat = normalize(uMoonDir + V);
+    float wetSpec = pow(max(Hflat.y, 0.0), 32.0) * 0.14;
+    sandCol = mix(sandCol, vec3(0.022, 0.030, 0.040) + vec3(0.65, 0.78, 0.95) * wetSpec, wetMask * 0.75);
+    col = mix(col, sandCol, beachMask);
+  }
+
+  float surf = 0.0;
+  if (inland < 16.0) {
+    float wavePhase = sin(inland * 0.34 - uTime * 1.15 + ripple.r * 3.5);
+    float shoreFoam = exp(-pow((inland + 1.5) * 0.26, 2.0)) * (0.55 + 0.45 * ripple.g);
+    float outerSurf = exp(-pow((inland + 13.0) * 0.15, 2.0)) * smoothstep(0.25, 0.85, wavePhase) * ripple.r;
+    surf = clamp(shoreFoam + outerSurf * 0.65, 0.0, 1.0);
+    col = mix(col, vec3(0.085, 0.105, 0.130), surf * (1.0 - smoothstep(2.0, 10.0, inland)));
+  }
+
   float landAlpha = smoothstep(-2.5, 2.0, inland);
   float alpha = max(landAlpha, surf * smoothstep(-27.0, -6.0, inland));
 
-  // --- Distant horizon night haze ---
-  float haze = smoothstep(850.0, 4400.0, t);
-  col = mix(col, vec3(0.011, 0.016, 0.025), haze * 0.85);
+  // --- 6. Sainte-Mere-Eglise fire at (+580, 8720) ---
+  vec2 fd = g - vec2(580.0, 8720.0);
+  float fd2 = dot(fd, fd);
+  vec3 fireAdd = vec3(0.0);
+  if (fd2 < 650.0 * 650.0) {
+    float flick = 0.80 + 0.13 * sin(uTime * 6.7) * sin(uTime * 11.3 + 0.9) + 0.07 * sin(uTime * 17.3);
+    float core = exp(-fd2 / (20.0 * 20.0));
+    float inner = exp(-fd2 / (62.0 * 62.0));
+    float wideGlow = exp(-fd2 / (220.0 * 220.0));
+    float bounce = mix(0.65, 1.45, clamp(vil.x * 0.8 + vil.w * 0.5, 0.0, 1.0)) * (1.0 - hedgeMask * 0.45);
+    col += vec3(0.20, 0.050, 0.007) * wideGlow * bounce * (0.90 + 0.10 * flick);
+    fireAdd = (vec3(2.6, 0.90, 0.17) * core + vec3(0.85, 0.24, 0.03) * inner) * flick;
+  }
 
-  // --- Three tiny flickering distant fires (burning buildings) ---
-  vec3 fire = vec3(0.0);
-  fire += fireGlow(g, vec2(-680.0, 1140.0), 0.7, 7.3, 13.1);
-  fire += fireGlow(g, vec2(-910.0, 2420.0), 2.4, 8.9, 15.7);
-  fire += fireGlow(g, vec2(740.0, 1790.0), 4.1, 6.5, 11.9);
-  col += fire * (1.0 - haze * 0.45);
+  // One tiny distant burning aircraft point far to port
+  vec2 wd = g - vec2(-1480.0, 4650.0);
+  float wd2 = dot(wd, wd);
+  if (wd2 < 120.0 * 120.0) {
+    float wf = 0.78 + 0.22 * sin(uTime * 8.1 + 1.4) * sin(uTime * 13.7);
+    fireAdd += (vec3(1.4, 0.42, 0.07) * exp(-wd2 / 140.0) + vec3(0.35, 0.09, 0.01) * exp(-wd2 / 2400.0)) * wf;
+  }
 
-  // Soft horizon cutoff
+  // --- 7. Distant horizon night haze ---
+  float haze = smoothstep(950.0, 4400.0, t);
+  col = mix(col, vec3(0.011, 0.016, 0.025), haze * 0.84);
+  col += fireAdd * (1.0 - haze * 0.28);
+
   alpha *= 1.0 - smoothstep(4300.0, 5800.0, t);
   if (alpha < 0.005) discard;
 
