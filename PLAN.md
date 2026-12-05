@@ -7,28 +7,26 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 12 (review desk), ~10:55. NEON-015d merged.** Check PASS; draws/tris unchanged (51–70, 373k/463k).
-  Trailer shots `07-dark-not-black/`: t1–t4 clearly better (black share of frame ~55% → ~31%, shapes readable), white
-  panels at red gone, no bulkhead leak. **Claude repair:** Neon switched *all* cabin lamps off at green, so t6 went
-  black (88%); now they go dim and cold instead (one line in `lighting.js`), t6 readable. **NEON-015e is next**
-  (r13 beam notes + fps fix 4 to fill in from John's phone test). Not ready until fix 4 is written.
-- **fps solved in core (Claude): automatic resolution** (`src/core/autores.js`). John's `?bench`: all 60/59, beams 60,
-  flak 31, shadows 32, post 43, pr1.5 60/56, all-again 31 → no single part is the cost; the phone is at the GPU edge
-  at pixel ratio 2 and halves to 30 once warm. Autores steps 2 → 1.75 → 1.5 → 1.25 when 2-s fps < 50, retries one
-  step up every 30 s (never a failed step twice). Off with `?pr=` / `?bench` / `?autores=0`. **NEON-015e is READY**
-  (beam fixes 1–3 only). `?bench` (one-tap speed test) stays for future checks.
-- **NEON-019 merged (tier 3 surfaces, ~11:05).** Check PASS; 5 CC0 ambientCG sets (4.6 MB, credited); `surfaces.js`
-  7.8 KB; draws/tris unchanged. Trailer `08-surfaces/`: worn mottled paint and grime on walls/ceiling in every shot,
-  diamond plate on the floor. Watch: ceiling grime blotches are large-scale (could read as stains); `?tex=0` compares.
-- **Men vanishing at stand-up fixed (Claude, `stick-moves.js`):** all seated men were hidden at once, each standing
-  man only appeared when his own walk started (up to ~2.5 s later, door end first). Now each man stays seated until
-  his turn. Headless check: 19 visible throughout (was 0 at stand-up).
-- **Review desk owns:** NEON-015d, 015e, NEON-019, QA follow-ups. **Strategy chat owns:** 021–024, NEON-025, new briefs.
-- **For the strategy chat:** r11 outside notes (formation planes, tracers too low / AA types, **clouds biggest
-  failure**) and the fps trend.
+- **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
+  re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
+  (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
+  Superhero male**, so everything is built on him (fine, see decisions); (2) parts collide when put together
+  (`reference/men/parts-023-024-together.jpg`): musette exactly over the reserve, Griswold across its face, main pack a
+  20 cm pillow, side straps float → fixed in NEON-025; (3) 021 "full" face reads as brown skin, not greasepaint,
+  "streak" barely shows → NEON-026 (men surfaces). Poses all good; fidgets subtle as intended.
+- **John's decisions (5 Dec):** slim the Superhero (assembler, pose-bone scale); clouds = far dark deck + one fog bank
+  at 1:45 (NEON-028); formation = CC0 C-47 if one exists (SCOUT-002), else Neon builds one in Blender; AA = three types
+  (NEON-029); fps = **cost ticket per pass** (no pass may lower `?bench` flak; men ≤ 12k near / ≈ 4k far, ~6 nearest
+  full) with auto-resolution as the safety net.
+- **Ready for John now:** NEON-028 (clouds), NEON-029 (AA types), SCOUT-002 (C-47 model), alongside NEON-015e (review
+  desk) and NEON-022 (helmet, not pushed yet). **NEON-025** (assembler + one dressed man, mock-up gate) starts when
+  022 is merged. All new pushes → strategy chat, except 015e/QA → review desk.
+- **Next (strategy):** when "Neon pushed 022/025/028/029" or "Scout pushed SCOUT-002": re-run/review, merge or fix
+  brief. After John approves the 025 mock-up: NEON-025b (all 18, variants, fidgets, far versions).
+- **Review desk owns:** NEON-015d, 015e, NEON-019, QA follow-ups. **Strategy chat owns:** everything else.
 - **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen.
-- **Next (review desk):** John's fps numbers → 015e fix 4. When "Neon pushed NEON-015d" or "019": check on latest
-  main, trailer shots vs `06-window-light/`, merge or fix brief, new trailer set `07-…`, review card.
+- **Claude's Blender here:** `uv venv -p 3.11` + `pip install bpy==5.0.1` (Cycles CPU; scripts force Eevee, so swap
+  the engine line in a scratch copy). ~1–2 min per script.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -70,13 +68,15 @@ kit on, instanced (one draw call per pose and variant). Nervousness = **morph ta
 fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), each man on his own random rhythm.
 3 kit/face variants + per-man colour tints. Full detail ≤ 18k triangles per man near the camera, ≈ 6k further away.
 **Stages, each a visible jump:**
-- **4a parts** (now, parallel): 021 body/suit/faces/poses, 022 helmet, 023 chutes/harness, 024 gear. Judged on
-  Blender renders (Claude re-runs the scripts); not in the game yet.
-- **4b assembler + swap** (NEON-025): parts → three dressed variants, poses, morphs, far versions → the game. First
+- **4a parts:** 021 body/suit/faces/poses, 023 chutes/harness, 024 gear **merged 5 Dec**; 022 helmet to come. Base
+  body is Quaternius *Superhero* male (the only free one), slimmed by the assembler.
+- **4b assembler + swap** (NEON-025 = layout fixes + slim + ONE man behind `?newman`, the mock-up gate; then
+  NEON-025b): parts → three dressed variants, poses, morphs, far versions → the game. First
   output is one dressed man in the cabin for John to approve (mock-up gate), then all 18. Old men stay behind
   `?oldmen2`. This is the big trailer-shot change.
 - **4c surfaces on the men** (NEON-026): cloth, webbing, leather, helmet net textures (tier 3 picks), flag armband,
-  82nd patches, face camouflage detail.
+  82nd patches, face camouflage detail (**021's "full" face must read as burnt-cork/greasepaint: blotchy dark grey-
+  black, irregular edges; not a darker skin tone. "Streak" needs to show at cabin distance.**)
 - **4d moments** (NEON-027): 3–4 distinct men (asleep head back, praying head down, checking a buckle, staring out
   the window), timed with the story; the standing and shuffle motion polished.
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
@@ -207,6 +207,11 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 | 5 Dec | Tier 4 men: Neon builds them with Blender driven by scripts (headless), from a CC0 base model; proof first (NEON-020). |
 | 5 Dec | Tier 4 plan (section above): faces a mix; stick subtle but nervous (morph-target fidgets); parts in parallel, then assembler. Grok retired; Scout (Gemini) for research and QA. |
 | 5 Dec | Budget raised (iPhone 17 holds 60 fps with large headroom); CC0/CC-BY files allowed with credits in `assets/CREDITS.md`. |
+| 5 Dec | Men base body = Quaternius **Superhero** male (free pack has no regular male), slimmed in the assembler. |
+| 5 Dec | Clouds: remove near puffs; far dark deck + one fly-through fog bank at 1:45 (NEON-028). |
+| 5 Dec | Formation C-47s: CC0/CC-BY model if Scout finds one (SCOUT-002), else Neon builds one in Blender. |
+| 5 Dec | AA fire: three types (20 mm streams that pass us, 37 mm strings, small arms near DZ) (NEON-029). |
+| 5 Dec | **fps cost ticket:** no pass may lower John's `?bench` flak number; men ≤ 12k near (~6 nearest) / ≈ 4k far. Auto-resolution stays as safety net. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
@@ -296,6 +301,9 @@ iPhone model: iPhone 17
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | NEON-015d dark not black + QA fixes | Neon | 1 | Minor: green light switched every cabin lamp off (cabin went black); Claude made them dim and cold instead (one line) | merged 5 Dec; t1–t4 clearly better |
 | NEON-019 cabin surfaces (tier 3) | Neon | 1 | none | merged 5 Dec; visible in all six trailer shots, +0 draws |
+| NEON-021 body, suit, faces, poses | Neon (Carbon trial) | 1 | none (brief's allowed-files line listed 3 files in one bullet, so `check.mjs` flagged 2: brief's fault) | merged 5 Dec (strategy); faces → 026 |
+| NEON-023 chutes + harness | Neon | 1 | none | merged 5 Dec (strategy); collisions with gear → 025 |
+| NEON-024 carried gear | Neon | 1 | none | merged 5 Dec (strategy); musette/Griswold placement → 025 |
 | Auto resolution (fps) + `?bench` | Claude | – | – | done 5 Dec: core; bench showed GPU edge at pr 2, no single part to blame |
 | Stand-up vanishing men (QA-001 #1, John r14) | Claude | – | – | done 5 Dec: seated men hidden before standing ones appeared; quicker than a brief |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |

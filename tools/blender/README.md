@@ -19,12 +19,11 @@ Claude re-runs the scripts in its own Blender to check them, so **no hidden stat
 files, no hand edits, no absolute paths baked in (pass paths as arguments, default to the repo layout).
 
 ## The base body
-- **Quaternius "Universal Base Characters"**, Standard pack, the **regular male FullBody** model
-  (**not** `Superhero_Male`, which NEON-020 used by mistake: far too muscular for a 1944 trooper).
+- **Quaternius "Universal Base Characters"**, Standard (free) pack, **`Superhero_Male_FullBody`**: the free pack has
+  no regular male (Claude checked the download, 5 Dec). He's too muscular for 1944, so the **assembler slims the whole
+  dressed man** with pose-bone scale (`SLIM` table in `assemble.py`, NEON-025). Parts are modelled on him unslimmed.
   CC0. https://quaternius.com/packs/universalbasecharacters.html
-- From NEON-021 on, the source file lives in the repo at `tools/blender/sources/quaternius/` (CC0 allows
-  it; it makes the pipeline repeatable). Until 021 is merged, use the copy NEON-020 downloaded on John's
-  computer (`~/w7-sources/`, or search for `*Male_FullBody*`).
+- The source file is in the repo at `tools/blender/sources/quaternius/` (merged with NEON-021).
 - Skeleton: Unreal-style bone names, e.g. `pelvis`, `spine_01`, `spine_02`, `spine_03`, `neck_01`, `Head`,
   `clavicle_l`, `upperarm_l`, `lowerarm_l`, `hand_l`, `thigh_l`, `calf_l`, `foot_l` (and `_r`).
   `tools/blender/proof_man.py` shows how to pose them.
@@ -62,7 +61,8 @@ files, no hand edits, no absolute paths baked in (pass paths as arguments, defau
 
 ## Triangle budget (full detail, per man)
 Body + suit + boots ≤ 10k · helmet + net ≤ 1.8k · main + reserve + harness ≤ 3.5k · carried gear ≤ 2.5k.
-**Whole man ≤ 18k.** The assembler makes a far version (≈ 6k) automatically. Model with subdivision and
+**Whole man ≤ 18k as modelled.** In the game (fps rule, 5 Dec): the ~6 men nearest the camera use a ≤ 12k version,
+the rest a ≈ 4k far version; the assembler makes both automatically (decimate). Model with subdivision and
 bevels for smooth curves, then reduce (Decimate) to the budget: **no visible faceting at 1 m**, no paper-thin
 shells (give cloth and canvas thickness with Solidify), no floating gaps.
 

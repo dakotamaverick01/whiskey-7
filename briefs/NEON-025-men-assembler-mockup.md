@@ -2,7 +2,7 @@
 
 **Model:** Gemini 4 Neon · **Branch:** `neon/025-men-assembler` · Follow `AGENTS.md` ("Blender route") and
 **`tools/blender/README.md`** (the men pipeline contract).
-**Start only when NEON-021 (body + poses) and NEON-022 (helmet) are merged on `main`.** 023 and 024 already are.
+**Start only when NEON-022 (helmet) is merged on `main`.** 021, 023 and 024 already are.
 
 ## Goal
 One fully dressed 1944 paratrooper, built by one script from the four part jobs, sitting on a real seat in the
@@ -27,6 +27,12 @@ pillow (side view ~20 cm). Each part passed alone; together they don't. That is 
      `w7_bone`. Then any pose from `w7_poses.py` moves everything together.
    - **Overlap check** printed at the end: for every pair of rigid parts and body/rigid part, in rest pose **and**
      the seated pose, report intersecting pairs (BVH overlap). Target: none, except straps touching the suit.
+   - **Slim him (John's decision, 5 Dec).** The free Quaternius pack only has the *Superhero* male, so everything is
+     built on it and he's far too muscular for a 1944 trooper. Slim the **whole assembled man** with pose-bone scale
+     (applied with the pose, so skinned kit follows and rigid kit rides along): upper arms and forearms ~0.85 thick,
+     clavicles/shoulders ~0.88 wide, `spine_03` (chest) ~0.9 wide, neck ~0.9. Thickness only, never bone length
+     (height stays ~1.78 m). One table `SLIM = {bone: (x, y, z)}` at the top of `assemble.py`. Check the reserve and
+     harness still sit on the chest after slimming (the overlap check covers it).
    - Output for this job: `assets/men/trooper_mock.glb`: `body_streak` face, pose `seated_a`, the pose **applied**
      (a static mesh, no armature), Draco, ≤ 18k triangles, material names from the palette.
    - Renders to `review/NEON-025/`: rest front ¾ + side + back, seated side, 1024×768.
@@ -37,7 +43,8 @@ pillow (side view ~20 cm). Each part passed alone; together they don't. That is 
 
 ## Allowed files
 - `tools/blender/assemble.py` (new); `tools/blender/gear.py`, `tools/blender/chutes.py` (placement/shape numbers only)
-- `assets/men/parts/gear.glb`, `chutes.glb`, `harness.glb` (re-exported), `assets/men/trooper_mock.glb` (new, ≤ 2 MB)
+- `assets/men/parts/gear.glb`, `assets/men/parts/chutes.glb`, `assets/men/parts/harness.glb` (re-exported)
+- `assets/men/trooper_mock.glb` (new, ≤ 2 MB)
 - `src/scene/trooper-glb.js`, `src/scene/stick.js` (the `?newman` hook only, a few lines)
 - `review/NEON-025/*`
 
