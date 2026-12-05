@@ -5,7 +5,12 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026 (late night, session 7)
+## Right now (overwrite every reply; a new chat resumes from here)
+- **5 Dec, 00:25, end of session 8.** NEON-012 (men round 2) and NEON-013 (cabin from photos) are with Neon,
+  in parallel. Nothing half-done on Claude's side. Next: review whichever Neon pushes first.
+- John is running his weekly usage down to the cap, then using a reset: chats may stop mid-reply.
+
+## Status — updated 5 Dec 2026 (session 8)
 - **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
 - **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
@@ -60,6 +65,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **NEON-010 merged (session 8):** painted map texture: real road chains between 12 villages, railway, Merderet floods at the end, SME fire to starboard. Check PASS, +0 draws (texture). Watch on iPhone: floods read as one wide lake; villages faint.
 - **NEON-011 merged (session 8):** new figure (`trooper2.js`, old via `?oldmen`). Check PASS, draws unchanged, tris 63k→119k. Claude's lit check: outline is bulkier (netted helmet, reserve, pack) but blocky, heads bowed so you see helmet tops, and **in the real cabin light it's nearly indistinguishable from the old figure.** Shape gains are invisible without light on the men → next pass pairs shape round 2 with rim light on the men.
 - **Next pass written (session 8), two jobs in parallel:** NEON-012 men round 2 (smoother shapes, faces up, 3 variants via shader masks at +0 draws, subtle rim light tinted by the look); NEON-013 cabin from John's photos (trough seat rows with rings, dense ribs + bulkhead panels/door/placards, floor rails + kit bags; +4 draws, +30k tris max). iPhone 17 fps not yet measured with the new men: check it.
+- **John, round 8 (iPhone):** terrain is "about as good as we can reasonably expect": **land is done.** New men: "a dramatic increase in quality", room to improve (NEON-012). fps not reported yet.
 - **Polish list:** helmet rim (now in NEON-012) light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
@@ -103,6 +109,11 @@ iPhone model: iPhone 17
 | 4 Dec | Stage 2 cabin + stick + motion + sound | _(to check)_ | 15 / 19.9k |
 
 ## Workflow
+- **Save as you go (usage cap).** Every reply that changes anything: commit and push it before the reply
+  ends, and overwrite *Right now* above with where things stand and the exact next step. Before any long
+  step (a review, a brief, a build), push what's done first and note the step in *Right now*. Work only
+  lives in the repo (and the review page), never only in the chat, so a chat cut off mid-reply loses at
+  most the step in progress. The same restart prompt (in the review page's quick links) always works.
 - **Sessions stay short.** When a chat gets long enough to waste usage (roughly: a stage or two of work, lots of screenshots, or hours of back-and-forth), Claude says so and gives John a ready-to-paste prompt for a new chat that starts from this plan.
 - **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, checks, commits,
   keeps this plan current, and is **accountable for everything that lands on `main`**. Repairs:
