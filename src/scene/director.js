@@ -45,6 +45,7 @@ export function create(ctx) {
   const fade = el('position:fixed;inset:0;background:#000;z-index:8;opacity:0;transition:opacity 2.5s;pointer-events:none;');
   const end = el(`position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;padding:8%;text-align:center;${font}font-size:17px;line-height:1.6;`);
 
+  const bench = params.has('bench');
   let t = Number(params.get('t')) || 0, next = 0, timers = [];
   let task = null;                         // { done, expires } while a tap prompt is showing
   const bounds = ctx.cabin.walkBounds, openMaxZ = bounds.maxZ;
@@ -130,7 +131,7 @@ export function create(ctx) {
   return {
     update(dt) {
       if (!ctx.started || ended) return;
-      t += dt;
+      if (!bench) t += dt;               // ?bench freezes the story for the speed test
       while (next < SCRIPT.length && SCRIPT[next][0] <= t) run(SCRIPT[next++][1]);
       timers = timers.filter(([at, fn]) => (at <= t ? (fn(), false) : true));
 
