@@ -7,6 +7,7 @@ import { FRONT_Z, REAR_Z, TAPER_END, DOOR, WIN, windowList, profileCurve, taper,
 import { seats, doorFrame, jumpLamps, anchorCable, windows, nightDome } from './cabin-parts.js';
 import { applySkinDetail, flangedRibs, cabinStructure, crewRecess, bulkheadPlacards } from './cabin-detail.js';
 import { floorRails, kitBags } from './cabin-kit.js';
+import { applySurfaces } from './surfaces.js';
 
 // The floor area you can walk on: the aisle between the seated men's knees. Used by controls.js.
 export const WALK_BOUNDS = { minX: -0.3, maxX: 0.3, minZ: FRONT_Z + 0.45, maxZ: DOOR.z1 + 0.2 };
@@ -120,6 +121,7 @@ export function create(ctx) {
     // `door` is the night outside the doorway (looks tint it), `glass` the windows.
     materials: { skin, metal, wood, glass, door: sky, redLamp, greenLamp },
   };
+  applySurfaces(ctx);
 
   return { update() { kit.update(ctx); } };
 }
