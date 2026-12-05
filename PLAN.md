@@ -46,6 +46,8 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   shots `reference/men/assembled-025-*`. Claude made branch **`neon/025b-men-fixes`** = 025 work + latest main (so
   `check.mjs` finds the brief; review/NEON-025 dropped). 025b adds a **gap check** (≤ 2 cm per rigid part, rest +
   seated). **"All 18 men" is renumbered NEON-032** (was 025b).
+- **John chose to see the 025 man now:** Claude merged 025 to main **behind `?newman` only** (nothing changes without
+  it; 025b branch already contains it, so it merges cleanly later). Card **r22-newman**. Read his note before 025b review.
 - **Ready for John (strategy):** NEON-025b, NEON-022b (parallel), NEON-031 (download the model first).
 - **Next (strategy):** "Neon pushed 025b / 022b / 031" → review here. If 022b merges first, re-run `assemble.py`
   at the 025b merge so the man wears the new helmet. After John approves the mock-up: NEON-032 (all 18, variants,
