@@ -4,11 +4,11 @@
 import * as THREE from 'three';
 
 // Interior meshes lit by the exterior moon light MUST keep receiveShadow = true so the hull blocks
-// moonlight from shining through them. Only meshes facing away from moon (bulkheadPlacards, crewRecess)
+// moonlight from shining through them. Only meshes facing away from moon (crewRecess)
 // or unlit meshes can safely drop receiveShadow. We still drop castShadow on hullMesh (shadowHullShell
-// covers it) and all small detail.
-const RECEIVE_ONLY = new Set(['floorRails', 'anchorCable', 'flangedRibs', 'kitBags']);
-const NO_SHADOW = new Set(['windows', 'bulkheadPlacards']);
+// covers it) and all small detail. Placards keep receiving: unshadowed they glow red at the red light (Claude, 040 review).
+const RECEIVE_ONLY = new Set(['floorRails', 'anchorCable', 'bulkheadPlacards', 'flangedRibs', 'kitBags']);
+const NO_SHADOW = new Set(['windows']);
 
 function makeTrooperDepthMaterial() {
   const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
