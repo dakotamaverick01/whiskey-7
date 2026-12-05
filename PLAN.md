@@ -7,19 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 10.** Grade 1 "War film" picked. **Four Neon jobs running in parallel** (files don't overlap):
-  NEON-015 shadows + beams (tier 2) · NEON-016 our own wing, engines, exhaust out the windows · NEON-017 formation
-  + clouds at trailer quality · NEON-018 flak, tracers, searchlights at trailer quality. **GROK-007** (tier 3 texture
-  picks) with Grok.
-- **Reviews happen in a separate "review desk" chat** (John's choice; this chat keeps strategy). Review one branch at
-  a time, merging onto the latest main. Merge order if several are ready: 015 first (it changes lighting and
-  adds `ctx.lighting.moon`), then 016/017/018 in any order. Claude registers nothing new: 016 is built from
-  `outside.js`, 018's files are imported by `flak.js`.
-- **NEON-020 (Blender proof) written:** Neon runs Blender headless from a script, one Quaternius CC0 man seated in
-  the cabin behind `?glbman`. AGENTS.md now has a "Blender route" section. **Neon stays the workhorse for tier 4**
-  (John's question, session 10): scripts in `tools/blender/`, `.glb` in `assets/`.
-- Next (strategy chat): when 020 is back, plan the tier 4 men pipeline at high effort around what it proved.
-  Tier 3 brief = **NEON-019**, written when GROK-007's answer is filed as `reference/textures-tier3.md`.
+- **5 Dec, session 10 (review desk).** NEON-015 reviewed: **not merged**, fix brief **NEON-015b** written (same
+  branch). Only t4 improved (sharp window patch on a man: the target look). Moon fixed at 44° overrides the looks
+  and drops light under the windows, a dashed light leak along a stringer, beams invisible, no t6 silhouette, t1/t5
+  just darker. Draws 48–64 (cap 110), PASS. Next: John starts 015b in a new Antigravity chat.
+- Still with Neon: NEON-016, 017, 018 (not pushed yet). GROK-007 answer not in yet. Merge order unchanged: 015 first
+  (it changes lighting and adds `ctx.lighting.moon`), then 016/017/018. Claude registers nothing new: 016 is built
+  from `outside.js`, 018's files are imported by `flak.js`.
+- Review desk = separate chat: reviews/merges 015–018, files GROK-007 as `reference/textures-tier3.md`. Strategy
+  chat: tier 3 brief NEON-019 (after GROK-007), tier 4 plan after NEON-020.
+- **NEON-020 (Blender proof)** written; Neon stays the workhorse for tier 4 (scripts in `tools/blender/`).
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -50,6 +47,8 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 - Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
 
 ## Status — updated 5 Dec 2026 (session 10)
+- **NEON-015 round 1 (review desk):** check PASS, draws 48–64, readout tris up to 623k (includes shadow passes). Only
+  t4 changes visibly → fix brief NEON-015b (low moon across the aisle, leak, beams 3× stronger, spot reach for t6).
 - **NEON-014 merged (session 10).** `src/core/post.js`: 4× MSAA, half-res bloom, AgX tone mapping, grade pass
   (lift/gamma/gain, tints, vignette, chromatic fringe, luminance-aware grain); pixel ratio 1.5→2; readout counts the
   whole frame. Check PASS; draws +15 (exactly the cap), tris unchanged. Claude's look: grain, grade and vignette show;
@@ -226,6 +225,7 @@ iPhone model: iPhone 17
 | NEON-013 cabin from photos | Neon | 1 | none | merged 5 Dec; +2 draws, +19k tris |
 | GROK-006 CC0 sources | Grok | 1 | none; review note: Part B good, Part A mostly search pages | filed 5 Dec |
 | NEON-014 film look | Neon | 1 | none (Claude added a grade argument to `tools/shoot.mjs` trailer mode) | merged 5 Dec; bloom subtle, grades 2/3 similar |
+| NEON-015 shadows + beams | Neon | 1 so far | none | 5 Dec: not merged; 1 of 6 trailer shots improved → NEON-015b |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
