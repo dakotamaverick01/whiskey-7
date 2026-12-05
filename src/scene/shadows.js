@@ -25,10 +25,13 @@ export function create(ctx) {
 
   // Single-sided metal bulkheads, seats and crew recess must block outside light from both sides.
   if (mats.metal) mats.metal.shadowSide = THREE.DoubleSide;
+  if (mats.skin) mats.skin.shadowSide = THREE.DoubleSide;
 
+  let hullMesh = null;
   ctx.cabin?.group?.traverse((obj) => {
     if (!obj.isMesh) return;
     const mat = obj.material;
+    if (mat === mats.skin && !hullMesh) hullMesh = obj;
     if (NO_SHADOW.has(obj.name) || skipMats.has(mat) || mat?.isMeshBasicMaterial) {
       obj.castShadow = false;
       obj.receiveShadow = false;
@@ -43,6 +46,33 @@ export function create(ctx) {
     obj.castShadow = true;
     obj.receiveShadow = true;
   });
+
+  // Invisible shadow-only outer shell (expanded 3.5 cm outward along -normal) so zero-thickness
+  // hull seams and stringers never leak outside moonlight or flak flashes.
+  if (hullMesh?.geometry?.attributes?.position && hullMesh.geometry.attributes.normal) {
+    const outerGeo = hullMesh.geometry.clone();
+    const pos = outerGeo.attributes.position;
+    const norm = outerGeo.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      pos.setXYZ(
+        i,
+        pos.getX(i) - norm.getX(i) * 0.035,
+        pos.getY(i) - norm.getY(i) * 0.035,
+        pos.getZ(i) - norm.getZ(i) * 0.035,
+      );
+    }
+    pos.needsUpdate = true;
+    const outerMat = new THREE.MeshBasicMaterial({
+      colorWrite: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const outerShell = new THREE.Mesh(outerGeo, outerMat);
+    outerShell.name = 'shadowHullShell';
+    outerShell.castShadow = true;
+    outerShell.receiveShadow = false;
+    ctx.cabin.group.add(outerShell);
+  }
 
   // Seated and standing stick + equipment bundles on front seats.
   const depthMat = makeTrooperDepthMaterial();
