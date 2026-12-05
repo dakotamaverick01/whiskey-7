@@ -447,46 +447,46 @@ def rounded_rect_ring(w, d, z, r_corner=0.015, bulge=0.0):
 def build_griswold(info):
     pb = PartBuilder("gear_griswold", "spine_01")
 
-    # Local space: Z along length (-0.38..+0.38 = 76 cm), X across width (~18 cm), Y thickness (~7 cm).
+    # Local space: Z along length (-0.23..+0.23 = 46 cm), X across width (~15 cm), Y thickness (~6 cm).
     # Lumpy padded canvas valise: wider buttstock/receiver section at bottom, narrower barrel section at top.
     sections = [
-        (-0.38, 0.120, 0.038, 0.000),
-        (-0.33, 0.175, 0.066, 0.006),
-        (-0.17, 0.190, 0.074, 0.008),  # buttstock & receiver bulge
-        (+0.02, 0.172, 0.070, 0.006),
-        (+0.21, 0.148, 0.060, 0.005),  # barrel / handguard pocket
-        (+0.38, 0.100, 0.030, 0.000),
+        (-0.23, 0.105, 0.032, 0.000),
+        (-0.19, 0.148, 0.054, 0.004),
+        (-0.09, 0.156, 0.058, 0.005),  # buttstock & receiver bulge
+        (+0.02, 0.144, 0.056, 0.004),
+        (+0.13, 0.124, 0.048, 0.004),  # barrel / handguard pocket
+        (+0.23, 0.088, 0.026, 0.000),
     ]
-    rings = [rounded_rect_ring(w, d, z, r_corner=0.018, bulge=b) for z, w, d, b in sections]
+    rings = [rounded_rect_ring(w, d, z, r_corner=0.015, bulge=b) for z, w, d, b in sections]
     pb.add_loft(rings, mat="w7_canvas", smooth=True)
 
     # Top folded closure flap.
     pb.add_box(
-        (0.106, 0.050, 0.054),
-        xform=Matrix.Translation((0.0, -0.005, 0.360)) @ Matrix.Rotation(math.radians(8), 4, "X"),
+        (0.092, 0.040, 0.044),
+        xform=Matrix.Translation((0.0, -0.004, 0.214)) @ Matrix.Rotation(math.radians(8), 4, "X"),
         mat="w7_canvas",
     )
 
-    # Two horizontal webbing cinch straps around the valise + metal buckles on front (-Y).
-    for sz, sw, sd in ((-0.16, 0.198, 0.080), (+0.14, 0.160, 0.068)):
+    # Two horizontal webbing cinch straps around the valise + metal buckles on outer face (-Y).
+    for sz, sw, sd in ((-0.09, 0.162, 0.064), (+0.09, 0.136, 0.056)):
         strap_ring = rounded_rect_ring(sw, sd, sz, r_corner=0.014)
-        pb.add_band(strap_ring, half_h=0.014, thick=0.005, mat="w7_webbing")
+        pb.add_band(strap_ring, half_h=0.013, thick=0.0045, mat="w7_webbing")
         pb.add_box(
-            (0.028, 0.010, 0.032),
+            (0.024, 0.009, 0.028),
             xform=Matrix.Translation((0.0, -sd * 0.5 - 0.005, sz)),
             mat="w7_metal",
         )
 
     # Carry webbing handle + sling strap stubs at top & bottom.
-    pb.add_box((0.020, 0.011, 0.14), xform=Matrix.Translation((0.0, -0.040, -0.02)), mat="w7_webbing")
-    pb.add_box((0.028, 0.009, 0.09), xform=Matrix.Translation((0.0, +0.020, +0.37)), mat="w7_webbing")
-    pb.add_box((0.028, 0.009, 0.08), xform=Matrix.Translation((0.0, +0.020, -0.37)), mat="w7_webbing")
+    pb.add_box((0.018, 0.009, 0.10), xform=Matrix.Translation((0.0, -0.032, -0.01)), mat="w7_webbing")
+    pb.add_box((0.024, 0.007, 0.06), xform=Matrix.Translation((0.0, +0.014, +0.22)), mat="w7_webbing")
+    pb.add_box((0.024, 0.007, 0.05), xform=Matrix.Translation((0.0, +0.014, -0.22)), mat="w7_webbing")
 
-    # Left side (+X), tucked under the reserve's left edge, angled forward-down to left hip/lap
-    # so it clears the seat pan, left arm, helmet straps, and thigh gas mask in seated_a.
-    side_x = max(info["belly"]["xmax"], info["hips"]["xmax"]) + 0.120
-    pos = Vector((side_x, -0.140, 1.155))
-    rot = Euler((math.radians(-28), math.radians(-10), math.radians(68)), "XYZ").to_matrix().to_4x4()
+    # Left side (+X), flat against the left flank, top tucked under the reserve's left edge,
+    # running down along the left side to the left hip (above seat pan, clearing left arm & gasmask).
+    side_x = max(info["belly"]["xmax"], info["hips"]["xmax"]) + 0.048
+    pos = Vector((side_x, -0.105, 1.095))
+    rot = Euler((math.radians(-6), math.radians(0), math.radians(82)), "XYZ").to_matrix().to_4x4()
     xform = Matrix.Translation(pos) @ rot
     for v in pb.bm.verts:
         v.co = xform @ v.co
@@ -557,41 +557,41 @@ def build_carbine(info):
 
 
 # ---------------------------------------------------------------------------
-# 3. gear_musette (spine_01) — M1936 musette bag
+# 3. gear_musette (spine_02) — M1936 musette bag
 # ---------------------------------------------------------------------------
 def build_musette(info):
-    pb = PartBuilder("gear_musette", "spine_01")
+    pb = PartBuilder("gear_musette", "spine_02")
 
-    # Local space: 26 cm wide (X), 9.5 cm deep (Y), 19 cm tall (Z), centred at origin.
+    # Local space: 25 cm wide (X), 8.2 cm deep (Y), 14.5 cm tall (Z), centred at origin.
     sections = [
-        (-0.095, 0.240, 0.082, 0.005),
-        (-0.068, 0.262, 0.096, 0.008),
-        (+0.016, 0.258, 0.094, 0.008),
-        (+0.092, 0.236, 0.074, 0.003),
+        (-0.072, 0.230, 0.072, 0.004),
+        (-0.050, 0.248, 0.082, 0.005),
+        (+0.014, 0.244, 0.080, 0.005),
+        (+0.070, 0.224, 0.066, 0.003),
     ]
-    rings = [rounded_rect_ring(w, d, z, r_corner=0.018, bulge=b) for z, w, d, b in sections]
+    rings = [rounded_rect_ring(w, d, z, r_corner=0.016, bulge=b) for z, w, d, b in sections]
     pb.add_loft(rings, mat="w7_canvas", smooth=True)
 
     # Overhanging folded top flap wrapping over the top (+Z) and down the front (-Y).
-    pb.add_box((0.260, 0.098, 0.018), xform=Matrix.Translation((0.0, -0.005, 0.094)), mat="w7_canvas", bevel=0.005)
-    flap_front = Matrix.Translation((0.0, -0.052, 0.036)) @ Matrix.Rotation(math.radians(-4), 4, "X")
-    pb.add_box((0.256, 0.015, 0.114), xform=flap_front, mat="w7_canvas")
+    pb.add_box((0.246, 0.084, 0.015), xform=Matrix.Translation((0.0, -0.004, 0.072)), mat="w7_canvas", bevel=0.004)
+    flap_front = Matrix.Translation((0.0, -0.045, 0.026)) @ Matrix.Rotation(math.radians(-4), 4, "X")
+    pb.add_box((0.242, 0.013, 0.088), xform=flap_front, mat="w7_canvas")
 
     # Two vertical webbing closure straps & metal roller buckles on the front face.
-    for sx in (-0.072, +0.072):
-        pb.add_box((0.026, 0.008, 0.146), xform=Matrix.Translation((sx, -0.061, 0.004)), mat="w7_webbing")
-        pb.add_box((0.030, 0.012, 0.024), xform=Matrix.Translation((sx, -0.063, -0.044)), mat="w7_metal")
-        pb.add_box((0.026, 0.086, 0.007), xform=Matrix.Translation((sx, -0.004, 0.104)), mat="w7_webbing")
+    for sx in (-0.070, +0.070):
+        pb.add_box((0.024, 0.007, 0.112), xform=Matrix.Translation((sx, -0.053, 0.004)), mat="w7_webbing")
+        pb.add_box((0.028, 0.010, 0.021), xform=Matrix.Translation((sx, -0.055, -0.034)), mat="w7_metal")
+        pb.add_box((0.024, 0.074, 0.007), xform=Matrix.Translation((sx, -0.004, 0.080)), mat="w7_webbing")
 
     # Top webbing carry handle + side brass D-ring tabs.
-    pb.add_box((0.100, 0.014, 0.016), xform=Matrix.Translation((0.0, 0.012, 0.107)), mat="w7_webbing")
-    for sx in (-0.134, +0.134):
-        pb.add_box((0.011, 0.024, 0.028), xform=Matrix.Translation((sx, 0.0, 0.050)), mat="w7_metal")
+    pb.add_box((0.094, 0.012, 0.013), xform=Matrix.Translation((0.0, 0.010, 0.082)), mat="w7_webbing")
+    for sx in (-0.126, +0.126):
+        pb.add_box((0.010, 0.022, 0.024), xform=Matrix.Translation((sx, 0.0, 0.038)), mat="w7_metal")
 
-    # Hangs BELOW the reserve (top just under reserve bottom ~1.13), over the belt/groin.
-    front_y = info["hips"]["ymin"] - 0.195
-    pos = Vector((0.0, front_y, 0.998))
-    rot = Euler((math.radians(-18), 0.0, 0.0), "XYZ").to_matrix().to_4x4()
+    # Hangs snugly BELOW the reserve (top just under reserve bottom ~1.168), moving with spine_02.
+    front_y = info["hips"]["ymin"] - 0.140
+    pos = Vector((0.0, front_y, 1.078))
+    rot = Euler((math.radians(-4), 0.0, 0.0), "XYZ").to_matrix().to_4x4()
     xform = Matrix.Translation(pos) @ rot
     for v in pb.bm.verts:
         v.co = xform @ v.co
@@ -608,21 +608,22 @@ def build_gasmask(info):
     tl = info["thigh_l"]
     th_cx = 0.5 * (tl["xmin"] + tl["xmax"])
     th_cy = 0.5 * (tl["ymin"] + tl["ymax"])
-    bag_z = 0.75
+    bag_z = 0.655
 
     # Two thigh-wrapping webbing straps (12 segments each) sized for M1942 jump trousers.
-    for strap_z in (bag_z - 0.072, bag_z + 0.072):
+    for strap_z in (bag_z - 0.068, bag_z + 0.068):
         prof = info["radial_profile"](strap_z - 0.035, strap_z + 0.035, th_cx, th_cy, 0.0, 0.30, 12)
         pts = []
         for i, r in enumerate(prof):
             a = 2.0 * math.pi * i / len(prof)
-            rr = max(r, 0.065) + 0.036
-            pts.append((th_cx + math.cos(a) * rr, th_cy + math.sin(a) * rr, strap_z))
+            rr = max(r, 0.065) + 0.028
+            px = max(th_cx + math.cos(a) * rr, 0.016)
+            pts.append((px, th_cy + math.sin(a) * rr, strap_z))
         pb.add_band(pts, half_h=0.014, thick=0.005, mat="w7_webbing")
 
     # Outer (+X) side of thigh_l, clearing the stuffed M1942 thigh cargo pocket.
-    bag_x = tl["xmax"] + 0.095
-    bag_y = min(th_cy - 0.025, 0.005)
+    bag_x = tl["xmax"] + 0.115
+    bag_y = min(th_cy - 0.020, 0.005)
     bag_xf = Matrix.Translation((bag_x, bag_y, bag_z)) @ Matrix.Rotation(math.radians(-5), 4, "Z")
 
     # Pillowed waterproof rubberised canvas bag body (~26 x 19 x 9.5 cm).
@@ -716,10 +717,10 @@ def build_belt(info):
 
 
 # ---------------------------------------------------------------------------
-# 6. gear_canteen (pelvis) — M1910 canteen in canvas cover at right rear hip
+# 6. gear_canteen (spine_01) — M1910 canteen in canvas cover at right rear hip
 # ---------------------------------------------------------------------------
 def build_canteen(info):
-    pb = PartBuilder("gear_canteen", "pelvis")
+    pb = PartBuilder("gear_canteen", "spine_01")
 
     # Flattened oval/kidney canteen silhouette inside canvas cover (~18.5 x 12 x 8 cm).
     sections = [
@@ -750,11 +751,11 @@ def build_canteen(info):
     pb.add_cylinder(0.022, 0.021, 0.020, segs=8, xform=Matrix.Translation((0.0, 0.0, 0.108)), mat="w7_metal")
     pb.add_box((0.050, 0.013, 0.068), xform=Matrix.Translation((0.0, -0.040, 0.055)), mat="w7_webbing")
 
-    # Right rear hip (snugged outside M1942 jacket skirt).
+    # Right rear hip (snugged against M1942 jacket skirt / pistol belt).
     hips = info["hips"]
     wz = info["waist_z"]
-    pos = Vector((hips["xmin"] - 0.090, hips["ymax"] * 0.56, wz - 0.068))
-    rot = Euler((math.radians(5), math.radians(-8), math.radians(112)), "XYZ").to_matrix().to_4x4()
+    pos = Vector((hips["xmin"] - 0.072, hips["ymax"] * 0.44, wz - 0.022))
+    rot = Euler((math.radians(4), math.radians(-6), math.radians(112)), "XYZ").to_matrix().to_4x4()
     xform = Matrix.Translation(pos) @ rot
     for v in pb.bm.verts:
         v.co = xform @ v.co
@@ -763,10 +764,10 @@ def build_canteen(info):
 
 
 # ---------------------------------------------------------------------------
-# 7. gear_shovel (pelvis) — M1910 / M1943 folded entrenching tool at back left
+# 7. gear_shovel (spine_01) — M1910 / M1943 folded entrenching tool at back left
 # ---------------------------------------------------------------------------
 def build_shovel(info):
-    pb = PartBuilder("gear_shovel", "pelvis")
+    pb = PartBuilder("gear_shovel", "spine_01")
 
     # Tapered spade-shaped canvas carrier (-0.11 .. +0.105 = 21.5 cm tall).
     sections = [
@@ -796,11 +797,11 @@ def build_shovel(info):
         mat="w7_wood",
     )
 
-    # Back left hip (+X, +Y), snugged outside M1942 jacket skirt & below chute_main.
+    # Back left hip (+X, +Y), snugged against M1942 jacket skirt & clearing chute_main.
     hips = info["hips"]
     wz = info["waist_z"]
-    pos = Vector((hips["xmax"] * 1.15, hips["ymax"] + 0.075, wz - 0.142))
-    rot = Euler((math.radians(-6), math.radians(10), math.radians(-48)), "XYZ").to_matrix().to_4x4()
+    pos = Vector((hips["xmax"] * 1.12, hips["ymax"] * 0.62, wz - 0.035))
+    rot = Euler((math.radians(-4), math.radians(8), math.radians(-68)), "XYZ").to_matrix().to_4x4()
     xform = Matrix.Translation(pos) @ rot
     for v in pb.bm.verts:
         v.co = xform @ v.co
@@ -833,7 +834,7 @@ def build_knife(info):
         pb.add_band(pts, half_h=0.008, thick=0.004, mat="w7_leather")
 
     rot_q = Vector((0, 0, 1)).rotation_difference(calf_axis)
-    knife_x = cr["xmin"] - 0.036
+    knife_x = cr["xmin"] - 0.048
     knife_y = calf_mid.y + 0.004
     knife_xf = Matrix.Translation((knife_x, knife_y, 0.34)) @ rot_q.to_matrix().to_4x4()
 
