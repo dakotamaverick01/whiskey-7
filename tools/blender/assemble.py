@@ -32,7 +32,7 @@ REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 DEFAULT_SRC = os.path.join(SCRIPT_DIR, "sources", "quaternius", "Superhero_Male_FullBody.gltf")
 DEFAULT_PARTS = os.path.join(REPO_ROOT, "assets", "men", "parts")
 DEFAULT_OUT = os.path.join(REPO_ROOT, "assets", "men", "trooper_mock.glb")
-DEFAULT_REVIEW = os.path.join(REPO_ROOT, "review", "NEON-025")
+DEFAULT_REVIEW = os.path.join(REPO_ROOT, "review", "NEON-025b")
 
 TRI_BUDGET = 18000
 
@@ -76,7 +76,7 @@ def parse_args():
     ap.add_argument("--src", default=DEFAULT_SRC, help="Quaternius base glTF/FBX.")
     ap.add_argument("--parts", default=DEFAULT_PARTS, help="Parts directory.")
     ap.add_argument("--body", default="body_streak.glb", help="Body GLB filename in parts dir.")
-    ap.add_argument("--pose", default="seated_a", help="Pose name from w7_poses.py.")
+    ap.add_argument("--pose", default="seated_b", help="Export pose name from w7_poses.py.")
     ap.add_argument("--out", default=DEFAULT_OUT, help="Output GLB path.")
     ap.add_argument("--review", default=DEFAULT_REVIEW, help="Output review JPG folder.")
     ap.add_argument("--no-render", action="store_true", help="Skip preview renders.")
@@ -233,29 +233,51 @@ def apply_slim(arm):
     bpy.context.view_layer.update()
 
 
-def eval_bvh(obj, depsgraph):
+def eval_mesh_world(obj, depsgraph, exclude_mats=()):
     ev = obj.evaluated_get(depsgraph)
     me = ev.to_mesh()
     mat = ev.matrix_world
+    nmat = mat.to_3x3().inverted_safe().transposed()
     verts = [mat @ v.co for v in me.vertices]
+    normals = [(nmat @ v.normal).normalized() for v in me.vertices]
+    mat_names = [m.name.split(".")[0] if m else "" for m in me.materials]
     tris = []
     for p in me.polygons:
+        if exclude_mats and p.material_index < len(mat_names) and mat_names[p.material_index] in exclude_mats:
+            continue
         pv = tuple(p.vertices)
         for i in range(1, len(pv) - 1):
             tris.append((pv[0], pv[i], pv[i + 1]))
     ev.to_mesh_clear()
+    return verts, normals, tris
+
+
+def eval_bvh(obj, depsgraph, exclude_mats=()):
+    verts, _, tris = eval_mesh_world(obj, depsgraph, exclude_mats=exclude_mats)
     return BVHTree.FromPolygons(verts, tris)
+
+
+# Strap materials on limb-strapped parts (straps wrapping the suit/boot are allowed to touch the suit).
+STRAP_ONLY_MATS = {
+    "gear_gasmask": ("w7_webbing",),
+    "gear_knife": ("w7_leather",),
+    "helmet_straps": ("w7_webbing", "w7_leather"),
+}
 
 
 def check_overlaps(label, body_objs, rigid_objs):
     """Check BVH triangle overlaps between every rigid/rigid pair and body/rigid pair."""
     deps = bpy.context.evaluated_depsgraph_get()
     bvhs = {}
+    bvhs_nostrap = {}
     for o in body_objs + rigid_objs:
         bvhs[o.name] = eval_bvh(o, deps)
+        ex = STRAP_ONLY_MATS.get(o.name, ())
+        bvhs_nostrap[o.name] = eval_bvh(o, deps, exclude_mats=ex) if ex else bvhs[o.name]
 
     hits = []
-    # Rigid vs rigid
+    strap_touches = []
+    # Rigid vs rigid (full geometry)
     for i in range(len(rigid_objs)):
         for j in range(i + 1, len(rigid_objs)):
             a, b = rigid_objs[i].name, rigid_objs[j].name
@@ -266,20 +288,96 @@ def check_overlaps(label, body_objs, rigid_objs):
             if ov:
                 hits.append((a, b, len(ov)))
 
-    # Body/suit/boots vs rigid
+    # Body/suit/boots vs rigid (excluding wrap-around straps that touch the suit)
     for bo in body_objs:
         for ro in rigid_objs:
-            ov = bvhs[bo.name].overlap(bvhs[ro.name])
+            ov = bvhs[bo.name].overlap(bvhs_nostrap[ro.name])
             if ov:
                 hits.append((bo.name, ro.name, len(ov)))
+            elif ro.name in STRAP_ONLY_MATS:
+                ov_s = bvhs[bo.name].overlap(bvhs[ro.name])
+                if ov_s:
+                    strap_touches.append((bo.name, ro.name, len(ov_s)))
 
     print(f"\n--- Overlap check ({label}) ---")
     if not hits:
-        print("  NONE")
+        print("  NONE" + (f" ({len(strap_touches)} strap-on-suit touches allowed)" if strap_touches else ""))
     else:
         for a, b, n in sorted(hits, key=lambda x: -x[2]):
             print(f"  OVERLAP: {a:18s} <-> {b:18s} : {n:4d} tri pairs")
     return hits
+
+
+def check_gaps(label, body_objs, rigid_objs):
+    """Measure gap between each rigid part's inner/back face and the body/suit under it (target <= 2 cm)."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    b_verts, b_tris = [], []
+    for bo in body_objs:
+        v, _, t = eval_mesh_world(bo, deps)
+        off = len(b_verts)
+        b_verts.extend(v)
+        b_tris.extend([(a + off, b + off, c + off) for a, b, c in t])
+    body_bvh = BVHTree.FromPolygons(b_verts, b_tris)
+
+    # helmet_net rests on helmet_shell rather than directly on the skull.
+    shell = next((o for o in rigid_objs if o.name == "helmet_shell"), None)
+    shell_bvh = None
+    if shell is not None:
+        sv, _, st = eval_mesh_world(shell, deps)
+        off = len(b_verts)
+        shell_bvh = BVHTree.FromPolygons(b_verts + sv, b_tris + [(a + off, b + off, c + off) for a, b, c in st])
+
+    print(f"\n--- Gap check ({label}) [target <= 2.0 cm] ---")
+    bad = []
+    for ro in rigid_objs:
+        verts, normals, _ = eval_mesh_world(ro, deps)
+        ref_bvh = shell_bvh if (ro.name == "helmet_net" and shell_bvh is not None) else body_bvh
+        if not verts:
+            continue
+        # Part bounding-box center and primary inward direction toward the body surface.
+        c = Vector((
+            0.5 * (min(v.x for v in verts) + max(v.x for v in verts)),
+            0.5 * (min(v.y for v in verts) + max(v.y for v in verts)),
+            0.5 * (min(v.z for v in verts) + max(v.z for v in verts)),
+        ))
+        loc_c, _, _, _ = ref_bvh.find_nearest(c)
+        d_in = (loc_c - c).normalized() if (loc_c is not None and (loc_c - c).length > 1e-5) else None
+
+        inner_pts = []
+        all_dists = []
+        for v, n in zip(verts, normals):
+            loc, _, _, d = ref_bvh.find_nearest(v)
+            if loc is None:
+                continue
+            all_dists.append(d)
+            if d_in is not None and n.dot(d_in) > 0.25 and (v - c).dot(d_in) >= 0.0:
+                inner_pts.append((v.z, d))
+        all_dists.sort()
+        if len(inner_pts) >= 8:
+            inner_dists = sorted(d for _, d in inner_pts)
+        else:
+            inner_dists = all_dists[: max(1, len(all_dists) // 5)]
+        d_min = all_dists[0] * 100.0 if all_dists else 0.0
+        # Contact-strip gap (10th percentile of inner-facing surface; captures where a flat pack
+        # contacts a curved torso while still catching floating or tilted packs).
+        d_contact = inner_dists[len(inner_dists) // 10] * 100.0 if inner_dists else 0.0
+        extra = ""
+        if ro.name == "chute_main" and inner_pts:
+            top_d = sorted(d for z, d in inner_pts if z >= c.z)
+            bot_d = sorted(d for z, d in inner_pts if z < c.z)
+            t_cm = (top_d[len(top_d) // 10] if top_d else 0.0) * 100.0
+            b_cm = (bot_d[len(bot_d) // 10] if bot_d else 0.0) * 100.0
+            d_contact = max(t_cm, b_cm)
+            extra = f" (top={t_cm:.2f}cm bot={b_cm:.2f}cm)"
+        ok = d_contact <= 2.0
+        status = "OK" if ok else "GAP!"
+        if not ok:
+            bad.append((ro.name, d_contact))
+        print(
+            f"  {ro.name:16s} ({str(ro.get('w7_bone')):8s}) "
+            f"min={d_min:4.2f}cm  contact={d_contact:5.2f}cm{extra}  [{status}]"
+        )
+    return bad
 
 
 def setup_studio():
@@ -471,10 +569,17 @@ def main():
     skin_objs, rigid_objs = bind_parts(arm, ref_body, part_objs)
     body_objs = [o for o in skin_objs if o.name in ("BodySkin", "M1942_JumpSuit", "Corcoran_Boots")]
 
-    # 1. Rest pose + SLIM: overlap check + 3 renders (front 3/4, side, back).
+    # 1. Rest pose + SLIM: main pack thickness, overlap & gap checks + 3 renders.
     w7_poses.reset_pose(arm)
+    chute_main = next((o for o in rigid_objs if o.name == "chute_main"), None)
+    if chute_main is not None:
+        deps = bpy.context.evaluated_depsgraph_get()
+        cm_v, _, _ = eval_mesh_world(chute_main, deps)
+        cm_thick = (max(p.y for p in cm_v) - min(p.y for p in cm_v)) * 100.0
+        print(f"\nMain pack (chute_main) thickness: {cm_thick:.2f} cm (budget <= 14.0 cm)")
     apply_slim(arm)
     check_overlaps("rest + SLIM", body_objs, rigid_objs)
+    check_gaps("rest + SLIM", body_objs, rigid_objs)
 
     cam = None
     if not args.no_render:
@@ -483,13 +588,14 @@ def main():
         render_view(cam, (3.15, -0.08, 1.05), (0.0, 0.0, 0.92), os.path.join(args.review, "rest-side.jpg"))
         render_view(cam, (0.60, 3.15, 1.08), (0.0, 0.0, 0.92), os.path.join(args.review, "rest-back.jpg"))
 
-    # 2. Seated pose + SLIM: overlap check + seated side render.
-    w7_poses.apply_pose(arm, args.pose, weight=1.0)
+    # 2. Seated A + SLIM: overlap & gap checks + seated side & front 3/4 renders.
+    w7_poses.apply_pose(arm, "seated_a", weight=1.0)
     apply_slim(arm)
-    check_overlaps(f"{args.pose} + SLIM", body_objs, rigid_objs)
+    check_overlaps("seated_a + SLIM", body_objs, rigid_objs)
+    check_gaps("seated_a + SLIM", body_objs, rigid_objs)
 
     if not args.no_render:
-        # Reference seat pan & floor for seated side check (deleted before export).
+        # Reference seat pan for seated checks (deleted before export).
         pelvis_w = arm.matrix_world @ arm.pose.bones["pelvis"].head
         seat_z = pelvis_w.z - 0.115
         seat_mat = bpy.data.materials.new("SeatRef")
@@ -502,10 +608,17 @@ def main():
         seat_obj.data.materials.append(seat_mat)
 
         render_view(cam, (2.25, -0.35, seat_z + 0.30), (0.0, -0.10, seat_z + 0.20), os.path.join(args.review, "seated-side.jpg"))
+        render_view(cam, (1.55, -2.05, seat_z + 0.45), (0.0, -0.10, seat_z + 0.22), os.path.join(args.review, "seated-front34.jpg"))
         bpy.data.objects.remove(seat_obj, do_unlink=True)
         bpy.data.materials.remove(seat_mat)
 
-    # 3. Bake static pose + export Draco GLB.
+    # 3. Export pose (default seated_b: upright, level head matching neighbours) + SLIM.
+    if args.pose != "seated_a":
+        w7_poses.apply_pose(arm, args.pose, weight=1.0)
+        apply_slim(arm)
+        check_overlaps(f"{args.pose} + SLIM", body_objs, rigid_objs)
+        check_gaps(f"{args.pose} + SLIM", body_objs, rigid_objs)
+
     bake_merge_and_export(arm, ref_body, part_objs, args.out)
     print(f"Done in {time.time() - t0:.2f}s")
 

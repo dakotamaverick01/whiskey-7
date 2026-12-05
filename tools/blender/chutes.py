@@ -106,9 +106,10 @@ def parse_args():
         default=os.path.join(repo_root, "review", "NEON-023"),
         help="Output folder for preview JPG renders.",
     )
+    p.add_argument("--no-render", action="store_true", help="Skip preview renders.")
     ns = p.parse_args(args)
     src = os.path.abspath(ns.src) if ns.src else find_default_source(repo_root)
-    return src, os.path.abspath(ns.out), os.path.abspath(ns.review)
+    return src, os.path.abspath(ns.out), os.path.abspath(ns.review), ns.no_render
 
 
 def import_base_body(src_path):
@@ -402,11 +403,11 @@ def build_chute_main(metrics, mats):
     bm = bmesh.new()
     pack_w = 0.38
     pack_h = 0.50
-    pack_d = 0.106
-    suit_gap = 0.044
+    pack_d = 0.080
+    suit_gap = 0.027
     front_y = metrics["upper_back"] + suit_gap
     center_y = front_y + pack_d * 0.5
-    top_z = min(metrics["shoulder_z"] + 0.015, metrics["neck_z"] + 0.01)
+    top_z = min(metrics["shoulder_z"] + 0.010, metrics["neck_z"] + 0.005)
     center_z = top_z - pack_h * 0.5
 
     # 1. Main canvas pack body (flatter, squarer tray with firm corners).
@@ -415,8 +416,8 @@ def build_chute_main(metrics, mats):
         center=(0.0, center_y, center_z),
         size=(pack_w, pack_d, pack_h),
         segs=(8, 4, 10),
-        bulge=0.04,
-        concave_front=0.008,
+        bulge=0.03,
+        concave_front=0.006,
         taper_top=0.05,
         taper_bot=0.04,
         mat_idx=0,
@@ -424,25 +425,25 @@ def build_chute_main(metrics, mats):
         blend=0.22,
     )
 
-    back_y = center_y + pack_d * 0.52
+    back_y = center_y + pack_d * 0.50
 
     # 2. Overlapping T-5 pack flaps on rear face (top riser-cover flap + rear breakaway cover).
     add_rounded_pillow(
         bm,
-        center=(0.0, back_y - 0.010, top_z - 0.068),
-        size=(pack_w * 0.78, 0.022, 0.105),
+        center=(0.0, back_y - 0.006, top_z - 0.068),
+        size=(pack_w * 0.78, 0.014, 0.105),
         segs=(5, 2, 3),
-        bulge=0.04,
+        bulge=0.03,
         mat_idx=0,
         p=5.0,
         blend=0.25,
     )
     add_rounded_pillow(
         bm,
-        center=(0.0, back_y - 0.002, center_z - 0.012),
-        size=(pack_w * 0.70, 0.012, pack_h * 0.72),
+        center=(0.0, back_y - 0.001, center_z - 0.012),
+        size=(pack_w * 0.70, 0.008, pack_h * 0.72),
         segs=(4, 2, 5),
-        bulge=0.03,
+        bulge=0.02,
         mat_idx=0,
         p=5.0,
         blend=0.25,
@@ -454,15 +455,15 @@ def build_chute_main(metrics, mats):
         pts = [
             (-pack_w * 0.43, center_y + pack_d * 0.28, z_tie),
             (-pack_w * 0.34, back_y + 0.001, z_tie),
-            (0.0, back_y + 0.008, z_tie),
+            (0.0, back_y + 0.005, z_tie),
             (pack_w * 0.34, back_y + 0.001, z_tie),
             (pack_w * 0.43, center_y + pack_d * 0.28, z_tie),
         ]
         nrms = [(-0.8, 0.6, 0), (-0.3, 0.95, 0), (0, 1, 0), (0.3, 0.95, 0), (0.8, 0.6, 0)]
-        add_strap_strip(bm, pts, nrms, width=0.017, thickness=0.0045, mat_idx=1)
+        add_strap_strip(bm, pts, nrms, width=0.017, thickness=0.004, mat_idx=1)
 
     # 4. Stowed static line in smooth S-bend loops across the rear flap (w7_webbing).
-    sl_y = back_y + 0.011
+    sl_y = back_y + 0.007
     sl_pts = []
     sl_nrms = []
     loop_zs = [
@@ -475,9 +476,9 @@ def build_chute_main(metrics, mats):
     w_loop = 0.098
     for idx, lz in enumerate(loop_zs):
         d = 1 if idx % 2 == 0 else -1
-        sl_pts.append((-d * w_loop, sl_y - 0.002, lz))
-        sl_pts.append((0.0, sl_y + 0.003, lz))
-        sl_pts.append((d * w_loop, sl_y - 0.002, lz))
+        sl_pts.append((-d * w_loop, sl_y - 0.001, lz))
+        sl_pts.append((0.0, sl_y + 0.002, lz))
+        sl_pts.append((d * w_loop, sl_y - 0.001, lz))
         sl_nrms.extend([(0, 1, 0), (0, 1, 0), (0, 1, 0)])
         if idx < len(loop_zs) - 1:
             z_next = loop_zs[idx + 1]
@@ -488,14 +489,14 @@ def build_chute_main(metrics, mats):
                 ar = math.radians(a_deg)
                 bx = d * (w_loop + math.cos(ar) * 0.024)
                 bz = z_mid + math.sin(ar) * r_bend
-                sl_pts.append((bx, sl_y - 0.004, bz))
+                sl_pts.append((bx, sl_y - 0.002, bz))
                 sl_nrms.append((d * 0.25, 0.97, 0))
 
     # Lead diagonally across upper flap to stowed snap hook tucked flat against upper-left flap.
-    hook_pos = mathutils.Vector((0.045, sl_y + 0.005, center_z + 0.180))
+    hook_pos = mathutils.Vector((0.045, sl_y + 0.004, center_z + 0.180))
     sl_pts.append((0.095, sl_y + 0.001, center_z + 0.155))
     sl_nrms.append((0, 1, 0))
-    add_strap_strip(bm, sl_pts, sl_nrms, width=0.024, thickness=0.0045, mat_idx=1)
+    add_strap_strip(bm, sl_pts, sl_nrms, width=0.024, thickness=0.004, mat_idx=1)
 
     # 5. Steel 43A9502 snap hook stowed neatly across the upper pack face (w7_metal).
     add_snap_hook(
@@ -505,25 +506,25 @@ def build_chute_main(metrics, mats):
         out_dir=(0.05, 1.0, 0.15),
         length=0.125,
         width=0.038,
-        thick=0.011,
+        thick=0.008,
         mat_idx=2,
     )
 
-    return finalize_mesh("chute_main", bm, mats, "spine_03")
+    return finalize_mesh("chute_main", bm, mats, "spine_02")
 
 
 def build_chute_reserve(metrics, mats):
-    """Build T-5 chest/belly reserve (~36 x 23 x 14 cm) with right-side metal ripcord handle."""
+    """Build T-5 chest/belly reserve (~36 x 22 x 14 cm) with right-side metal ripcord handle."""
     bm = bmesh.new()
     res_w = 0.36
-    res_h = 0.23
-    res_d = 0.140
-    # Sit cleanly in front of M1942 jacket chest pockets + harness (suit front ~ -0.199).
-    back_y = metrics["belly_front"] - 0.104
+    res_h = 0.215
+    res_d = 0.136
+    # Sit snugly in front of M1942 jacket chest pockets + harness.
+    back_y = metrics["belly_front"] - 0.109
     center_y = back_y - res_d * 0.5
-    # Center Z at ~1.25 so bottom (~1.13) clears musette & seated thighs
-    # while top (~1.37) leaves the chest strap (Z~1.40) cleanly visible above!
-    center_z = max(metrics["spine1_z"] + 0.175, 1.248)
+    # Center Z at ~1.275 so bottom (~1.168) clears musette & seated thighs
+    # while top (~1.382) leaves the chest strap (Z~1.40) cleanly visible above.
+    center_z = max(metrics["spine1_z"] + 0.200, 1.275)
 
     # 1. Plump horizontal rounded reserve body (w7_canvas).
     add_rounded_pillow(
@@ -531,14 +532,14 @@ def build_chute_reserve(metrics, mats):
         center=(0.0, center_y, center_z),
         size=(res_w, res_d, res_h),
         segs=(8, 4, 6),
-        bulge=0.22,
+        bulge=0.20,
         concave_front=0.0,
         taper_top=0.08,
         taper_bot=0.08,
         mat_idx=0,
     )
 
-    front_y = center_y - res_d * 0.59
+    front_y = center_y - res_d * 0.58
 
     # 2. Central front canvas flap / ripcord housing cover (w7_canvas).
     add_rounded_pillow(
@@ -593,7 +594,7 @@ def build_chute_reserve(metrics, mats):
         add_box(bm, (sgn * 0.112, back_y + 0.002, center_z + 0.018), (0.024, 0.022, 0.036), mat_idx=2)
         add_box(bm, (sgn * 0.112, back_y - 0.010, center_z + 0.018), (0.038, 0.024, 0.044), mat_idx=1)
 
-    return finalize_mesh("chute_reserve", bm, mats, "spine_01")
+    return finalize_mesh("chute_reserve", bm, mats, "spine_02")
 
 
 def project_outside_body(bvh, pt, fallback_dir, min_offset):
@@ -1003,7 +1004,7 @@ def pose_seated_and_move_rigid(arm, rigid_objs):
 
 def main():
     t0 = time.time()
-    src_path, out_dir, review_dir = parse_args()
+    src_path, out_dir, review_dir, no_render = parse_args()
     print(f"Base body source: {src_path}")
 
     arm, body, mesh_objs = import_base_body(src_path)
@@ -1030,6 +1031,10 @@ def main():
 
     export_glb([chute_main, chute_reserve], os.path.join(out_dir, "chutes.glb"))
     export_glb([harness], os.path.join(out_dir, "harness.glb"))
+
+    if no_render:
+        print(f"Done in {time.time() - t0:.2f}s (total tris = {t_tot})")
+        return
 
     style_preview_body(mesh_objs)
     cam = setup_render_studio()
