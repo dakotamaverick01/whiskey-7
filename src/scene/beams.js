@@ -104,7 +104,14 @@ export function create(ctx) {
         vAlong = position.z;
         vFade = aFade;
         vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-        vNorm = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal);
+        // Exact inverse-transpose normal for rotation + non-uniform scale (op.w, op.h, len).
+        mat3 im = mat3(instanceMatrix);
+        vec3 nObj = vec3(
+          normal.x / max(1e-4, dot(im[0], im[0])),
+          normal.y / max(1e-4, dot(im[1], im[1])),
+          normal.z / max(1e-4, dot(im[2], im[2]))
+        );
+        vNorm = normalize(mat3(modelViewMatrix) * (im * nObj));
         vViewDir = normalize(-mvPos.xyz);
         vViewDist = length(mvPos.xyz);
         gl_Position = projectionMatrix * mvPos;
@@ -123,15 +130,15 @@ export function create(ctx) {
       varying float vViewDist;
       void main() {
         if (vFade <= 0.001 || uStrength <= 0.001) discard;
-        // Soft edges via view-angle Fresnel + smooth fade near window and at far end.
-        float edge = pow(max(0.0, dot(normalize(vNorm), normalize(vViewDir))), 1.65);
-        float along = smoothstep(0.0, 0.08, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.25);
-        float camFade = smoothstep(0.12, 0.50, vViewDist);
+        // Soft edges via cubic view-angle Fresnel + smooth fade near window, far end, and camera lens.
+        float edge = pow(max(0.0, dot(normalize(vNorm), normalize(vViewDir))), 3.0);
+        float along = smoothstep(0.0, 0.14, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.5);
+        float camFade = smoothstep(0.35, 1.05, vViewDist);
 
         // Two slowly drifting haze/dust layers so the shaft reads as air, not glass.
         float h1 = texture2D(uHaze, vec2(vUv.x * 1.4 + uTime * 0.011, vAlong * 1.15 - uTime * 0.032)).r;
         float h2 = texture2D(uHaze, vec2(vUv.x * 2.3 - uTime * 0.015, vAlong * 1.85 - uTime * 0.021)).r;
-        float haze = 0.56 + 0.92 * (h1 * 0.6 + h2 * 0.4);
+        float haze = 0.62 + 1.05 * (h1 * 0.6 + h2 * 0.4);
 
         float a = edge * along * camFade * haze * vFade * uStrength;
         gl_FragColor = vec4(uColor * a, 1.0);
@@ -166,11 +173,11 @@ export function create(ctx) {
       uniforms.uTime.value = t;
       uniforms.uColor.value.copy(moon.color);
 
-      // Calm moonlight (~3.8) stays faintly visible; flak flashes (~5.3..6.6) flare without blowing out grade 2.
+      // Calm moonlight (~4.7) stays faint and atmospheric; flak flashes (~6.5..8.0) flare clearly without white bars in grade 2.
       const inten = moon.intensity;
-      const calm = Math.min(1, inten / 3.8) * 0.20;
-      const flare = Math.max(0, (inten - 3.8) / 2.2) * 0.48;
-      uniforms.uStrength.value = Math.min(0.68, calm + flare);
+      const calm = Math.min(1, inten / 4.7) * 0.18;
+      const flare = Math.max(0, (inten - 4.7) / 2.2) * 0.56;
+      uniforms.uStrength.value = Math.min(0.74, calm + flare);
 
       moon.getWorldPosition(vMoon);
       moon.target.getWorldPosition(vTarget);

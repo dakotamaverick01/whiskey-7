@@ -6,11 +6,11 @@ import { createCabinLamps } from './lighting-lamps.js';
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
 const JUMP_LIGHT_OFFSET = new THREE.Vector3(0.15, -0.02, 0.0);
-// Low starboard moon (~15 deg elevation, angled fore-to-aft so rays clear starboard men and
-// throw sharp window patches + diagonal beams across t2_faces and t3_coast onto the port bench).
-const MOON_REST_POS = new THREE.Vector3(6.8, 2.75, -2.8);
+// Low starboard moon (~7.5 deg elevation, angled slightly fore-to-aft so rays enter the starboard
+// windows and throw sharp window patches + beams across the cabin onto the port men's shoulders/chests).
+const MOON_REST_POS = new THREE.Vector3(6.8, 1.75, -1.8);
 const MOON_REST_TARGET = new THREE.Vector3(0, 0.85, 0);
-const MOON_PATCH_GAIN = 1.4;
+const MOON_PATCH_GAIN = 1.75;
 const JUMP_SPOT_GAIN = 52;
 const BLEND_DURATION = 12;
 
@@ -98,7 +98,7 @@ export function create(ctx) {
   moon.shadow.mapSize.set(2048, 2048);
   const wb = cabin?.walkBounds;
   const halfLen = wb ? Math.max(Math.abs(wb.minZ), Math.abs(wb.maxZ)) + 1.2 : 5.5;
-  Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: 2.0, bottom: -2.0, near: 0.5, far: 16 });
+  Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: 1.5, bottom: -1.5, near: 0.5, far: 14 });
   moon.shadow.bias = -0.0003;
   moon.shadow.normalBias = 0.004;
 
