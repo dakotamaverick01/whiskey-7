@@ -5,7 +5,7 @@
 // that hitch as low fps and slid to the floor in 4 s. Now the first second after any change is ignored.
 // Once per RETRY seconds it tries one step back up and keeps it only if fps holds; each failed try doubles the wait.
 // Off with ?pr=… (fixed ratio), ?bench, or ?autores=0. ?cap=30 forces the 30 lock (testing).
-const ALL_STEPS = [2, 1.75, 1.5];
+const ALL_STEPS = [2, 1.75, 1.5];   // with the 1.5 start (P1-A) only the 30 lock is left below it
 const WINDOW = 2, SETTLE = 1, LOW_FPS = 55, HIGH_FPS = 58, RETRY = 30, RETRY_MAX = 120;
 
 export function createAutoRes(ctx, post) {

@@ -7,17 +7,15 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 14, ~12:10):** read r19 bench v2 (`feedback/r19-calm-beams`; Save → `perf/` didn't
-  land, Copy worked). **Result: warm, pr 2 = 32.6 ms per frame (~29 fps), 2.7× the 12 ms target. CPU 0.1–0.3 ms
-  (JS is not the problem).** Shadows 3.4, film look 2.6, beams+flak 0.7, men < 1; the remaining **≈ 26 ms is the main
-  lit pass** (11 lights, PCFSoft sampling, photo textures). Budget table filled. **Next:** John picks P1 shape + who does
-  the light diet (questions asked this session); then build P1 core cuts (+ bench v3 that splits the main pass).
-- **Strategy chat, session 14 (~12:15):** no branches pushed for 022/028/029. **SCOUT-002 filed** (Sketchfab DC3 by
-  panderlaike_design, CC BY 4.0, 7.2k tris, toy-style, jet-tube nacelles). **John picked: build on it** → **NEON-031
-  written** (Blender model + previews only, no game code, because 028 edits `outside-formation.js`). John first downloads
-  the model into `tools/blender/sources/dc3-panderlaike/`. AGENTS.md: Blender sources may be CC-BY with credit.
-  **Next:** when 031 is pushed, review the previews against `current-formation.jpg` → John approves → wiring job
-  NEON-031b after 028 merges (cost ticket ≤ 0.3 ms).
+- **Performance chat (5 Dec, session 14, ~12:30):** r19 bench v2 read: **warm pr 2 = 32.6 ms (~29 fps), 2.7× the
+  12 ms target; CPU 0.1–0.3 ms.** Main lit pass ≈ 26 ms is the problem (budget table filled). John: P1 shape left to
+  Claude; light diet = **Neon after bench v3**; fallback = decide after P2. **Built P1 (core only):** start sharpness
+  **1.5** (`renderer.js`; `?pr=2` to compare), shadow maps redraw **every 2nd frame** (`main.js`, `ctx.shadowEvery`;
+  every frame at the 30 lock), film look's second buffer **without MSAA** (`post.js`), **`?bench` v3**: 13 phases
+  splitting the main pass (lamps, fills, red, moon, shadows fully off, PCF edges, surface maps off, outside hidden,
+  MSAA off, film look off, pr 2). Headless: no errors, everything restored after each phase, trailer shots unchanged.
+  Review card **r20-bench3**. **Next:** read r20 → write **NEON-030** (light diet, aimed by r20 numbers; lighting.js,
+  lighting-lamps.js, looks.js, shadows.js are performance-chat files until then).
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
@@ -319,7 +317,7 @@ otherwise one-tap Copy as today. Claude reads `perf/` at the start of every perf
 **Stages (each ends with a warm-phone number):**
 - **P0 Measure** (Claude, core only): `?bench` v2 + save route **built 5 Dec**, plus option D (autores fix + 30 lock). John runs it. Fills the budget table with
   real numbers. *Done when* we know each system's ms on a warm phone.
-- **P1 Core quick wins** (Claude, core only, safe alongside 015e): options A–D. *Done when* `?ridetest` on a warm
+- **P1 Core quick wins** (Claude, core only, safe alongside 015e): options A–D. **Built 5 Dec s14:** A (start 1.5, no sharpening yet), B part (2nd buffer no MSAA), C (shadows every 2nd frame), D done in P0; plus `?bench` v3. *Done when* `?ridetest` on a warm
   phone shows 60 avg / ≥ 50 low in every part, or a clean 30 where it can't.
 - **P2 After NEON-015e merges:** E + F as one Neon pack (lighting.js, shadows.js, beams.js), look must match the
   trailer shots; pile-up rules added to 028/029 reviews. *Done when* warm bench total ≤ 12 ms in flak.
