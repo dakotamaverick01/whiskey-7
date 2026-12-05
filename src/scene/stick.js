@@ -204,6 +204,15 @@ export function create(ctx) {
       }));
     }
   }
+  if (params.has('newman')) {
+    const idx = seats.findIndex((st) => st.side < 0 && Math.abs(st.z + 1.30) < 0.25);
+    if (idx >= 0) {
+      import('./trooper-glb.js').then(({ loadNewMan }) => loadNewMan(ctx, seats[idx], rimUniforms, () => {
+        mesh.setMatrixAt(idx, hidden);
+        mesh.instanceMatrix.needsUpdate = true;
+      }));
+    }
+  }
 
   return {
     update(dt, t) {
