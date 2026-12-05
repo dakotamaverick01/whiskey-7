@@ -45,7 +45,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **Polish list:** helmet rim light; real roads/landmarks (above).
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send NEON-009 to Neon; paste GROK-004 (real roads, landmarks, pictures) into Grok; iPhone model.
+- **Waiting on John:** send NEON-009 to Neon; paste GROK-004b (middle of the route, railway, links) into the same Grok chat; NEON-009 in progress; iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -120,6 +120,7 @@ iPhone model: _(John to fill in)_
 | NEON-008 land rebuild | Neon | 1 | Minor: faded the drowned hedges in the floods (one line). Strong work; my brief's camera views were poor, not Neon's fault. | merged 4 Dec |
 | NEON-007c helmets/ceiling | Neon | 1 | none | dropped 4 Dec: overshot (black ceiling); John kept 007b |
 | GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
+| GROK-004 real ground | Grok | 1 (004b written) | none; review note: start/end good, km 8–32 empty, railway doubtful, sources are names not links | filed as `reference/real-ground.md` |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
