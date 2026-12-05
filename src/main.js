@@ -4,6 +4,7 @@
 import { createRenderer } from './core/renderer.js';
 import { createControls } from './core/controls.js';
 import { createPerf } from './core/perf.js';
+import { createPost } from './core/post.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
@@ -23,6 +24,8 @@ const modules = SCENE_MODULES.map((m) => m.create(ctx));
 const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 const start = cam?.length >= 3 ? { x: cam[0], z: cam[1], yaw: cam[2], pitch: cam[3] || 0 } : cabin.START;
 const controls = createControls(ctx, cabin.WALK_BOUNDS, start);
+const post = createPost(ctx);
+window.addEventListener('resize', () => post.setSize(window.innerWidth, window.innerHeight));
 const perf = createPerf(ctx);
 if (new URLSearchParams(location.search).has('debug')) window.__w7 = ctx;   // for review tools
 
@@ -38,7 +41,7 @@ function frame(now) {
   const t = now / 1000;
   controls.update(dt);
   for (const m of modules) m.update?.(dt, t);
-  ctx.renderer.render(ctx.scene, ctx.camera);
+  post.render();
   perf.update(dt);
   requestAnimationFrame(frame);
 }
