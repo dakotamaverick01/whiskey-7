@@ -41,11 +41,11 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   goes dark at once: cause is the instant look A→C snap at 2:15 (A's sky is lighter/bluer). **NEON-009 written:**
   one steady night outside, cabin changes fade over ~12 s. Terrain: hedges better, but it feels like rural Iowa,
   a road cuts across at random; wants real-feeling ground (real main roads, other features). GROK-003 is vague on
-  roads ("exact sequence uncertain"), so this needs real-map research first (proposed GROK-004, then a Neon land pass).
+  roads ("exact sequence uncertain"), so this needs real-map research first (**GROK-004 written**, thorough: coordinates, roads as town-to-town chains, relief, rail, woods, pictures; then a Neon land pass).
 - **Polish list:** helmet rim light; real roads/landmarks (above).
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send NEON-009 to Neon; decide on GROK-004 (real roads); iPhone model.
+- **Waiting on John:** send NEON-009 to Neon; paste GROK-004 (real roads, landmarks, pictures) into Grok; iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
