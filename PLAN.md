@@ -5,17 +5,15 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026 (evening, round 2)
-- **Stages 1–6 all rough-built; the whole ride plays with `?story`.** John played it end to end (note `r1-full-ride`).
-- **Round 2, Claude fixed (live):** windows are now real holes in the fuselage (you can see out);
-  cabin brighter in the red-light and flak looks, bigger flak flashes; searchlight cores softened
-  so you can see through them. Jump links on the review page (`&t=` seconds) for each act.
-- **Out with Neon:** NEON-005 coast + land (new `outside-land.js`; the story already calls
-  `ctx.coast.cross()`, coast passes under at ~2:08, just before the flak). NEON-006 sea tiling
-  (`outside.js`, `outside-shared.js`). No file overlap: both can run at once.
-- **Waiting on John:** water choice (A: Neon fixes ours, recommended; B: three.js's own `Water`,
-  MIT, reflection pass costs fps); paste NEON-005/006; re-check stand-up at the jump link; iPhone model + fps.
-- **Next:** merge 005/006 → John re-plays → polish list → ship.
+## Status — updated 4 Dec 2026 (late, round 3)
+- **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
+- **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
+  ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
+  Possible nit to watch: land fades out at ~4.3–5.8 km, which may show a pale band of sea at the horizon.
+- **Out with Neon:** NEON-006 sea tiling (water option A chosen).
+- **Waiting on John:** round-3 note on the review page (land, plus the stand-up link and iPhone fps
+  from round 2); paste NEON-006; iPhone model.
+- **Next:** merge 006 → John re-plays → polish list → ship.
 
 ## Decisions
 | Date | Decision |
@@ -28,6 +26,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Helpers early and often: Claude leads and reviews, Neon builds, Grok researches (see Workflow). |
 | 4 Dec | Neon has no repo access: briefs are self-contained paste-in prompts; Claude commits Neon's files. |
 | 4 Dec | Stand-in stick pulled forward into stage 1 while helpers work (lighting files untouched). |
+| 4 Dec | Water: option A, Neon fixes our own sea (NEON-006), not three.js `Water`. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
@@ -81,8 +80,8 @@ iPhone model: _(John to fill in)_
 | NEON-004 flak outside | Neon | 1 | none: registered the module only. 14.8 KB, +3 draw calls. Bursts, smoke, tracers and sweeping searchlights all work with the story's hooks. | merged 4 Dec |
 | GROK-002 views & stick | Grok | 1 | none. Led to two fixes by Claude: formation moved behind us (W7 led its serial), moon lowered to ~22°. | merged 4 Dec |
 | Round 2 fixes (windows, light, searchlights) | Claude | – | – | done 4 Dec (foundation + one-line tweak; quicker than a Neon round) |
-| NEON-005 coast + land | Neon | – | – | out 4 Dec |
-| NEON-006 sea tiling | Neon | – | – | out 4 Dec |
+| NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec |
+| NEON-006 sea tiling | Neon | – | – | running 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
