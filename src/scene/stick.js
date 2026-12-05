@@ -195,6 +195,16 @@ export function create(ctx) {
   // Shared with other modules (read-only contract — see AGENTS.md).
   ctx.stick = { mesh, standing, seats, material, ...moves.api };
 
+  if (params.has('glbman')) {
+    const idx = seats.findIndex((st) => st.side > 0);
+    if (idx >= 0) {
+      import('./trooper-glb.js').then(({ loadGlbMan }) => loadGlbMan(ctx, seats[idx], () => {
+        mesh.setMatrixAt(idx, hidden);
+        mesh.instanceMatrix.needsUpdate = true;
+      }));
+    }
+  }
+
   return {
     update(dt, t) {
       moves.update(dt, t);
