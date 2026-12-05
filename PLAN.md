@@ -113,7 +113,7 @@ iPhone model: iPhone 17
   ends, and overwrite *Right now* above with where things stand and the exact next step. Before any long
   step (a review, a brief, a build), push what's done first and note the step in *Right now*. Work only
   lives in the repo (and the review page), never only in the chat, so a chat cut off mid-reply loses at
-  most the step in progress. The same restart prompt (in the review page's quick links) always works.
+  most the step in progress. The same restart prompt always works: *"Whiskey 7: resume. Read PLAN.md in the whiskey-7 repo, starting with 'Right now', and the review page feedback. Carry on from the next step. Save as you go."*
 - **Sessions stay short.** When a chat gets long enough to waste usage (roughly: a stage or two of work, lots of screenshots, or hours of back-and-forth), Claude says so and gives John a ready-to-paste prompt for a new chat that starts from this plan.
 - **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, checks, commits,
   keeps this plan current, and is **accountable for everything that lands on `main`**. Repairs:
