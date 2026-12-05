@@ -9,7 +9,8 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
 - **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
-  Possible nit to watch: land fades out at ~4.3–5.8 km, which may show a pale band of sea at the horizon.
+  **Round 3b (Claude):** John's iPhone showed hexagon fields, a white flood splotch and the land hiding the searchlights.
+  Fixed: land now draws before the flak (render order), boxier irregular fields, darker colours, flood sheen ~5× dimmer.
 - **Out with Neon:** NEON-006 sea tiling (water option A chosen).
 - **Waiting on John:** round-3 note on the review page (land, plus the stand-up link and iPhone fps
   from round 2); paste NEON-006; iPhone model.
@@ -80,7 +81,7 @@ iPhone model: _(John to fill in)_
 | NEON-004 flak outside | Neon | 1 | none: registered the module only. 14.8 KB, +3 draw calls. Bursts, smoke, tracers and sweeping searchlights all work with the story's hooks. | merged 4 Dec |
 | GROK-002 views & stick | Grok | 1 | none. Led to two fixes by Claude: formation moved behind us (W7 led its serial), moon lowered to ~22°. | merged 4 Dec |
 | Round 2 fixes (windows, light, searchlights) | Claude | – | – | done 4 Dec (foundation + one-line tweak; quicker than a Neon round) |
-| NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec |
+| NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec; **round 3b Claude repair** after iPhone test: render order (my brief never gave the flak's draw order), hex-looking fields, flood far too bright (partly my tone-mapping fix brightening Neon's colours). Lesson: review looks at full size, and send Neon screenshots in follow-ups. |
 | NEON-006 sea tiling | Neon | – | – | running 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 

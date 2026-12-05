@@ -53,8 +53,8 @@ function buildLandTexture() {
   const oy = new Float32Array(cells * cells);
   const cid = new Float32Array(cells * cells);
   for (let i = 0; i < cells * cells; i++) {
-    ox[i] = 0.14 + rng() * 0.72;
-    oy[i] = 0.14 + rng() * 0.72;
+    ox[i] = 0.02 + rng() * 0.96;
+    oy[i] = 0.02 + rng() * 0.96;
     cid[i] = rng();
   }
 
@@ -82,7 +82,8 @@ function buildLandTexture() {
           const idx = ny * cells + nx;
           const px = ix + dx + ox[idx] - gx;
           const py = iy + dy + oy[idx] - gy;
-          const dist = Math.hypot(px, py);
+          const ax = Math.abs(px) * 1.35, ay = Math.abs(py);
+          const dist = 0.65 * Math.max(ax, ay) + 0.35 * Math.hypot(ax, ay); // boxy, field-like cells
           if (dist < d1) {
             d2 = d1;
             d1 = dist;
@@ -216,18 +217,18 @@ void main() {
 
   // --- Base bocage fields (very dark moonlit green-greys, occasional lighter field) ---
   float fieldId = boc.a;
-  vec3 col = mix(vec3(0.009, 0.014, 0.013), vec3(0.017, 0.023, 0.019), fieldId);
+  vec3 col = mix(vec3(0.005, 0.008, 0.008), vec3(0.010, 0.014, 0.012), fieldId);
   // A few lighter plowed/meadow fields
-  col = mix(col, vec3(0.026, 0.031, 0.026), smoothstep(0.76, 0.92, fieldId));
+  col = mix(col, vec3(0.015, 0.018, 0.016), smoothstep(0.80, 0.95, fieldId));
   // Occasional dark orchard / woodlot
-  col = mix(col, vec3(0.006, 0.009, 0.009), 1.0 - smoothstep(0.08, 0.18, fieldId));
+  col = mix(col, vec3(0.003, 0.005, 0.005), 1.0 - smoothstep(0.08, 0.18, fieldId));
   // Subtle micro-variation and macro terrain modulation
   col *= 0.82 + 0.36 * boc.g; // static (detail scrolls; would make fields crawl)
   col *= 0.85 + 0.30 * macro.g;
 
   // Darker hedgerow lines along field borders
   float hedge = 1.0 - smoothstep(0.05, 0.21, boc.b);
-  col = mix(col, vec3(0.004, 0.006, 0.007), hedge * 0.85);
+  col = mix(col, vec3(0.002, 0.003, 0.004), hedge * 0.85);
 
   // --- Faint pale roads ---
   float rCoast = abs(inland - (250.0 + sin(g.x * 0.0017) * 65.0 + (macro.r - 0.5) * 45.0));
@@ -238,7 +239,7 @@ void main() {
     max(1.0 - smoothstep(2.0, 5.2, rIn1), 1.0 - smoothstep(2.0, 5.2, rIn2))
   );
   road *= smoothstep(55.0, 95.0, inland);
-  col = mix(col, vec3(0.029, 0.033, 0.037), road * 0.72);
+  col = mix(col, vec3(0.016, 0.018, 0.021), road * 0.6);
 
   // --- Small dark clusters of farm buildings ---
   vec2 farm = farmCluster(g);
@@ -261,11 +262,11 @@ void main() {
     float ndh = max(dot(N, H), 0.0);
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
-    vec3 water = vec3(0.022, 0.034, 0.050);
-    water += vec3(0.055, 0.078, 0.110) * fresnel;
-    water += vec3(0.72, 0.84, 1.0) * (pow(ndh, 18.0) * 0.22 + pow(ndh, 96.0) * 0.55);
+    vec3 water = vec3(0.010, 0.016, 0.024);
+    water += vec3(0.020, 0.030, 0.045) * fresnel;
+    water += vec3(0.72, 0.84, 1.0) * (pow(ndh, 24.0) * 0.035 + pow(ndh, 160.0) * 0.12);
     // Tops of drowned hedgerows faintly breaking the surface
-    water = mix(water, vec3(0.006, 0.009, 0.011), hedge * 0.32);
+    water = mix(water, vec3(0.006, 0.009, 0.011), hedge * 0.12);
 
     col = mix(col, water, flood);
   }
@@ -353,7 +354,7 @@ export function create(ctx) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.visible = false;
   mesh.frustumCulled = false;
-  mesh.renderOrder = -1;
+  mesh.renderOrder = -15; // after sea (-20), before clouds (-10) and flak (-3..-1)
   ctx.scene.add(mesh);
 
   const camPos = new THREE.Vector3();
