@@ -118,6 +118,7 @@ iPhone model: iPhone 17
   2. When Neon says it pushed, tell Claude: "Neon pushed NEON-NNN."
   3. Claude reviews the branch (`check.mjs`, `shoot.mjs`), merges or writes a fix brief `NEON-NNNb`.
      John tests the live link on the iPhone; notes go in the review page.
+- **Neon briefs are packs of 2–3 related items by default** (judged in the same screenshots). A single-item brief needs a reason written in it (e.g. a mock-up John must see first). NEON-011 was single-item; next interior pack: photo-accurate metal bucket-seat rows + floor kit bags + (with the 011 result) the rest of the stick.
 - Neon and Grok can run at the same time; two Neon tasks can too if their allowed files don't overlap.
 - Anything new ("let's also add…") goes in *Parked* below and gets decided the next day, not mid-stage.
 
