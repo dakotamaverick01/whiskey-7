@@ -27,9 +27,12 @@ const OFF = new Set((new URLSearchParams(location.search).get('off') || '').spli
 const SKIPPABLE = { beams, flak, shadows };
 
 const ctx = createRenderer(document.getElementById('app'));
-const modules = SCENE_MODULES
-  .filter((m) => !Object.entries(SKIPPABLE).some(([k, v]) => v === m && OFF.has(k)))
-  .map((m) => m.create(ctx));
+const MODULE_NAMES = ['cabin', 'lighting', 'stick', 'shadows', 'beams', 'outside', 'outside-land', 'flak', 'motion', 'sound', 'director'];
+const kept = SCENE_MODULES
+  .map((m, i) => [m, MODULE_NAMES[i]])
+  .filter(([m]) => !Object.entries(SKIPPABLE).some(([k, v]) => v === m && OFF.has(k)));
+const modules = kept.map(([m]) => m.create(ctx));
+const names = kept.map(([, n]) => n);
 // ?cam=x,z,yaw,pitch in the address puts you somewhere specific (used for review screenshots).
 const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 const start = cam?.length >= 3 ? { x: cam[0], z: cam[1], yaw: cam[2], pitch: cam[3] || 0 } : cabin.START;
@@ -47,17 +50,31 @@ document.getElementById('go').addEventListener('click', () => {
   ctx.started = true;
 });
 
-let last = performance.now();
+// ctx.frameCap = 30 (set by autores when the phone can't hold 60): draw every other screen refresh, a clean
+// locked 30 instead of a 40-ish judder. Game time still follows the real clock.
+let last = performance.now(), odd = false;
+const byModule = {};
 function frame(now) {
+  requestAnimationFrame(frame);
+  if (ctx.frameCap === 30 && (odd = !odd)) return;
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   const t = now / 1000;
+  const c0 = performance.now();
   controls.update(dt);
-  for (const m of modules) m.update?.(dt, t);
-  if (bench?.update(dt)) ctx.renderer.render(ctx.scene, ctx.camera); else post.render();
+  for (let i = 0; i < modules.length; i++) {
+    if (!bench) { modules[i].update?.(dt, t); continue; }
+    const m0 = performance.now();
+    modules[i].update?.(dt, t);
+    byModule[names[i]] = performance.now() - m0;
+  }
+  const cpuMs = performance.now() - c0;
+  if (bench) {
+    const mode = bench.update(cpuMs, byModule);
+    bench.timeDraw(mode === 'plain' ? () => ctx.renderer.render(ctx.scene, ctx.camera) : () => post.render());
+  } else post.render();
   perf.update(dt);
   autoRes.update();
   rideTest.update(dt);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
