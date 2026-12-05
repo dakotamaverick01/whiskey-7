@@ -19,9 +19,14 @@ import * as director from './scene/director.js';
 
 // Scene modules, in the order they are created. Add new parts here.
 const SCENE_MODULES = [cabin, lighting, stick, shadows, beams, outside, outsideLand, flak, motion, sound, director];
+// Phone fps tests: ?off=beams,flak,shadows skips those parts (nothing else reads them).
+const OFF = new Set((new URLSearchParams(location.search).get('off') || '').split(','));
+const SKIPPABLE = { beams, flak, shadows };
 
 const ctx = createRenderer(document.getElementById('app'));
-const modules = SCENE_MODULES.map((m) => m.create(ctx));
+const modules = SCENE_MODULES
+  .filter((m) => !Object.entries(SKIPPABLE).some(([k, v]) => v === m && OFF.has(k)))
+  .map((m) => m.create(ctx));
 // ?cam=x,z,yaw,pitch in the address puts you somewhere specific (used for review screenshots).
 const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 const start = cam?.length >= 3 ? { x: cam[0], z: cam[1], yaw: cam[2], pitch: cam[3] || 0 } : cabin.START;

@@ -7,23 +7,21 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 12 (review desk), ~10:30.** Checked pushes: **none yet** for NEON-015d, NEON-019 or any QA
-  follow-up (no QA-002 brief exists). 021–024 not pushed either (they go to the strategy chat anyway).
-- **John's iPhone r13 (015c beams):** "feels like real light in hazy air"; beams a bit strong between flashes; they
-  switch side to side abruptly; the roving searchlight through the cabin "doesn't look like anything"; **~35 fps**.
-  → **Added to NEON-015d as fixes 5–8** (calmer beams, eased side switch, searchlight sweep reads or goes, and
-  `?beams=0` / `?shadows=0` switches for phone fps tests). 015d was still unstarted ("todo").
-  **If Neon had already started 015d before ~10:30, these four become NEON-015e on the same branch.**
-- Review card set to **r14-fps**: a cold-phone vs warm-phone fps check (is the 60 → 35 drop heat, or the scene?).
-- **Review desk owns:** NEON-015d, NEON-019, QA follow-ups. **Strategy chat owns:** 021–024, NEON-025 and all new
-  briefs. Strategy chat not started yet; John has its starter prompt.
-- **For the strategy chat (not briefed here):** r11 outside notes (formation planes need work, maybe a CC0 C-47;
-  green tracers end too low, a few AA types; **clouds are the biggest point of failure**) and the fps trend
-  (60 → 40 → 35 across r12–r13).
-- **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen (research, QA).
-- Men pipeline contract: `tools/blender/README.md`. Claude can run Blender here (`pip install bpy`).
-- **Next (review desk):** when John says "Neon pushed NEON-015d" or "NEON-019": check on latest main, trailer
-  shots vs `reference/trailer-shots/06-window-light/`, merge or fix brief, new trailer set `07-…`, review card.
+- **5 Dec, session 12 (review desk), ~10:45.** No new pushes yet. **NEON-015d is running** (Neon started before the r13
+  notes), so the 015d brief is back to its original text and r13 beam notes are now **NEON-015e** (NOT READY: starts
+  after 015d merges; fix 4 = fps, to fill in from John's test).
+- **fps: ~31 in flak on the iPhone** (fine before flak). Claude added `?off=beams,flak,shadows` (`main.js`) to
+  switch parts off; with the existing `?shadows=0`, `?post=0`, `?pr=1.5` that's the phone test now on the review card
+  (r15-fps-culprit). Next: read John's numbers → write fix 4 of 015e (or a Claude repair if it's core: post/renderer).
+- **Men vanishing at stand-up fixed (Claude, `stick-moves.js`):** all seated men were hidden at once, each standing
+  man only appeared when his own walk started (up to ~2.5 s later, door end first). Now each man stays seated until
+  his turn. Headless check: 19 visible throughout (was 0 at stand-up).
+- **Review desk owns:** NEON-015d, 015e, NEON-019, QA follow-ups. **Strategy chat owns:** 021–024, NEON-025, new briefs.
+- **For the strategy chat:** r11 outside notes (formation planes, tracers too low / AA types, **clouds biggest
+  failure**) and the fps trend.
+- **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen.
+- **Next (review desk):** John's fps numbers → 015e fix 4. When "Neon pushed NEON-015d" or "019": check on latest
+  main, trailer shots vs `06-window-light/`, merge or fix brief, new trailer set `07-…`, review card.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -77,7 +75,8 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
 ## Status — updated 5 Dec 2026 (session 12)
-- **Session 12 (review desk):** no new pushes. John's r13 beam notes + ~35 fps folded into NEON-015d (fixes 5–8).
+- **Session 12 (review desk):** no new pushes. r13 beam notes → NEON-015e (015d was already running). iPhone ~31 fps in
+  flak → `?off=` switch added for a phone test. **Stand-up vanishing fixed** (Claude repair, `stick-moves.js`).
 - **NEON-015c merged (review desk).** Check PASS. Draws 51–70, tris 373k cabin shots / 463k red-green (was 674k:
   only the active pose casts shadows, ribs and kit bags receive only). Trailer vs 05: beams show in t1, t5, t6 and as a
   big shaft in t4 flashes; t2/t3 men still get no window shapes. Neon kept the starboard moon (lowered to ~7.5°).
@@ -288,6 +287,7 @@ iPhone model: iPhone 17
 | QA-001 full ride | Scout | 1 | Claude kept 6 shots, triaged faults | merged 5 Dec; useful; 2 of 11 were false |
 | SCOUT-001 kit dossier | Scout | 1 | Claude: removed 1 modern photo labelled 1944, fixed jump-suit fabric (poplin, not HBT), marked helmet stencil unverified | merged 5 Dec; solid, on time |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
+| Stand-up vanishing men (QA-001 #1, John r14) | Claude | – | – | done 5 Dec: seated men hidden before standing ones appeared; quicker than a brief |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 

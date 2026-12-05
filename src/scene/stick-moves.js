@@ -52,12 +52,11 @@ export function createStickMoves(ctx, { seated, standing, seats }) {
       order.forEach((i, slot) => {
         const man = men[i];
         man.state = 'standing';
-        seated.setMatrixAt(i, hidden);
+        man.rising = true;                                  // stays seated until his own turn to rise
         man.x = seats[i].x * 0.7; man.y = 0;               // on his feet in front of his seat
         walk(man, slotX(slot), slotZ(slot), slot === 0 ? Math.PI : -Math.PI / 2, 2.2 + slot * 0.06, 0.3 + slot * 0.12);
         man.slot = slot;
       });
-      seated.instanceMatrix.needsUpdate = true;
       dirty = true;
     },
     // "Go!" — out of the door one by one; everyone behind steps up a place each time.
@@ -101,6 +100,7 @@ export function createStickMoves(ctx, { seated, standing, seats }) {
         if (!man.to) continue;
         const k = smooth((clock - man.t0) / man.dur);
         if (k <= 0) continue;
+        if (man.rising) { man.rising = false; seated.setMatrixAt(i, hidden); seated.instanceMatrix.needsUpdate = true; }
         man.x = man.from.x + (man.to.x - man.from.x) * k;
         man.z = man.from.z + (man.to.z - man.from.z) * k;
         man.y = man.from.y + (man.to.y - man.from.y) * k;
