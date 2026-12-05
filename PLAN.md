@@ -7,18 +7,18 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 11 (review desk).** **NEON-015b merged** (shadows on `main`, `?shadows=0` turns them off).
-  Partial pass: leak fixed, t6 green spill down the aisle, faint floor patches t1/t5. **Still missing: window shapes
-  on the men (t2/t3) and visible beams.** Fix brief **NEON-015c** written (last round on this line; if it fails,
-  tier 2 stops and beams come out). Trailer shots saved: `reference/trailer-shots/05-shadows/`.
-- **John's iPhone test now:** shadows fps (readout up to 674k tris at red/green light, over the 600k guide). Card set.
+- **5 Dec, session 11 (review desk), ~10:00.** **NEON-015c merged:** beams now visible (aisle, red light, door,
+  big in flak flashes); readout tris down ~30% (to ~465k); window shapes on the men **still don't land → that line is
+  closed** (stop rule; not chased further). Trailer shots: `reference/trailer-shots/06-window-light/`.
+- **QA-001 merged** (`qa/QA-001.md` + 6 shots, with Claude's notes). Men vanishing at 3:30 not reproduced; zebra
+  stripes = our invasion-striped wing (not a fault).
+- **John's iPhone (r12):** "shadows and lighting look amazing but very very dark; the rear reads black, not dark";
+  60 fps, then ~40 on a rerun (warm phone? watch it). → **NEON-015d written** (dark-not-black fill, red bulb at green,
+  forward-bulkhead leak, white panels at red light). Ready: "Do brief NEON-015d."
 - **For the strategy chat (not briefed here):** John's r11 note: our wing great; formation planes need a lot of
-  refinement (maybe a CC0 C-47 model); flak amazing but green tracers off-putting and end too low (think about a few
-  AA types); **clouds distracting, "biggest point of failure" now.**
-- **SCOUT-001 merged (review desk):** `reference/kit-dossier.md` + 26 public-domain/CC photos in
-  `reference/kit-photos/` (SOURCES.md). Good, usable for 021–024. Claude dropped one mislabelled modern photo and
-  fixed small errors. Gaps: no clear back view of a full rig, no close-up of the T-5 packs, no Griswold case.
-- Still running/queued: NEON-019, 021–024, QA-001.
+  refinement (maybe a CC0 C-47 model); green tracers off-putting and end too low (a few AA types?); **clouds are the
+  biggest point of failure now.** Also the 60 → 40 fps rerun.
+- SCOUT-001 merged earlier (kit dossier + 26 photos). Still running: NEON-019, 021–024.
 - **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; trial on
   NEON-021: **usage far too high, so not used again** unless John says so; Neon stays the default for everything); Scout = Gemini 4
   Hydrogen (research, QA). Every job on the review page names its model.
@@ -81,6 +81,11 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
 ## Status — updated 5 Dec 2026 (session 11)
+- **NEON-015c merged (review desk).** Check PASS. Draws 51–70, tris 373k cabin shots / 463k red-green (was 674k:
+  only the active pose casts shadows, ribs and kit bags receive only). Trailer vs 05: beams show in t1, t5, t6 and as a
+  big shaft in t4 flashes; t2/t3 men still get no window shapes. Neon kept the starboard moon (lowered to ~7.5°).
+  Window-shape line closed per the stop rule; beams stay.
+- **QA-001 merged.** 11 faults; Claude: #1 not reproduced, #3 not a fault, #2/4/5/6/7/10 → NEON-015d.
 - **SCOUT-001 merged (review desk).** 26 photos, all US Government public domain or Commons CC BY-SA, each in
   SOURCES.md; dossier head to toe with prevalence, positions and noted disagreements (scrim 101st vs bare net 82nd,
   leg bags rare in 505th, crickets disputed), silhouette top 8, seated posture, flight behaviour with sources.
@@ -282,6 +287,8 @@ iPhone model: iPhone 17
 | NEON-016 own wing + engines | Neon | 1 | none | merged 5 Dec |
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | NEON-015 shadows + beams | Neon | 2 (015, 015b) | none; Claude diagnosed for 015c | 015b merged 5 Dec as foundation; patches on men + beams still missing → 015c (last round) |
+| NEON-015c window light + beams | Neon | 1 | none | merged 5 Dec; beams yes, window shapes no (line closed) |
+| QA-001 full ride | Scout | 1 | Claude kept 6 shots, triaged faults | merged 5 Dec; useful; 2 of 11 were false |
 | SCOUT-001 kit dossier | Scout | 1 | Claude: removed 1 modern photo labelled 1944, fixed jump-suit fabric (poplin, not HBT), marked helmet stencil unverified | merged 5 Dec; solid, on time |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
