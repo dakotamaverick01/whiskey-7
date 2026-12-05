@@ -17,6 +17,9 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   at pixel ratio 2 and halves to 30 once warm. Autores steps 2 → 1.75 → 1.5 → 1.25 when 2-s fps < 50, retries one
   step up every 30 s (never a failed step twice). Off with `?pr=` / `?bench` / `?autores=0`. **NEON-015e is READY**
   (beam fixes 1–3 only). `?bench` (one-tap speed test) stays for future checks.
+- **NEON-019 merged (tier 3 surfaces, ~11:05).** Check PASS; 5 CC0 ambientCG sets (4.6 MB, credited); `surfaces.js`
+  7.8 KB; draws/tris unchanged. Trailer `08-surfaces/`: worn mottled paint and grime on walls/ceiling in every shot,
+  diamond plate on the floor. Watch: ceiling grime blotches are large-scale (could read as stains); `?tex=0` compares.
 - **Men vanishing at stand-up fixed (Claude, `stick-moves.js`):** all seated men were hidden at once, each standing
   man only appeared when his own walk started (up to ~2.5 s later, door end first). Now each man stays seated until
   his turn. Headless check: 19 visible throughout (was 0 at stand-up).
@@ -292,6 +295,8 @@ iPhone model: iPhone 17
 | SCOUT-001 kit dossier | Scout | 1 | Claude: removed 1 modern photo labelled 1944, fixed jump-suit fabric (poplin, not HBT), marked helmet stencil unverified | merged 5 Dec; solid, on time |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | NEON-015d dark not black + QA fixes | Neon | 1 | Minor: green light switched every cabin lamp off (cabin went black); Claude made them dim and cold instead (one line) | merged 5 Dec; t1–t4 clearly better |
+| NEON-019 cabin surfaces (tier 3) | Neon | 1 | none | merged 5 Dec; visible in all six trailer shots, +0 draws |
+| Auto resolution (fps) + `?bench` | Claude | – | – | done 5 Dec: core; bench showed GPU edge at pr 2, no single part to blame |
 | Stand-up vanishing men (QA-001 #1, John r14) | Claude | – | – | done 5 Dec: seated men hidden before standing ones appeared; quicker than a brief |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
