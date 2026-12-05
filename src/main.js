@@ -6,6 +6,7 @@ import { createControls } from './core/controls.js';
 import { createPerf } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { createBench } from './core/bench.js';
+import { createAutoRes } from './core/autores.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
@@ -36,6 +37,7 @@ const post = createPost(ctx);
 window.addEventListener('resize', () => post.setSize(window.innerWidth, window.innerHeight));
 const perf = createPerf(ctx);
 const bench = createBench(ctx, post);   // ?bench: one-tap phone speed test
+const autoRes = createAutoRes(ctx, post);   // steps sharpness down when the phone can't hold 60
 if (new URLSearchParams(location.search).has('debug')) window.__w7 = ctx;   // for review tools
 
 document.getElementById('go').addEventListener('click', () => {
@@ -52,6 +54,7 @@ function frame(now) {
   for (const m of modules) m.update?.(dt, t);
   if (bench?.update(dt)) ctx.renderer.render(ctx.scene, ctx.camera); else post.render();
   perf.update(dt);
+  autoRes.update();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

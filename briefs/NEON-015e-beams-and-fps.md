@@ -1,14 +1,12 @@
-# NEON-015e — Calmer beams, a searchlight that reads, and phone fps back above 50
-
-> **NOT READY YET.** Starts after NEON-015d is merged, and after Claude fills in fix 4 from John's phone fps test.
-> John: don't send this until the review page job card says "Ready".
+# NEON-015e — Calmer beams, and a searchlight that reads
 
 **Branch:** `git checkout main && git pull && git checkout -b neon/015e-beams-and-fps`. Follow `AGENTS.md`.
 Commit messages start with `NEON-015e:`. Run `node tools/check.mjs NEON-015e`. Model: Gemini 4 Neon.
 
 ## Why
 John's iPhone test of the beams (NEON-015c): **"It really does feel like real light in hazy air."** Three problems
-with them, and fps has fallen: 60 → 40 → **~31 in flak** (budget: 50 typical, 30 worst). It's fine until the flak.
+with them. (fps: John's `?bench` test showed the beams and shadows aren't what costs frames; Claude fixed fps in core
+with automatic resolution, so this job only needs to not add cost.)
 
 ## Fix list
 1. **Beams too strong between flashes.** Between flak flashes they're faint ambient moonlight. Lower the calm level
@@ -19,7 +17,6 @@ with them, and fps has fallen: 60 → 40 → **~31 in flak** (budget: 50 typical
 3. **The roving searchlight passing through the cabin "doesn't really look like anything."** Watch the windows at
    `?story&t=180` to ~230. Make it read as one hard, cold beam sliding across the cabin through the windows for a
    second or two. If it can't read inside this budget, remove its inside effect and say so. Don't touch `flak*.js`.
-4. **fps in flak.** _(Claude fills this in from John's `?story&t=215&bench` result.)_
 
 ## Allowed files
 - `src/scene/beams.js`, `src/scene/shadows.js`, `src/scene/lighting.js`, `src/scene/lighting-lamps.js`
@@ -35,5 +32,5 @@ Save to `review/NEON-015e/`: the six trailer shots (`node tools/shoot.mjs . <dir
 
 ## Done when
 - Beams faint between flashes, no abrupt side switch, the searchlight sweep reads as a beam (or its inside effect is
-  gone); fix 4 as written.
+  gone).
 - `node tools/check.mjs NEON-015e` prints PASS, branch pushed, ≤ 5 lines of notes with draws/tris at t4 and t5.
