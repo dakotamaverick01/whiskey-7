@@ -3,7 +3,7 @@
 // and gives the instanced troopers a variant-aware depth material so hidden kit doesn't cast shadows.
 import * as THREE from 'three';
 
-const RECEIVE_ONLY = new Set(['floorRails', 'anchorCable', 'bulkheadPlacards']);
+const RECEIVE_ONLY = new Set(['floorRails', 'anchorCable', 'bulkheadPlacards', 'flangedRibs', 'kitBags']);
 const NO_SHADOW = new Set(['windows']);
 
 function makeTrooperDepthMaterial() {
@@ -75,20 +75,39 @@ export function create(ctx) {
   }
 
   // Seated and standing stick + equipment bundles on front seats.
+  // Only the active pose casts shadows (saves ~175k tris across the two shadow passes).
   const depthMat = makeTrooperDepthMaterial();
-  for (const m of [ctx.stick?.mesh, ctx.stick?.standing]) {
+  const seated = ctx.stick?.mesh;
+  const standing = ctx.stick?.standing;
+  for (const m of [seated, standing]) {
     if (!m) continue;
-    m.castShadow = true;
     m.receiveShadow = true;
     if (m.geometry?.attributes?.aPart && m.geometry?.attributes?.aVariant) {
       m.customDepthMaterial = depthMat;
     }
   }
+  if (seated) seated.castShadow = true;
+  if (standing) standing.castShadow = false;
+
   const bundles = ctx.plane?.getObjectByName('bundles');
   if (bundles) {
     bundles.castShadow = true;
     bundles.receiveShadow = true;
   }
 
-  return { update() {} };
+  let stood = false;
+  return {
+    update() {
+      if (stood || !ctx.stick) return;
+      const st = ctx.stick;
+      const isStood =
+        (typeof st.lastZ === 'function' && Number.isFinite(st.lastZ())) ||
+        (typeof st.remaining === 'function' && st.seats && st.remaining() < st.seats.length);
+      if (isStood) {
+        stood = true;
+        if (seated) seated.castShadow = false;
+        if (standing) standing.castShadow = true;
+      }
+    },
+  };
 }
