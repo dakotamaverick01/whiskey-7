@@ -16,6 +16,13 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   MSAA off, film look off, pr 2). Headless: no errors, everything restored after each phase, trailer shots unchanged.
   Review card **r20-bench3**. **Next:** read r20 → write **NEON-040** (light diet; perf chat uses NEON-040+ so numbers never clash with strategy, aimed by r20 numbers; lighting.js,
   lighting-lamps.js, looks.js, shadows.js are performance-chat files until then).
+- **Strategy chat, session 14 (~12:55):** **NEON-022 merged** (helmet, 1,724/1,800 tris; Claude rebuilt it here: identical
+  geometry). Shell right, sits level, no clipping. Wrong: net reads as a cage with a spoked crown, bright white
+  first-aid brick on the crown, chin cup a flap, tan net + scrim (dossier: 505th = bare dark OD net) → **NEON-022b**
+  (helmet.py/glb only, runs **alongside NEON-025**; packet becomes its own object). Before shots `reference/men/helmet-022-*`.
+  Also: SCOUT-002 filed; John picked "build on the Sketchfab DC3" → **NEON-031** (model + previews only; John downloads
+  it to `tools/blender/sources/dc3-panderlaike/` first). **Ready for John:** 025, 022b, 028, 029, 031.
+  **Next (strategy):** "Neon pushed 025 / 022b / 028 / 029 / 031" → review here; 028/029 apply the pile-up rules.
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
@@ -369,6 +376,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-022 helmet | Neon | 1 | none (rebuilt here to verify); fixes → 022b | merged 5 Dec |
 | NEON-001 looks | Neon | 1 | **Yes:** reply cut off mid-`lighting.js`, no `looks.js`. Claude finished both (~150 lines), then retuned the looks for the new cabin. Lesson: briefs now ask Neon to stop at a clean point and say CONTINUE NEXT. | merged 4 Dec |
 | GROK-001 references | Grok | 1 | none (review note added: modern-manual commands, vague photo links) | merged 4 Dec |
 | NEON-002 outside | Neon | 1 (2nd chat; 1st got NEON-001 by mistake) | Minor: split the 29 KB file into four files under 15 KB, registered the module. Code itself unchanged. Excellent work: +4 draw calls, ~6k triangles. | merged 4 Dec |
