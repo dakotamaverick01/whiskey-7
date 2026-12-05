@@ -7,6 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Performance chat (5 Dec, session 17, ~15:45): r24 `?ridetest` read.** `cruise 59/56 · flak 38/29 · red 31/29 ·
+  green 30/29`, all pr 1.5, no pr changes; 30 lock on at 151 s (flak start), retries at 182 and 246 s failed after 3 s.
+  **Reading:** the live warm ride is *over* 16.7 ms from flak on, and red/green are worse (jump-spot shadow switches
+  on at red). Not shippable at 60; the clean 30 works (lows 29, no slide), but its 30-s retry adds a 3-s blip each time.
+  Moon shadow is already 1024², jump shadow 512². **Decision put to John:** (1, rec.) one combined light cut (jump-spot
+  shadow off + door/rear fill folded into hemi) with before/after shots, then r25 ridetest; (2) go to P3 baked-light
+  mock-up; (3) accept clean 30 from flak on and ship-check. Waiting on his pick.
 - **Performance chat (5 Dec, session 16, ~14:45): r23 bench v5 read.** All-on readings: 22.2→21.6→**11.1**→21.6→**11.0
   →10.9**→22.3→22.5→21.5→22.4→**10.6**; fps first/last **41/60**. The scene with *everything on* flips between two
   states, ~11 ms (60 fps) and ~22 ms (~40 fps), and phases flip it either way (fills, moon, moonsh → 11; red, jumpsh
