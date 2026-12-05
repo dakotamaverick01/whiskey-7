@@ -345,17 +345,16 @@ export function create(ctx) {
       searchlight.z = z;
       searchlight.strength = str;
       if (jumpLight === 'off') {
-        jumpSpot.position.set(flash.side * 0.92, 1.18, z);
-        jumpSpot.target.position.set(-flash.side * 1.15, 1.46, z + (flash.endZ > flash.startZ ? 0.12 : -0.12));
+        jumpSpot.position.set(flash.side * 0.95, 1.22, z);
+        jumpSpot.target.position.set(-flash.side * 0.85, 0.72, z + (flash.endZ > flash.startZ ? 0.12 : -0.12));
         jumpSpot.color.copy(SEARCH_COLOR);
-        jumpSpot.angle = Math.PI / 14;
-        jumpSpot.penumbra = 0.20;
-        jumpSpot.distance = 3.6;
-        jumpSpot.decay = 1.6;
-        jumpSpot.intensity = 3.2 * str;
+        jumpSpot.angle = Math.PI / 16;
+        jumpSpot.penumbra = 0.35;
+        jumpSpot.distance = 3.2;
+        jumpSpot.decay = 2.0;
+        jumpSpot.intensity = 7.5 * str;
         jumpSpot.castShadow = false;
       }
-      if (mats.glass?.color) mats.glass.color.lerpColors(cur.glass, flashGlassColor, env * 0.55);
       return;
     }
 
