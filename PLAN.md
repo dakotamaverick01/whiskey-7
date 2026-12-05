@@ -29,7 +29,15 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   centre point (`flak.js`, one line). Couldn't force a close pass headless: John, watch the back of the cabin in flak.
 - **GROK-003 filed** as `reference/ground-at-night.md`, with a review note: no per-fact sources, and its flood
   left/right was wrong (Merderet crosses under the path; Douve is to the right). **NEON-008 written** from the corrected strip.
-- **Waiting on John:** run NEON-007c and NEON-008 (can run at the same time); iPhone check of the merged lighting; iPhone model.
+- **NEON-008 merged (session 6):** new land: hedge lattice around irregular pale fields, two blackout villages,
+  Merderet floods crossing under (silver, brightest door side), the Sainte-Mère-Église fire to starboard near the end.
+  +0 draw calls, 22.4 KB over two files. Claude made the drowned hedges in the floods faint (they read as tiles).
+- **NEON-007c reviewed, not merged:** ceiling now pitch black, so the cabin vanishes into a void; men a bit
+  clearer, Look B very saturated red. John liked 007b; his call whether to keep 007b or ask for a middle ground.
+- **Polish list:** starboard windows go pure white around t=255 (on main too: likely the searchlight window-wash sprite).
+  Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
+  check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
+- **Waiting on John:** iPhone check of lighting + land (`?story&t=120`); 007c decision; iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -101,6 +109,8 @@ iPhone model: _(John to fill in)_
 | NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec; **round 3b Claude repair** after iPhone test: render order (my brief never gave the flak's draw order), hex-looking fields, flood far too bright (partly my tone-mapping fix brightening Neon's colours). Lesson: review looks at full size, and send Neon screenshots in follow-ups. |
 | NEON-006 sea tiling | Neon | 1 (reply came in two parts) | none. 5 rotated layers + macro patches, 18.6 KB over two files, +0 draw calls. | merged 4 Dec |
 | NEON-007 cabin lighting | Neon | 2 (007, 007b) | Minor: branch was cut before the 007b brief reached main, so `check.mjs` couldn't find the brief; Claude copied Neon's 3 files onto main instead of merging. Lesson: fix-round briefs now start a fresh branch from main. | 007b merged 4 Dec; 007c (helmets, ceiling) written |
+| NEON-008 land rebuild | Neon | 1 | Minor: faded the drowned hedges in the floods (one line). Strong work; my brief's camera views were poor, not Neon's fault. | merged 4 Dec |
+| NEON-007c helmets/ceiling | Neon | 1 | none | not merged: overshot (black ceiling); John to decide |
 | GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
