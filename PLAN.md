@@ -7,7 +7,17 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 16, ~14:40): NEON-040 merged** (+1 Claude repair: `bulkheadPlacards` back to
+- **Performance chat (5 Dec, session 16, ~14:45): r23 bench v5 read.** All-on readings: 22.2→21.6→**11.1**→21.6→**11.0
+  →10.9**→22.3→22.5→21.5→22.4→**10.6**; fps first/last **41/60**. The scene with *everything on* flips between two
+  states, ~11 ms (60 fps) and ~22 ms (~40 fps), and phases flip it either way (fills, moon, moonsh → 11; red, jumpsh
+  undo → 22). Shaders now really rebuild, so "restore failed" no longer explains it. **Reading:** the draw-ms number
+  (one-pixel readback) includes Safari waiting for its frame slot, so it reads ~11 when the frame fits in 16.7 ms and
+  ~22 when it doesn't. The true warm cost is **somewhere just around 16.7 ms**: we're at the edge, not over it
+  (r21 started at 24.5 / 39 fps; r23 ended at 60 with everything on). The bench can't split costs finer than that
+  cliff any more. Per-part savings in r23/r21 are **not usable** except as "flips the state". **Next: card r24
+  `?ridetest`** (live ride, warm) decides: holds ~60 in all parts → ship-gate run after 10 min play; 40s in flak → one
+  more cut (fold door/rear fill into hemi, ~2–3 ms, or the jump shadow at 512 only at the door end).
+- **(earlier, ~14:40): NEON-040 merged** (+1 Claude repair: `bulkheadPlacards` back to
   receiving shadows; unshadowed, the NO SMOKING placards and first-aid box glowed red at the red light). Neon's part 2
   was cautious: it kept nearly all receivers (its reason holds: an interior mesh that doesn't receive lets the moon
   shine through the hull), dropped casting on the hull (the hidden shell casts instead), bundles and placards.
@@ -366,7 +376,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | 5 Dec | r18 `?ridetest` (live) | cruise 57; flak 46/36, red 43, green 41, all at pr 1.25 | – |
 | 5 Dec | r19 `?bench` v2 (3-min soak, pr 2) | 29 all phases; 32.6 ms draw; pr 1.5 → 36 fps / 25.8 ms | 70 / 463k |
 | 5 Dec | r21 `?bench` v4 (warm, pr 1.5) | 39 fps; all-on 24.5 → 22.5 ms; shadows off −11 (restore failed after) | 70 / 463k |
-| 5 Dec | NEON-040 merged | phone: r23 pending | flak 55 (−4) / 369k |
+| 5 Dec | NEON-040 merged, r23 bench v5 (warm, pr 1.5) | flips 41 ↔ 60 with everything on; ends at 60 | 65 / 452k |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
