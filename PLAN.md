@@ -7,13 +7,18 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 17, ~15:45): r24 `?ridetest` read.** `cruise 59/56 · flak 38/29 · red 31/29 ·
-  green 30/29`, all pr 1.5, no pr changes; 30 lock on at 151 s (flak start), retries at 182 and 246 s failed after 3 s.
-  **Reading:** the live warm ride is *over* 16.7 ms from flak on, and red/green are worse (jump-spot shadow switches
-  on at red). Not shippable at 60; the clean 30 works (lows 29, no slide), but its 30-s retry adds a 3-s blip each time.
-  Moon shadow is already 1024², jump shadow 512². **Decision put to John:** (1, rec.) one combined light cut (jump-spot
-  shadow off + door/rear fill folded into hemi) with before/after shots, then r25 ridetest; (2) go to P3 baked-light
-  mock-up; (3) accept clean 30 from flak on and ship-check. Waiting on his pick.
+- **Usage rationing (John, 5 Dec ~16:00, all chats):** Google is at **35% of the week left** (the Carbon trial cost
+  ~10–15%). Decided: **Neon = the men only**: 025b → NEON-032 (all 18) → NEON-026 (men surfaces), ~4–6 jobs ≈ 15–20%,
+  ~10% held back for fix rounds. **Claude takes NEON-022b** (helmet fixes; Claude runs Blender here) plus all
+  performance work and small repairs. **NEON-031 (formation C-47) parked** until the men are done. Scout (Hydrogen,
+  cheapest) only for end-of-stage ride checks. No new Neon brief outside the men without John's OK.
+- **Performance chat (5 Dec, session 17, ~16:05): r24 read, clean 30 accepted.** r24 `?ridetest`: `cruise 59/56 ·
+  flak 38/29 · red 31/29 · green 30/29`, all pr 1.5; 30 lock on at 151 s, retries at 182/246 s judder ~3 s each.
+  **John chose: accept 60 in cruise and a clean locked 30 from flak on** (within the target's "clean locked 30" rule);
+  no more light cuts, P3 baked light parked (too heavy for the budget). **Claude change:** in the story ride the 30
+  lock, once on, stays on to the end (no retries); free roam still retries. **Next: card r25 ship check** = warm phone
+  (10 min of play), then `?story&t=130&ridetest`. Pass: cruise ≥ 57 avg, flak/red/green locked 30 with lows ≥ 29,
+  the lock line shows one "on" and no "off", and John feels no judder. Fail → read his note here.
 - **Performance chat (5 Dec, session 16, ~14:45): r23 bench v5 read.** All-on readings: 22.2→21.6→**11.1**→21.6→**11.0
   →10.9**→22.3→22.5→21.5→22.4→**10.6**; fps first/last **41/60**. The scene with *everything on* flips between two
   states, ~11 ms (60 fps) and ~22 ms (~40 fps), and phases flip it either way (fills, moon, moonsh → 11; red, jumpsh
@@ -365,7 +370,7 @@ otherwise one-tap Copy as today. Claude reads `perf/` at the start of every perf
   phone shows 60 avg / ≥ 50 low in every part, or a clean 30 where it can't.
 - **P2 After NEON-015e merges:** (E part 1 = NEON-040, merged 5 Dec s16) E + F as one Neon pack (lighting.js, shadows.js, beams.js), look must match the
   trailer shots; pile-up rules added to 028/029 reviews. *Done when* warm bench total ≤ 12 ms in flak.
-- **P3 Baked cabin light** (G): only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
+- **P3 Baked cabin light** (G): **parked 5 Dec (usage)**. Was: only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
 - **P4 Men** (tier 4): each men job gets a cost ticket in ms from `?bench` v2 (≤ 2 ms total), not just tris.
 - **Ship gate:** after 10 minutes of play, `?ridetest` holds the target in cruise, flak, red and green.
 
@@ -384,6 +389,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | 5 Dec | r19 `?bench` v2 (3-min soak, pr 2) | 29 all phases; 32.6 ms draw; pr 1.5 → 36 fps / 25.8 ms | 70 / 463k |
 | 5 Dec | r21 `?bench` v4 (warm, pr 1.5) | 39 fps; all-on 24.5 → 22.5 ms; shadows off −11 (restore failed after) | 70 / 463k |
 | 5 Dec | NEON-040 merged, r23 bench v5 (warm, pr 1.5) | flips 41 ↔ 60 with everything on; ends at 60 | 65 / 452k |
+| 5 Dec | r24 `?ridetest` (warm, pr 1.5) | cruise 59/56; flak 38/29, red 31/29, green 30/29 (30 lock from 151 s) → clean 30 accepted | 65 / 452k |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
