@@ -1,6 +1,6 @@
 # Whiskey 7 — Plan
 
-**Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR (John's hub: quick links at the top, plus the helper-job list from the db `jobs` collection; Claude keeps `jobs` current whenever a brief is written, sent or merged)
+**Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR (John's hub. **One** card: what to test right now (db doc `focus/current`: id, title, link, lookFor list) and **one** note box, saved to `feedback/<focus id>`. Below it: quick links and the helper-job list (`jobs`). Claude reads `feedback/` at the start of each session, sets a new `focus/current` when the thing to test changes, and keeps `jobs` current whenever a brief is written, sent or merged.)
 **Finish line:** a public link that runs smoothly on John's iPhone: about 5 minutes riding in
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
@@ -32,7 +32,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **Out with helpers:** nothing. Next briefs wait for John's notes on the full ride.
 - **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
   is the motion pleasant or queasy; does the sound work with the ringer off; paste the three briefs.
-- **Next:** wire in NEON-002 and NEON-003 → close stage 2 and 3 → stage 5 run-in.
+- **Next:** John plays the full ride and writes one note on the review page; Claude turns it into the next round of briefs. (Older:) wire in NEON-002 and NEON-003 → close stage 2 and 3 → stage 5 run-in.
 
 ## Decisions
 | Date | Decision |
@@ -67,6 +67,7 @@ iPhone model: _(John to fill in)_
 | 4 Dec | Stage 2 cabin + stick + motion + sound | _(to check)_ | 15 / 19.9k |
 
 ## Workflow
+- **Sessions stay short.** When a chat gets long enough to waste usage (roughly: a stage or two of work, lots of screenshots, or hours of back-and-forth), Claude says so and gives John a ready-to-paste prompt for a new chat that starts from this plan.
 - **Claude (chief of staff):** plans, writes one brief per task in `briefs/`, checks, commits,
   keeps this plan current, and is **accountable for everything that lands on `main`**. Repairs:
   by default fixes go back to the helper as a numbered list in a follow-up prompt (it spends its
