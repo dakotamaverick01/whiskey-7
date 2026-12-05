@@ -12,6 +12,7 @@ comments. Keep it under ~120 lines: Neon can read the repo, so point at files, d
 <What's wrong now and, if known, what causes it. Name files and line areas.>
 
 ## Your task
+<!-- Default: a pack of 2–3 related items, numbered as parts. Single item only with a stated reason. -->
 1. <Specific, checkable step.>
 2. <…>
 
