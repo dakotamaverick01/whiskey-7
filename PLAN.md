@@ -7,6 +7,20 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **PERF SHIP GATE MET (r25c, 5 Dec ~17:10).** `[build r25c hold]` warm: `cruise 57/56 · flak 37/29 · red 30/29 ·
+  green 30/29`, pr 1.5, 30 lock on once at 151 s and never off, John: "perfectly smooth the whole time". Target met
+  as John defined it (60 in cruise, clean locked 30 from flak on). **From now on every new pass keeps this:** a cost
+  ticket per brief, and a `?ridetest` rerun (bump `BUILD` in `ridetest.js`) after anything that adds lights, shadows,
+  glow or full-screen passes. Neon's self-check headless readout ≠ phone.
+- **NEON-041 REVERTED (r25c, John: "major degradation").** After 041 the nice window sweep was gone, the alien scan
+  stayed, and a light "blinked down each window one at a time" from the right. **Reading:** Neon had it backwards.
+  The old `smoothstep(d, 0.95, 0)` lights every window *except* the ones near the light: on the phone that reads as
+  the haunting sweep (haze shafts with a dark gap gliding through). Its "fix" lit one window at a time (the blinking)
+  and made the borrowed jump spot 2× brighter. So the **alien scan is most likely the borrowed jump spot** (a wide cold
+  spot sliding across the cabin). Claude reverted 041 (back to the r20 look) and added **`?slspot=0`** (searchlight
+  without the borrowed spot). Card **r26-searchlight**: John compares the plain ride vs `&slspot=0`. If slspot=0 is
+  right → Claude makes it the default (one line, no Neon). Lesson for briefs: name the effect John likes by what the
+  code does, and have Neon show John's two looks side by side before changing either.
 - **Google time limit until midnight (John, 5 Dec 16:56):** weekly usage fine, Neon/Scout blocked until ~00:00. No plan
   rework: merge what Neon finished, low-usage Claude work meanwhile. **Performance chat merged (~17:10): NEON-041,
   022b, 025b** (all PASS, review/ dropped). **041:** the "alien scan" was a bug: an inverted `smoothstep` in `beams.js`
@@ -403,7 +417,7 @@ otherwise one-tap Copy as today. Claude reads `perf/` at the start of every perf
   trailer shots; pile-up rules added to 028/029 reviews. *Done when* warm bench total ≤ 12 ms in flak.
 - **P3 Baked cabin light** (G): **parked 5 Dec (usage)**. Was: only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
 - **P4 Men** (tier 4): each men job gets a cost ticket in ms from `?bench` v2 (≤ 2 ms total), not just tris.
-- **Ship gate:** after 10 minutes of play, `?ridetest` holds the target in cruise, flak, red and green.
+- **Ship gate:** after 10 minutes of play, `?ridetest` holds the target in cruise, flak, red and green. **Met 5 Dec (r25c).**
 
 **Cost ticket (every pass, replaces "no pass may lower `?bench` flak"):** the brief states its ms budget; Claude's
 review runs the headless check; John's warm `?bench` v2 decides. Over budget → fix brief, not merge.
@@ -421,6 +435,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | 5 Dec | r21 `?bench` v4 (warm, pr 1.5) | 39 fps; all-on 24.5 → 22.5 ms; shadows off −11 (restore failed after) | 70 / 463k |
 | 5 Dec | NEON-040 merged, r23 bench v5 (warm, pr 1.5) | flips 41 ↔ 60 with everything on; ends at 60 | 65 / 452k |
 | 5 Dec | r24 `?ridetest` (warm, pr 1.5) | cruise 59/56; flak 38/29, red 31/29, green 30/29 (30 lock from 151 s) → clean 30 accepted | 65 / 452k |
+| 5 Dec | r25c `?ridetest` ship check (warm, pr 1.5, lock hold) | cruise 57/56; flak/red/green locked 30 (lows 29), one lock-on, smooth → **ship gate met** | ~50–63 / 260–500k (headless) |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
