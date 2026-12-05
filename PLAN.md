@@ -56,7 +56,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **GROK-005 written (session 8):** cabin wall-by-wall (frames, windows, benches, bulkheads, door),
   Whiskey 7 specifics, trooper kit head to toe with how far each item sticks out, seated/standing
   posture, top silhouette features, 10–15 image links. Next: one-trooper mock-up (instanced, so
-  ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check).
+  ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check). **John chose:** Neon builds it in 3D in the real cabin light (seated + standing, `?trooper` close-up camera); brief NEON-011 written once GROK-005 is filed.
 - **Polish list:** helmet rim light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
