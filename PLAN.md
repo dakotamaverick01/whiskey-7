@@ -14,7 +14,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   every frame at the 30 lock), film look's second buffer **without MSAA** (`post.js`), **`?bench` v3**: 13 phases
   splitting the main pass (lamps, fills, red, moon, shadows fully off, PCF edges, surface maps off, outside hidden,
   MSAA off, film look off, pr 2). Headless: no errors, everything restored after each phase, trailer shots unchanged.
-  Review card **r20-bench3**. **Next:** read r20 → write **NEON-030** (light diet, aimed by r20 numbers; lighting.js,
+  Review card **r20-bench3**. **Next:** read r20 → write **NEON-040** (light diet; perf chat uses NEON-040+ so numbers never clash with strategy, aimed by r20 numbers; lighting.js,
   lighting-lamps.js, looks.js, shadows.js are performance-chat files until then).
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
