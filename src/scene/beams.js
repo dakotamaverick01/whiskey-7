@@ -223,14 +223,14 @@ export function create(ctx) {
       const sl = ctx.lighting?.searchlight;
       const slOn = !!(sl && sl.active && sl.strength > 0.01);
       if (slOn) {
-        slDirL.set(-sl.side, -0.24, 0.06).normalize();
+        slDirL.set(-sl.side, 0.18, 0.06).normalize();
         basisFromDir(slDirL, slRot);
       }
 
       for (let i = 0; i < openings.length; i++) {
         const op = openings[i];
         const hit = slOn && op.side === sl.side
-          ? (1 - THREE.MathUtils.smoothstep(Math.abs(op.pos.z - sl.z), 0.0, 1.05)) * sl.strength
+          ? THREE.MathUtils.smoothstep(Math.abs(op.pos.z - sl.z), 0.95, 0.0) * sl.strength
           : 0;
 
         if (hit > 0.01) {
