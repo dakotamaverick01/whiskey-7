@@ -4,6 +4,8 @@
 // 40-ish judder. Fix from r18: a sharpness change rebuilds the film-look buffers (a hitch); the old version counted
 // that hitch as low fps and slid to the floor in 4 s. Now the first second after any change is ignored.
 // Once per RETRY seconds it tries one step back up and keeps it only if fps holds; each failed try doubles the wait.
+// Story ride (r24, John 5 Dec: clean 30 accepted from flak on): once the 30 lock engages it stays on to the end, no
+// retries (each retry was a 3-s judder). Free roam keeps retrying.
 // Off with ?pr=… (fixed ratio), ?bench, or ?autores=0. ?cap=30 forces the 30 lock (testing).
 const ALL_STEPS = [2, 1.75, 1.5];   // with the 1.5 start (P1-A) only the 30 lock is left below it
 const WINDOW = 2, SETTLE = 1, LOW_FPS = 55, HIGH_FPS = 58, RETRY = 30, RETRY_MAX = 120;
@@ -18,6 +20,7 @@ export function createAutoRes(ctx, post) {
   const CAP = STEPS.length;                 // the level past the last sharpness step = locked 30
   let level = 0, frames = 0, time = 0, sinceChange = 0, last = 0;
   let triedUp = false, wait = RETRY;
+  const holdLock = q.has('story');            // story: the 30 lock, once on, stays on
   ctx.autoRes = { level: 0, cap30: false };
 
   function set(i) {
@@ -46,7 +49,7 @@ export function createAutoRes(ctx, post) {
         if (triedUp) wait = Math.min(RETRY_MAX, wait * 2);   // the last step up didn't hold: wait longer next time
         triedUp = false;
         set(level + 1);
-      } else if (level > 0 && sinceChange > wait && (level >= CAP ? fps >= 29.5 : fps >= HIGH_FPS)) {
+      } else if (level > 0 && !(holdLock && level >= CAP) && sinceChange > wait && (level >= CAP ? fps >= 29.5 : fps >= HIGH_FPS)) {
         triedUp = true;
         set(level - 1);
       } else if (triedUp && sinceChange > WINDOW * 3) {
