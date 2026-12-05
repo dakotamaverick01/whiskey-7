@@ -7,16 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 10 (strategy chat, high effort).** Tier 4 planned (section below). **Seven new jobs written**, all
-  on main, files don't overlap: NEON-019 (tier 3 cabin surfaces) · NEON-021 body + suit + faces + pose library ·
-  NEON-022 helmet · NEON-023 chutes + harness · NEON-024 carried gear · SCOUT-001 kit dossier + public-domain photos
-  · QA-001 full-ride fault report. NEON-015b still running (review desk).
-- **Scout = a lighter Gemini in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
-- Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
-  as a Python module; renders with Cycles), so Claude re-runs Neon's scripts when reviewing tier 4 parts.
-- Next: the review desk reviews 015b, 019 and QA-001 as they come; **the strategy chat reviews 021–024** (needs the
-  tier 4 context) and then writes **NEON-025, the assembler**: parts → posed, varied, LOD'd trooper `.glb` →
-  replaces the men in the game, after John sees one dressed man (mock-up gate).
+- **5 Dec, session 11 (review desk).** **NEON-015b merged** (shadows on `main`, `?shadows=0` turns them off).
+  Partial pass: leak fixed, t6 green spill down the aisle, faint floor patches t1/t5. **Still missing: window shapes
+  on the men (t2/t3) and visible beams.** Fix brief **NEON-015c** written (last round on this line; if it fails,
+  tier 2 stops and beams come out). Trailer shots saved: `reference/trailer-shots/05-shadows/`.
+- **John's iPhone test now:** shadows fps (readout up to 674k tris at red/green light, over the 600k guide). Card set.
+- **For the strategy chat (not briefed here):** John's r11 note: our wing great; formation planes need a lot of
+  refinement (maybe a CC0 C-47 model); flak amazing but green tracers off-putting and end too low (think about a few
+  AA types); **clouds distracting, "biggest point of failure" now.**
+- Still running/queued: NEON-019, 021–024, SCOUT-001, QA-001 (unchanged). Review desk takes 015c, 019, QA-001;
+  strategy chat takes 021–024 and writes NEON-025.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -69,7 +69,14 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
   the window), timed with the story; the standing and shuffle motion polished.
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
-## Status — updated 5 Dec 2026 (session 10)
+## Status — updated 5 Dec 2026 (session 11)
+- **NEON-015b merged (review desk, session 11).** On latest main (clean merge over 016–018), check PASS, no page
+  errors. Draws 54–74 (cap 110); readout tris 470k cabin shots, **674k at t5/t6** (shadow passes; guide 600k, iPhone
+  is the judge). Trailer vs 04: t1 faint cold patch down the aisle; t5 cold floor patches; t6 green spot spills down
+  the starboard seats and floor (silhouette weak); t2/t3 unchanged; t4 darker outside flashes; no beams visible
+  anywhere. Leak line gone. Claude's test: the shell isn't blocking; a stronger port moon gives a soft wash on the
+  men, not window shapes, so the hull isn't occluding between windows. Merged as the shadow foundation (tier 3/4 build
+  on it) → **NEON-015c** for patches + beams + tris.
 - **NEON-016 merged:** striped wing fills the windows, nacelle, prop disc, exhaust glow. +3 draws, +3k tris. Modest
   but correct. **NEON-018 merged:** bursts bloom, tracer streams, searchlight a soft beam from a hot source (was a
   flat grey wash). +4 draws, +1k tris; flak.js split into flak-bursts/tracers/beams.
@@ -260,6 +267,7 @@ iPhone model: iPhone 17
 | GROK-007 tier 3 textures | Grok | 1 | none; review note (leather unverified, webbing/canvas picks weak) | filed 5 Dec |
 | NEON-016 own wing + engines | Neon | 1 | none | merged 5 Dec |
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
+| NEON-015 shadows + beams | Neon | 2 (015, 015b) | none; Claude diagnosed for 015c | 015b merged 5 Dec as foundation; patches on men + beams still missing → 015c (last round) |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |

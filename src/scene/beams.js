@@ -1,0 +1,210 @@
+// Volumetric moonlight & flak shafts through cabin windows and the open jump door (NEON-015).
+// One InstancedMesh (1 draw call), additive, no depth writes, aligned to ctx.lighting.moon every frame.
+import * as THREE from 'three';
+import { DOOR, WIN, windowList, wallX } from './cabin-shape.js';
+
+function makeHazeTexture() {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, size, size);
+
+  let seed = 19440606;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  // Soft tileable hazy wisps (drawn with 3x3 wrap so seams never show).
+  for (let i = 0; i < 42; i++) {
+    const cx = rand() * size, cy = rand() * size;
+    const r = 24 + rand() * 52;
+    const a = 0.05 + rand() * 0.09;
+    for (let ox = -size; ox <= size; ox += size) {
+      for (let oy = -size; oy <= size; oy += size) {
+        const x = cx + ox, y = cy + oy;
+        if (x + r < 0 || x - r > size || y + r < 0 || y - r > size) continue;
+        const gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`);
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+  // Very fine floating dust motes.
+  for (let i = 0; i < 110; i++) {
+    const x = rand() * size, y = rand() * size;
+    const r = 0.7 + rand() * 1.4;
+    g.fillStyle = `rgba(255,255,255,${(0.08 + rand() * 0.14).toFixed(3)})`;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function create(ctx) {
+  // Openings: all 14 cabin windows + 1 wider shaft for the open port jump door.
+  const openings = windowList().map(([side, z]) => ({
+    side,
+    pos: new THREE.Vector3(side * (wallX(WIN.y) - 0.02), WIN.y, z),
+    w: WIN.w * 1.04,
+    h: WIN.h * 1.04,
+    gain: 1.0,
+  }));
+  const doorY = (DOOR.y0 + DOOR.y1) * 0.5;
+  openings.push({
+    side: -1,
+    pos: new THREE.Vector3(-(wallX(doorY) - 0.03), doorY, (DOOR.z0 + DOOR.z1) * 0.5),
+    w: (DOOR.z1 - DOOR.z0) * 0.94,
+    h: (DOOR.y1 - DOOR.y0) * 0.88,
+    gain: 0.72,
+  });
+
+  // Tapered open shaft along +Z (z = 0 at opening, z = 1 at far end; narrower at window, spreads inward).
+  const geo = new THREE.CylinderGeometry(0.72, 0.48, 1.0, 12, 1, true);
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, 0, 0.5);
+
+  const fades = new Float32Array(openings.length);
+  const fadeAttr = new THREE.InstancedBufferAttribute(fades, 1);
+  geo.setAttribute('aFade', fadeAttr);
+
+  const hazeTex = makeHazeTexture();
+  const uniforms = {
+    uColor: { value: new THREE.Color(0x86a8dc) },
+    uStrength: { value: 0.24 },
+    uTime: { value: 0 },
+    uHaze: { value: hazeTex },
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+    fog: false,
+    vertexShader: /* glsl */ `
+      attribute float aFade;
+      varying vec2 vUv;
+      varying float vAlong;
+      varying float vFade;
+      varying vec3 vNorm;
+      varying vec3 vViewDir;
+      varying float vViewDist;
+      void main() {
+        vUv = uv;
+        vAlong = position.z;
+        vFade = aFade;
+        vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        vNorm = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        vViewDist = length(mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uStrength;
+      uniform float uTime;
+      uniform sampler2D uHaze;
+      varying vec2 vUv;
+      varying float vAlong;
+      varying float vFade;
+      varying vec3 vNorm;
+      varying vec3 vViewDir;
+      varying float vViewDist;
+      void main() {
+        if (vFade <= 0.001 || uStrength <= 0.001) discard;
+        // Soft edges via view-angle Fresnel + smooth fade near window and at far end.
+        float edge = pow(max(0.0, dot(normalize(vNorm), normalize(vViewDir))), 1.65);
+        float along = smoothstep(0.0, 0.08, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.25);
+        float camFade = smoothstep(0.12, 0.50, vViewDist);
+
+        // Two slowly drifting haze/dust layers so the shaft reads as air, not glass.
+        float h1 = texture2D(uHaze, vec2(vUv.x * 1.4 + uTime * 0.011, vAlong * 1.15 - uTime * 0.032)).r;
+        float h2 = texture2D(uHaze, vec2(vUv.x * 2.3 - uTime * 0.015, vAlong * 1.85 - uTime * 0.021)).r;
+        float haze = 0.56 + 0.92 * (h1 * 0.6 + h2 * 0.4);
+
+        float a = edge * along * camFade * haze * vFade * uStrength;
+        gl_FragColor = vec4(uColor * a, 1.0);
+      }
+    `,
+  });
+
+  const mesh = new THREE.InstancedMesh(geo, mat, openings.length);
+  mesh.name = 'lightBeams';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2;
+  ctx.plane.add(mesh);
+
+  // Pre-allocated scratch math (zero per-frame allocations).
+  const vMoon = new THREE.Vector3();
+  const vTarget = new THREE.Vector3();
+  const vDirW = new THREE.Vector3();
+  const vDirL = new THREE.Vector3();
+  const qInv = new THREE.Quaternion();
+  const xAxis = new THREE.Vector3();
+  const yAxis = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const rot = new THREE.Matrix4();
+  const scale = new THREE.Matrix4();
+  const mat4 = new THREE.Matrix4();
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+
+  return {
+    update(dt, t) {
+      const moon = ctx.lighting?.moon;
+      if (!moon) return;
+      uniforms.uTime.value = t;
+      uniforms.uColor.value.copy(moon.color);
+
+      // Calm moonlight (~3.8) stays faintly visible; flak flashes (~5.3..6.6) flare without blowing out grade 2.
+      const inten = moon.intensity;
+      const calm = Math.min(1, inten / 3.8) * 0.20;
+      const flare = Math.max(0, (inten - 3.8) / 2.2) * 0.48;
+      uniforms.uStrength.value = Math.min(0.68, calm + flare);
+
+      moon.getWorldPosition(vMoon);
+      moon.target.getWorldPosition(vTarget);
+      vDirW.subVectors(vTarget, vMoon).normalize();
+      ctx.plane.getWorldQuaternion(qInv).invert();
+      vDirL.copy(vDirW).applyQuaternion(qInv).normalize();
+
+      // Upright basis with +Z along the light ray.
+      xAxis.crossVectors(up, vDirL);
+      if (xAxis.lengthSq() < 1e-5) xAxis.set(0, 0, 1);
+      else xAxis.normalize();
+      yAxis.crossVectors(vDirL, xAxis).normalize();
+      rot.makeBasis(xAxis, yAxis, vDirL);
+
+      for (let i = 0; i < openings.length; i++) {
+        const op = openings[i];
+        const inward = vDirL.x * (-op.side);
+        const fade = THREE.MathUtils.smoothstep(inward, 0.05, 0.35) * op.gain;
+        fades[i] = fade;
+        if (fade <= 0.001) {
+          mesh.setMatrixAt(i, hidden);
+          continue;
+        }
+        const dFloor = vDirL.y < -0.05 ? (op.pos.y + 0.05) / (-vDirL.y) : 2.5;
+        const dWall = (Math.abs(op.pos.x) + 0.90) / Math.max(0.15, inward);
+        const len = Math.max(0.45, Math.min(2.35, dFloor, dWall));
+
+        scale.makeScale(op.w, op.h, len);
+        mat4.copy(rot).multiply(scale);
+        mat4.setPosition(op.pos);
+        mesh.setMatrixAt(i, mat4);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      fadeAttr.needsUpdate = true;
+    },
+  };
+}
