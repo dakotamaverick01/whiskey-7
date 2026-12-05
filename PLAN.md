@@ -48,7 +48,12 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   Bricquebec branch line. Claude converted it to game coordinates (×0.239 along, ×0.5 sideways). Finding: the real
   Merderet is in the last ~10 s before the green light, not at 3:00–3:30; Sainte-Mère-Église is ~2 km past the DZ.
   **NEON-010 written:** real layout via a painted map texture (+0 draws). Field zones/orchards = possible NEON-011.
-- **Polish list:** helmet rim light; ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
+- **John, 4 Dec late: the interior is the product.** Most of the ride is spent looking inside the cabin; the cabin
+  and the troopers aren't there yet. Not scope creep: it's the finish line itself. Budget headroom is large
+  (65k of 300k tris, 26 of 150 draws). Next stage = **interior pass**: references first (GROK-005: C-47 cabin
+  detail + 1944 jump kit silhouettes, photos), then a one-trooper mock-up for John before rebuilding all 18,
+  then the cabin. Work in packs of 2–3 items, two Neon jobs in parallel when files don't overlap.
+- **Polish list:** helmet rim light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
 - **Waiting on John:** send NEON-009 to Neon; send NEON-010 to Neon; iPhone check of the sky (round 7); iPhone model.
@@ -68,6 +73,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Water: option A, Neon fixes our own sea (NEON-006), not three.js `Water`. |
 | 4 Dec | Neon works in the repo via Antigravity (branch-and-push); Claude reviews and merges. |
 | 4 Dec | Terrain: Grok researches the ground (GROK-003), then Neon rebuilds the land (NEON-008). Priority: hedgerows, moonlit floods, one fire. |
+| 4 Dec | Interior pass before shipping: cabin + troopers are where the viewer looks. Packs of 2–3 items, parallel Neon jobs. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
