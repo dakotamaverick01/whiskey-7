@@ -36,7 +36,7 @@ const NIGHT = {
   exposure: 1.14,
   background: 0x03050a,
   fog: { color: 0x050810, density: 0.026 },
-  hemi: { sky: 0x3a5076, ground: 0x182234, intensity: 0.36 },
+  hemi: { sky: 0x3a5076, ground: 0x182234, intensity: 0.42 },
   moon: { color: 0x86a8dc, intensity: 2.5, pos: RIM_POS, target: RIM_TARGET },
 };
 const NIGHT_SKY = { glass: 0x101828, door: 0x283448 };
@@ -55,7 +55,7 @@ export const LOOKS = {
   b: {
     id: 'b', name: 'Red light',
     ...NIGHT,
-    hemi: { sky: 0x363c50, ground: 0x1c161c, intensity: 0.32 },
+    hemi: { sky: 0x363c50, ground: 0x1c161c, intensity: 0.38 },
     moon: { color: 0x5876a4, intensity: 0.45, pos: RIM_POS, target: RIM_TARGET },
     doorFill: { ...DOOR_FILL, color: 0x5c78a4, intensity: 0.55 },
     rearFill: { color: 0x485e82, intensity: 1.70 },

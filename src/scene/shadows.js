@@ -3,6 +3,10 @@
 // and gives the instanced troopers a variant-aware depth material so hidden kit doesn't cast shadows.
 import * as THREE from 'three';
 
+// Interior meshes lit by the exterior moon light MUST keep receiveShadow = true so the hull blocks
+// moonlight from shining through them. Only meshes facing away from moon (crewRecess)
+// or unlit meshes can safely drop receiveShadow. We still drop castShadow on hullMesh (shadowHullShell
+// covers it) and all small detail. Placards keep receiving: unshadowed they glow red at the red light (Claude, 040 review).
 const RECEIVE_ONLY = new Set(['floorRails', 'anchorCable', 'bulkheadPlacards', 'flangedRibs', 'kitBags']);
 const NO_SHADOW = new Set(['windows']);
 
@@ -37,13 +41,18 @@ export function create(ctx) {
       obj.receiveShadow = false;
       return;
     }
-    if (obj.name === 'crewRecess' && mat) mat.shadowSide = THREE.DoubleSide;
+    if (obj.name === 'crewRecess') {
+      if (mat) mat.shadowSide = THREE.DoubleSide;
+      obj.castShadow = true;
+      obj.receiveShadow = false;
+      return;
+    }
     if (mat === mats.wood || RECEIVE_ONLY.has(obj.name)) {
       obj.castShadow = false;
       obj.receiveShadow = true;
       return;
     }
-    obj.castShadow = true;
+    obj.castShadow = obj !== hullMesh;   // shadowHullShell casts the hull shadow (avoids double draw + acne)
     obj.receiveShadow = true;
   });
 
@@ -91,7 +100,7 @@ export function create(ctx) {
 
   const bundles = ctx.plane?.getObjectByName('bundles');
   if (bundles) {
-    bundles.castShadow = true;
+    bundles.castShadow = false;
     bundles.receiveShadow = true;
   }
 
