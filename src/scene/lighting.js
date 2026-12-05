@@ -10,6 +10,8 @@ const JUMP_LIGHT_OFFSET = new THREE.Vector3(0.15, -0.02, 0.0);
 // windows and throw sharp window patches + beams across the cabin onto the port men's shoulders/chests).
 const MOON_REST_POS = new THREE.Vector3(6.8, 1.75, -1.8);
 const MOON_REST_TARGET = new THREE.Vector3(0, 0.85, 0);
+const JUMP_SPOT_TARGET = new THREE.Vector3(0.0, 0.04, -4.4);
+const SEARCH_COLOR = new THREE.Color(0x9ec4ff);
 const MOON_PATCH_GAIN = 1.75;
 const JUMP_SPOT_GAIN = 52;
 const BLEND_DURATION = 12;
@@ -26,62 +28,37 @@ const NUM_KEYS = [
 ];
 
 function makeState() {
-  const s = { moonPos: new THREE.Vector3(), moonTarget: new THREE.Vector3() };
+  const s = {};
   for (const k of COLOR_KEYS) s[k] = new THREE.Color();
   for (const k of NUM_KEYS) s[k] = 0;
   return s;
 }
 
-function loadLook(s, look) {
-  s.bg.setHex(look.background);
-  s.fog.setHex(look.fog.color);
-  s.hemiSky.setHex(look.hemi.sky);
-  s.hemiGround.setHex(look.hemi.ground);
-  s.moon.setHex(look.moon.color);
-  s.doorFill.setHex(look.doorFill.color);
-  s.rearFill.setHex(look.rearFill?.color ?? 0x44608c);
-  s.red.setHex(look.red.color);
-  s.lamp.setHex(look.lamps.color);
-  s.bulb.setHex(look.lamps.bulb);
-  const m = look.materials;
-  s.skin.setHex(m.skin);
-  s.metal.setHex(m.metal);
-  s.wood.setHex(m.wood);
-  s.glass.setHex(m.glass);
-  s.door.setHex(m.door);
-  s.redLamp.setHex(m.redLamp);
-
-  s.exposure = look.exposure;
-  s.fogDensity = look.fog.density;
-  s.hemiInt = look.hemi.intensity;
-  s.moonInt = look.moon.intensity;
-  s.moonPos.set(look.moon.pos[0], look.moon.pos[1], look.moon.pos[2]);
-  s.moonTarget.set(look.moon.target[0], look.moon.target[1], look.moon.target[2]);
-  s.doorFillInt = look.doorFill.intensity;
-  s.doorFillDist = look.doorFill.distance;
-  s.doorFillDecay = look.doorFill.decay;
-  s.rearFillInt = look.rearFill?.intensity ?? 0.25;
-  s.redInt = look.red.intensity;
-  s.redDist = look.red.distance;
-  s.redDecay = look.red.decay;
-  s.redFlicker = look.red.flicker || 0;
-  s.lampInt = look.lamps.intensity;
-  s.lampDist = look.lamps.distance;
-  s.lampDecay = look.lamps.decay ?? 2.0;
+function loadLook(s, l) {
+  const m = l.materials;
+  s.bg.setHex(l.background); s.fog.setHex(l.fog.color);
+  s.hemiSky.setHex(l.hemi.sky); s.hemiGround.setHex(l.hemi.ground);
+  s.moon.setHex(l.moon.color); s.doorFill.setHex(l.doorFill.color);
+  s.rearFill.setHex(l.rearFill?.color ?? 0x44608c);
+  s.red.setHex(l.red.color); s.lamp.setHex(l.lamps.color); s.bulb.setHex(l.lamps.bulb);
+  s.skin.setHex(m.skin); s.metal.setHex(m.metal); s.wood.setHex(m.wood);
+  s.glass.setHex(m.glass); s.door.setHex(m.door); s.redLamp.setHex(m.redLamp);
+  s.exposure = l.exposure; s.fogDensity = l.fog.density;
+  s.hemiInt = l.hemi.intensity; s.moonInt = l.moon.intensity;
+  s.doorFillInt = l.doorFill.intensity; s.doorFillDist = l.doorFill.distance; s.doorFillDecay = l.doorFill.decay;
+  s.rearFillInt = l.rearFill?.intensity ?? 0.25;
+  s.redInt = l.red.intensity; s.redDist = l.red.distance; s.redDecay = l.red.decay; s.redFlicker = l.red.flicker || 0;
+  s.lampInt = l.lamps.intensity; s.lampDist = l.lamps.distance; s.lampDecay = l.lamps.decay ?? 2.0;
 }
 
 function copyState(dst, src) {
   for (const k of COLOR_KEYS) dst[k].copy(src[k]);
   for (const k of NUM_KEYS) dst[k] = src[k];
-  dst.moonPos.copy(src.moonPos);
-  dst.moonTarget.copy(src.moonTarget);
 }
 
 function lerpState(dst, a, b, u) {
   for (const k of COLOR_KEYS) dst[k].lerpColors(a[k], b[k], u);
   for (const k of NUM_KEYS) dst[k] = a[k] + (b[k] - a[k]) * u;
-  dst.moonPos.lerpVectors(a.moonPos, b.moonPos, u);
-  dst.moonTarget.lerpVectors(a.moonTarget, b.moonTarget, u);
 }
 
 export function create(ctx) {
@@ -105,9 +82,10 @@ export function create(ctx) {
   moon.shadow.normalBias = 0.004;
 
   const red = new THREE.PointLight(0xff2816, 1.3, 5.2, 2.0);
+  const jumpSpotPos = jumpPos.clone().add(new THREE.Vector3(0.32, 0.02, -0.04));
   const jumpSpot = new THREE.SpotLight(0xff2816, 0, 13.5, Math.PI / 3.0, 0.30, 0.72);
-  jumpSpot.position.copy(jumpPos).add(new THREE.Vector3(0.32, 0.02, -0.04));
-  jumpSpot.target.position.set(0.0, 0.04, -4.4);
+  jumpSpot.position.copy(jumpSpotPos);
+  jumpSpot.target.position.copy(JUMP_SPOT_TARGET);
   jumpSpot.castShadow = true;
   jumpSpot.shadow.mapSize.set(1024, 1024);
   jumpSpot.shadow.camera.near = 0.25;
@@ -171,13 +149,28 @@ export function create(ctx) {
     side: -1,
   };
 
+  const moonGoalPos = MOON_REST_POS.clone();
+  const searchlight = { active: false, side: -1, z: 0, strength: 0 };
+
+  function restoreJumpSpot() {
+    jumpSpot.position.copy(jumpSpotPos);
+    jumpSpot.target.position.copy(JUMP_SPOT_TARGET);
+    jumpSpot.angle = Math.PI / 3.0;
+    jumpSpot.penumbra = 0.30;
+    jumpSpot.distance = 13.5;
+    jumpSpot.decay = 0.72;
+  }
+
   function showLamps() {
     if (mats.redLamp) mats.redLamp.color.copy(jumpLight === 'red' ? cur.redLamp : LAMP_OFF_RED);
     if (mats.greenLamp) mats.greenLamp.color.copy(jumpLight === 'green' ? GREEN : LAMP_OFF_GREEN);
     const col = jumpLight === 'green' ? GREEN : cur.red;
     red.color.copy(col);
-    jumpSpot.color.copy(col);
-    jumpSpot.castShadow = jumpLight !== 'off';
+    if (jumpLight !== 'off' || !searchlight.active) {
+      restoreJumpSpot();
+      jumpSpot.color.copy(col);
+      jumpSpot.castShadow = jumpLight !== 'off';
+    }
 
     // At green the red overhead lamps lose their red but stay on, dim and cold (dark, not black). Claude, 015d review.
     const greenOff = jumpLight === 'green';
@@ -205,7 +198,7 @@ export function create(ctx) {
 
     moon.color.copy(cur.moon);
     moon.intensity = cur.moonInt * MOON_PATCH_GAIN;
-    moon.position.copy(MOON_REST_POS);
+    moonGoalPos.copy(MOON_REST_POS);
     moon.target.position.copy(MOON_REST_TARGET);
 
     doorFill.color.copy(cur.doorFill);
@@ -252,6 +245,10 @@ export function create(ctx) {
     flash.spec = null;
     flash.age = 0;
     flash.nextIn = look.flash ? look.flash.initialDelay : Infinity;
+    searchlight.active = false;
+    searchlight.strength = 0;
+    moon.position.copy(MOON_REST_POS);
+    moonGoalPos.copy(MOON_REST_POS);
 
     applyCurrentState();
   }
@@ -302,9 +299,8 @@ export function create(ctx) {
       flash.popAmp = Math.random() < 0.65 ? 0.35 + Math.random() * 0.35 : 0;
     } else {
       const dir = Math.random() < 0.5 ? 1 : -1;
-      flash.startZ = -3.8 * dir;
+      flash.startZ = -4.6 * dir;
       flash.endZ = 4.6 * dir;
-      flash.posY = 2.0 + Math.random() * 2.2;
       flash.popAmp = 0;
     }
   }
@@ -312,30 +308,29 @@ export function create(ctx) {
   function evalFlashEnvelope(p) {
     if (flash.type === 'flak') {
       const primary = p < 0.07 ? p / 0.07 : Math.exp(-5.4 * (p - 0.07));
-      const pop =
-        flash.popAmp > 0
-          ? Math.exp(-Math.pow((p - flash.popAt) / 0.055, 2)) * flash.popAmp
-          : 0;
+      const pop = flash.popAmp > 0 ? Math.exp(-Math.pow((p - flash.popAt) / 0.055, 2)) * flash.popAmp : 0;
       return Math.min(1.15, primary + pop);
     }
-    return Math.pow(Math.sin(Math.PI * p), 1.55);
+    return Math.pow(Math.sin(Math.PI * p), 0.75);
   }
 
   function updateBlackoutFlash(dt) {
     const cfg = activeLook.flash;
     if (!flash.active) {
       if (!cfg) return;
-      flash.nextIn -= dt;
-      if (flash.nextIn <= 0) {
-        triggerFlash(cfg);
-      } else {
-        return;
-      }
+      if ((flash.nextIn -= dt) <= 0) triggerFlash(cfg);
+      else return;
     }
 
     flash.age += dt;
     const p = flash.age / flash.duration;
     if (p >= 1) {
+      if (flash.type === 'searchlight') {
+        searchlight.active = false;
+        searchlight.strength = 0;
+        restoreJumpSpot();
+        showLamps();
+      }
       flash.active = false;
       flash.spec = null;
       restorePresetBase();
@@ -343,23 +338,39 @@ export function create(ctx) {
     }
 
     const spec = flash.spec;
-    const k = evalFlashEnvelope(p) * flash.strength;   // 0 .. ~1.3
-    const c = Math.min(1, k);
-
-    // Carry the flash on the moon light, moved outside the windows on one side.
-    // Keep target at cabin centre so the tight shadow frustum stays fitted during flashes.
     const z = flash.startZ + (flash.endZ - flash.startZ) * p;
-    moon.position.set(6 * flash.side, flash.posY, z * 0.4);
+    if (flash.type === 'searchlight') {
+      const env = evalFlashEnvelope(p);
+      const str = env * Math.min(1.15, flash.strength);
+      searchlight.active = true;
+      searchlight.side = flash.side;
+      searchlight.z = z;
+      searchlight.strength = str;
+      if (jumpLight === 'off') {
+        jumpSpot.position.set(flash.side * 0.92, 1.18, z);
+        jumpSpot.target.position.set(-flash.side * 1.15, 1.46, z + (flash.endZ > flash.startZ ? 0.12 : -0.12));
+        jumpSpot.color.copy(SEARCH_COLOR);
+        jumpSpot.angle = Math.PI / 14;
+        jumpSpot.penumbra = 0.20;
+        jumpSpot.distance = 3.6;
+        jumpSpot.decay = 1.6;
+        jumpSpot.intensity = 3.2 * str;
+        jumpSpot.castShadow = false;
+      }
+      if (mats.glass?.color) mats.glass.color.lerpColors(cur.glass, flashGlassColor, env * 0.55);
+      return;
+    }
+
+    const k = evalFlashEnvelope(p) * flash.strength;
+    const c = Math.min(1, k);
+    moonGoalPos.set(6 * flash.side, flash.posY, z * 0.4);
     moon.target.position.copy(MOON_REST_TARGET);
     moon.color.lerpColors(cur.moon, flashMoonColor, c);
     moon.intensity = cur.moonInt * MOON_PATCH_GAIN + spec.moonBoost * k;
-
     hemi.color.lerpColors(cur.hemiSky, flashHemiColor, c);
     hemi.intensity = cur.hemiInt + spec.hemiBoost * k;
-
     doorFill.color.lerpColors(cur.doorFill, flashDoorFillColor, c);
     doorFill.intensity = cur.doorFillInt + spec.doorFillBoost * k;
-
     fog.color.lerpColors(cur.fog, flashFogColor, c * 0.6);
     bgColor.lerpColors(cur.bg, flashBgColor, c);
     if (mats.glass?.color) mats.glass.color.lerpColors(cur.glass, flashGlassColor, c);
@@ -384,6 +395,7 @@ export function create(ctx) {
     setJumpLight(state) { jumpLight = state; showLamps(); },
     get look() { return activeLook.id; },
     get moon() { return moon; },
+    get searchlight() { return searchlight; },
   };
 
   return {
@@ -391,18 +403,17 @@ export function create(ctx) {
       if (blend.active) {
         blend.age += dt;
         const p = Math.min(1, blend.age / BLEND_DURATION);
-        const u = p * p * (3 - 2 * p);
-        lerpState(cur, from, to, u);
+        lerpState(cur, from, to, p * p * (3 - 2 * p));
         applyCurrentState();
         if (p >= 1) blend.active = false;
       }
-      // Slight, smooth flicker on the red/green jump lamp (spot casts shadows, point gives soft fill).
       const f = cur.redFlicker;
       const wobble = Math.sin(t * 11.3) * 0.5 + Math.sin(t * 6.7 + 1.3) * 0.35 + Math.sin(t * 23.1) * 0.15;
       const mul = jumpLight === 'off' ? 0 : 1 + f * wobble;
       red.intensity = cur.redInt * 0.45 * mul;
-      jumpSpot.intensity = cur.redInt * JUMP_SPOT_GAIN * mul;
+      if (jumpLight !== 'off' || !searchlight.active) jumpSpot.intensity = cur.redInt * JUMP_SPOT_GAIN * mul;
       updateBlackoutFlash(dt);
+      moon.position.lerp(moonGoalPos, 1 - Math.exp(-Math.min(dt, 0.1) * 3.2));
     },
   };
 }
