@@ -12,9 +12,10 @@ export function createPerf(ctx) {
         const info = ctx.renderer.info.render;
         const pr = Number(ctx.renderer.getPixelRatio().toFixed(2));
         const g = ctx.post?.enabled ? `g${ctx.post.grade}` : 'off';
+        const sh = ctx.renderer.shadowMap.enabled ? ' · sh' : '';
         el.textContent =
           `fps ${(frames / time).toFixed(0)}  worst ${(1 / worst).toFixed(0)}\n` +
-          `draws ${info.calls}  tris ${(info.triangles / 1000).toFixed(1)}k · pr ${pr} · ${g}`;
+          `draws ${info.calls}  tris ${(info.triangles / 1000).toFixed(1)}k · pr ${pr} · ${g}${sh}`;
         frames = 0; time = 0; worst = 0;
       }
       ctx.renderer.info.reset();
