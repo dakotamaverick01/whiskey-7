@@ -111,11 +111,51 @@ export function create(ctx) {
     if (st.index === 11 && st.side < 0) seats.push({ side: st.side, z: st.z, x: st.x, y: st.y, role: 'jumpmaster' });
   }
 
+  const RIM_LOOKS = { a: new THREE.Color(0xe8b272), b: new THREE.Color(0xe83820), c: new THREE.Color(0x8ab4ea) };
+  const rimUniforms = {
+    uRimColor: { value: (RIM_LOOKS[ctx.lighting?.look] || RIM_LOOKS.a).clone() },
+    uRimStrength: { value: 0.19 },
+  };
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uRimColor = rimUniforms.uRimColor;
+    shader.uniforms.uRimStrength = rimUniforms.uRimStrength;
+    shader.vertexShader = 'attribute vec2 aPart;\nattribute float aVariant;\nvarying float vRimWeight;\nvarying float vObjNy;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        float w7Bit = exp2(floor(aVariant + 0.5));
+        float w7Mask = aPart.x < 0.5 ? 7.0 : aPart.x;
+        float w7Keep = step(0.5, mod(floor(w7Mask / w7Bit + 0.001), 2.0));
+        transformed *= w7Keep;
+        vRimWeight = aPart.y;
+        vObjNy = normal.y;`);
+    shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRimStrength;\nvarying float vRimWeight;\nvarying float vObjNy;\n' +
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float w7NdV = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+        float w7Fres = pow(1.0 - w7NdV, 3.5);
+        float w7Up = 0.52 + 0.48 * smoothstep(-0.35, 0.45, vObjNy);
+        float w7W = vRimWeight > 0.005 ? max(0.0, vRimWeight - 0.02) : smoothstep(0.03, 0.16, dot(vColor.rgb, vec3(0.299, 0.587, 0.114))) * 0.50;
+        outgoingLight += uRimColor * (w7Fres * w7Up * w7W * uRimStrength);
+        #include <opaque_fragment>`);
+  };
+  material.customProgramCacheKey = () => 'w7-trooper-v2';
+
   const params = new URLSearchParams(location.search);
   const boxMen = params.has('boxmen');   // the old stand-ins, for comparison
   const oldMen = params.has('oldmen');   // NEON-003 figure, for comparison
-  const mesh = new THREE.InstancedMesh(boxMen ? buildFigure() : oldMen ? buildOldTrooper() : buildTrooperGeometry(), material, seats.length);
+  const story = params.has('story');
+  const seatedGeo = boxMen ? buildFigure() : oldMen ? buildOldTrooper() : buildTrooperGeometry();
+  const standingGeo = boxMen ? buildFigure(standingParts()) : oldMen ? buildOldStanding() : buildStandingTrooperGeometry();
+
+  // Spread 3 variants (0=Griswold, 1=leg bag, 2=plain M1C + thigh gas-mask) so neighbours & across-aisle differ.
+  const variants = new Float32Array(seats.length);
+  let pCount = 0, sCount = 0;
+  seats.forEach((seat, i) => {
+    variants[i] = seat.side < 0 ? (pCount++ % 3) : ((sCount++ + 1) % 3);
+  });
+  seatedGeo.setAttribute('aVariant', new THREE.InstancedBufferAttribute(variants, 1));
+  standingGeo.setAttribute('aVariant', new THREE.InstancedBufferAttribute(variants.slice(), 1));
+
+  const mesh = new THREE.InstancedMesh(seatedGeo, material, seats.length);
   mesh.name = 'stick';
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3();
@@ -143,7 +183,7 @@ export function create(ctx) {
   mesh.computeBoundingSphere();
 
   mesh.frustumCulled = false;                 // the men move around later; don't let them pop out
-  const standing = new THREE.InstancedMesh(boxMen ? buildFigure(standingParts()) : oldMen ? buildOldStanding() : buildStandingTrooperGeometry(), material, seats.length);
+  const standing = new THREE.InstancedMesh(standingGeo, material, seats.length);
   standing.name = 'stickStanding';
   standing.frustumCulled = false;
   standing.instanceColor = mesh.instanceColor.clone();
@@ -155,5 +195,12 @@ export function create(ctx) {
   // Shared with other modules (read-only contract — see AGENTS.md).
   ctx.stick = { mesh, standing, seats, material, ...moves.api };
 
-  return { update: moves.update };
+  return {
+    update(dt, t) {
+      moves.update(dt, t);
+      const target = RIM_LOOKS[ctx.lighting?.look] || RIM_LOOKS.a;
+      if (!ctx.started || dt <= 0) rimUniforms.uRimColor.value.copy(target);
+      else rimUniforms.uRimColor.value.lerp(target, 1 - Math.exp(-dt * (story ? 0.45 : 4.0)));
+    },
+  };
 }
