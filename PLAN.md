@@ -6,8 +6,10 @@ Whiskey 7's cabin with the stick, from the Channel crossing through the flak to 
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, 00:25, end of session 8.** NEON-012 (men round 2) and NEON-013 (cabin from photos) are with Neon,
-  in parallel. Nothing half-done on Claude's side. Next: review whichever Neon pushes first.
+- **5 Dec, 01:10, session 9 start.** Checked: neither `neon/012-…` nor `neon/013-…` is pushed yet; no new
+  review-page feedback since round 8 (already logged). Nothing half-done on Claude's side.
+  Next: when John says "Neon pushed NEON-012/013", review that branch (`check.mjs`, `shoot.mjs`, lit close-up).
+  Still owed by John: iPhone fps with the new men.
 - John is running his weekly usage down to the cap, then using a reset: chats may stop mid-reply.
 
 ## Status — updated 5 Dec 2026 (session 8)
