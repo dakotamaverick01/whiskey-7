@@ -57,7 +57,7 @@ Blender on John's computer is allowed as a **model-building tool**, never as par
 - Every model is built by a Python script in `tools/blender/`, run with no window:
   `blender --background --python tools/blender/<script>.py -- <args>`. One command, no clicks, so it can
   be re-run and reviewed. No hand edits saved only in a `.blend` file.
-- Source models (CC0 only) are committed under `tools/blender/sources/` so anyone, Claude included, can re-run the
+- Source models (CC0, or CC-BY with a credit line) are committed under `tools/blender/sources/` so anyone, Claude included, can re-run the
   scripts; credited in `assets/CREDITS.md`. They are never loaded by the website.
 - **The men** (tier 4) follow the contract in `tools/blender/README.md`: part files, bone names, material palette,
   triangle budgets. Read it before any men job.
