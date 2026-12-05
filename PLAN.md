@@ -7,6 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Searchlight settled (r26, 17:22):** A = r20 look (sweep + scan); B (`slspot=0`) = **scan only**. So the
+  haunting sweep **is the borrowed jump spot** and the alien scan **is the `beams.js` searchlight shafts** (the
+  inverted smoothstep flooding every far window). Neon's 041 diagnosis was right; its fix broke the spot. Claude
+  change: searchlight shafts in `beams.js` **off by default** (`?slbeams=1` = old look), spot untouched. Card r27.
+  John on `?newman`: "significant improvement, not final" → **approved for NEON-032** (strategy, after midnight).
 - **Fresh-version links (5 Dec 17:20, John: no more waiting for the cache).** `node tools/stamp.mjs` rewrites
   `index.html` so every `src/` file loads as `?v=<stamp>` (import map), and every link Claude gives John carries
   `&v=<stamp>` → his phone fetches the new version as soon as GitHub Pages has deployed (~1–2 min after push).

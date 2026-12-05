@@ -49,6 +49,7 @@ function makeHazeTexture() {
   return tex;
 }
 
+const SL_BEAMS = /[?&]slbeams=1/.test(location.search);   // searchlight window shafts: off (r26), ?slbeams=1 = old look
 export function create(ctx) {
   // Openings: all 14 cabin windows + 1 wider shaft for the open port jump door.
   const openings = windowList().map(([side, z]) => ({
@@ -221,7 +222,7 @@ export function create(ctx) {
       uniforms.uStrength.value = Math.min(0.74, calm + flare);
 
       const sl = ctx.lighting?.searchlight;
-      const slOn = !!(sl && sl.active && sl.strength > 0.01);
+      const slOn = SL_BEAMS && !!(sl && sl.active && sl.strength > 0.01);   // r26: these shafts were the 'alien scan'
       if (slOn) {
         slDirL.set(-sl.side, 0.18, 0.06).normalize();
         basisFromDir(slDirL, slRot);
