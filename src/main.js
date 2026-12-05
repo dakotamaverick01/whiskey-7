@@ -8,6 +8,8 @@ import { createPost } from './core/post.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
+import * as shadows from './scene/shadows.js';
+import * as beams from './scene/beams.js';
 import * as outside from './scene/outside.js';
 import * as outsideLand from './scene/outside-land.js';
 import * as flak from './scene/flak.js';
@@ -16,7 +18,7 @@ import * as sound from './scene/sound.js';
 import * as director from './scene/director.js';
 
 // Scene modules, in the order they are created. Add new parts here.
-const SCENE_MODULES = [cabin, lighting, stick, outside, outsideLand, flak, motion, sound, director];
+const SCENE_MODULES = [cabin, lighting, stick, shadows, beams, outside, outsideLand, flak, motion, sound, director];
 
 const ctx = createRenderer(document.getElementById('app'));
 const modules = SCENE_MODULES.map((m) => m.create(ctx));

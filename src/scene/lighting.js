@@ -6,6 +6,12 @@ import { createCabinLamps } from './lighting-lamps.js';
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
 const JUMP_LIGHT_OFFSET = new THREE.Vector3(0.15, -0.02, 0.0);
+// Low starboard moon (~15 deg elevation, angled fore-to-aft so rays clear starboard men and
+// throw sharp window patches + diagonal beams across t2_faces and t3_coast onto the port bench).
+const MOON_REST_POS = new THREE.Vector3(6.8, 2.75, -2.8);
+const MOON_REST_TARGET = new THREE.Vector3(0, 0.85, 0);
+const MOON_PATCH_GAIN = 1.4;
+const JUMP_SPOT_GAIN = 52;
 const BLEND_DURATION = 12;
 
 const COLOR_KEYS = [
@@ -85,16 +91,34 @@ export function create(ctx) {
   ).add(JUMP_LIGHT_OFFSET);
   const doorPos = cabin?.doorPos ? cabin.doorPos.clone() : DEFAULT_DOOR_POS.clone();
 
-  // Persistent 8-light rig (4 base + 4 cabin lamps; reconfigured per preset to avoid shader recompiles)
+  // Persistent light rig (reconfigured per preset to avoid shader recompiles)
   const hemi = new THREE.HemisphereLight(0x3e567d, 0x06080d, 0.36);
   const moon = new THREE.DirectionalLight(0xaec9f0, 1.35);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(2048, 2048);
+  const wb = cabin?.walkBounds;
+  const halfLen = wb ? Math.max(Math.abs(wb.minZ), Math.abs(wb.maxZ)) + 1.2 : 5.5;
+  Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: 2.0, bottom: -2.0, near: 0.5, far: 16 });
+  moon.shadow.bias = -0.0003;
+  moon.shadow.normalBias = 0.004;
+
   const red = new THREE.PointLight(0xff2816, 1.3, 5.2, 2.0);
+  const jumpSpot = new THREE.SpotLight(0xff2816, 0, 13.5, Math.PI / 3.0, 0.30, 0.72);
+  jumpSpot.position.copy(jumpPos).add(new THREE.Vector3(0.32, 0.02, -0.04));
+  jumpSpot.target.position.set(0.0, 0.04, -4.4);
+  jumpSpot.castShadow = true;
+  jumpSpot.shadow.mapSize.set(1024, 1024);
+  jumpSpot.shadow.camera.near = 0.25;
+  jumpSpot.shadow.camera.far = 13.5;
+  jumpSpot.shadow.bias = -0.0004;
+  jumpSpot.shadow.normalBias = 0.006;
+
   const doorFill = new THREE.PointLight(0x8ab2e8, 2.4, 7.5, 1.8);
 
   red.position.copy(jumpPos);
   scene.add(hemi, moon, moon.target);
   const cabinParent = ctx.plane || scene;
-  cabinParent.add(red, doorFill);            // cabin lights move with the aircraft (Claude)
+  cabinParent.add(red, jumpSpot, jumpSpot.target, doorFill); // cabin lights move with the aircraft
   const cabinLamps = createCabinLamps(cabinParent);
 
   const fog = new THREE.FogExp2(0x060a14, 0.052);
@@ -144,7 +168,10 @@ export function create(ctx) {
   function showLamps() {
     if (mats.redLamp) mats.redLamp.color.copy(jumpLight === 'red' ? cur.redLamp : LAMP_OFF_RED);
     if (mats.greenLamp) mats.greenLamp.color.copy(jumpLight === 'green' ? GREEN : LAMP_OFF_GREEN);
-    if (jumpLight === 'green') red.color.copy(GREEN); else red.color.copy(cur.red);
+    const col = jumpLight === 'green' ? GREEN : cur.red;
+    red.color.copy(col);
+    jumpSpot.color.copy(col);
+    jumpSpot.castShadow = jumpLight !== 'off';
   }
 
   function applyDoorFillPos(look) {
@@ -162,9 +189,9 @@ export function create(ctx) {
     hemi.intensity = cur.hemiInt;
 
     moon.color.copy(cur.moon);
-    moon.intensity = cur.moonInt;
-    moon.position.copy(cur.moonPos);
-    moon.target.position.copy(cur.moonTarget);
+    moon.intensity = cur.moonInt * MOON_PATCH_GAIN;
+    moon.position.copy(MOON_REST_POS);
+    moon.target.position.copy(MOON_REST_TARGET);
 
     doorFill.color.copy(cur.doorFill);
     doorFill.intensity = cur.doorFillInt;
@@ -307,11 +334,12 @@ export function create(ctx) {
     const c = Math.min(1, k);
 
     // Carry the flash on the moon light, moved outside the windows on one side.
+    // Keep target at cabin centre so the tight shadow frustum stays fitted during flashes.
     const z = flash.startZ + (flash.endZ - flash.startZ) * p;
-    moon.position.set(6 * flash.side, flash.posY, z);
-    moon.target.position.set(0, 0.8, z * 0.6);
+    moon.position.set(6 * flash.side, flash.posY, z * 0.4);
+    moon.target.position.copy(MOON_REST_TARGET);
     moon.color.lerpColors(cur.moon, flashMoonColor, c);
-    moon.intensity = cur.moonInt + spec.moonBoost * k;
+    moon.intensity = cur.moonInt * MOON_PATCH_GAIN + spec.moonBoost * k;
 
     hemi.color.lerpColors(cur.hemiSky, flashHemiColor, c);
     hemi.intensity = cur.hemiInt + spec.hemiBoost * k;
@@ -337,6 +365,7 @@ export function create(ctx) {
     },
     setJumpLight(state) { jumpLight = state; showLamps(); },
     get look() { return activeLook.id; },
+    get moon() { return moon; },
   };
 
   return {
@@ -349,10 +378,12 @@ export function create(ctx) {
         applyCurrentState();
         if (p >= 1) blend.active = false;
       }
-      // Slight, smooth flicker on the red jump lamp.
+      // Slight, smooth flicker on the red/green jump lamp (spot casts shadows, point gives soft fill).
       const f = cur.redFlicker;
       const wobble = Math.sin(t * 11.3) * 0.5 + Math.sin(t * 6.7 + 1.3) * 0.35 + Math.sin(t * 23.1) * 0.15;
-      red.intensity = jumpLight === 'off' ? 0 : cur.redInt * (1 + f * wobble);
+      const mul = jumpLight === 'off' ? 0 : 1 + f * wobble;
+      red.intensity = cur.redInt * 0.45 * mul;
+      jumpSpot.intensity = cur.redInt * JUMP_SPOT_GAIN * mul;
       updateBlackoutFlash(dt);
     },
   };
