@@ -24,7 +24,9 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   black cut-outs, no visible rim light. **NEON-007b written** (same branch): light the men, 3–4 pools, rim on helmets.
 - **Claude to fix (not Neon's):** during flak an outside searchlight beam (`flak.js`) can draw a flat pale disc over
   the back of the cabin (seen in headless shots; additive beam passes through the fuselage). Fix after 007b lands.
-- **Waiting on John:** run NEON-007b; round-3c note (land + new sea, stand-up link); iPhone model.
+- **Terrain redo (John, 4 Dec):** GROK-003 written (the ground under the path at night: bocage, floods, dark villages,
+  the Sainte-Mère-Église fire). Then NEON-008 rebuilds `outside-land.js` from Grok's "strip for the scene".
+- **Waiting on John:** run NEON-007b; paste GROK-003 into Grok; round-3c note (land + new sea, stand-up link); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -40,6 +42,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Stand-in stick pulled forward into stage 1 while helpers work (lighting files untouched). |
 | 4 Dec | Water: option A, Neon fixes our own sea (NEON-006), not three.js `Water`. |
 | 4 Dec | Neon works in the repo via Antigravity (branch-and-push); Claude reviews and merges. |
+| 4 Dec | Terrain: Grok researches the ground (GROK-003), then Neon rebuilds the land (NEON-008). Priority: hedgerows, moonlit floods, one fire. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
