@@ -6,11 +6,74 @@ import { createCabinLamps } from './lighting-lamps.js';
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
 const JUMP_LIGHT_OFFSET = new THREE.Vector3(0.15, -0.02, 0.0);
+const BLEND_DURATION = 12;
 
-function setMatColor(mat, hex) {
-  if (mat && mat.color && hex != null) {
-    mat.color.setHex(hex);
-  }
+const COLOR_KEYS = [
+  'bg', 'fog', 'hemiSky', 'hemiGround', 'moon', 'doorFill', 'red',
+  'lamp', 'bulb', 'skin', 'metal', 'wood', 'glass', 'door', 'redLamp',
+];
+const NUM_KEYS = [
+  'exposure', 'fogDensity', 'hemiInt', 'moonInt',
+  'doorFillInt', 'doorFillDist', 'doorFillDecay',
+  'redInt', 'redDist', 'redDecay', 'redFlicker',
+  'lampInt', 'lampDist', 'lampDecay',
+];
+
+function makeState() {
+  const s = { moonPos: new THREE.Vector3(), moonTarget: new THREE.Vector3() };
+  for (const k of COLOR_KEYS) s[k] = new THREE.Color();
+  for (const k of NUM_KEYS) s[k] = 0;
+  return s;
+}
+
+function loadLook(s, look) {
+  s.bg.setHex(look.background);
+  s.fog.setHex(look.fog.color);
+  s.hemiSky.setHex(look.hemi.sky);
+  s.hemiGround.setHex(look.hemi.ground);
+  s.moon.setHex(look.moon.color);
+  s.doorFill.setHex(look.doorFill.color);
+  s.red.setHex(look.red.color);
+  s.lamp.setHex(look.lamps.color);
+  s.bulb.setHex(look.lamps.bulb);
+  const m = look.materials;
+  s.skin.setHex(m.skin);
+  s.metal.setHex(m.metal);
+  s.wood.setHex(m.wood);
+  s.glass.setHex(m.glass);
+  s.door.setHex(m.door);
+  s.redLamp.setHex(m.redLamp);
+
+  s.exposure = look.exposure;
+  s.fogDensity = look.fog.density;
+  s.hemiInt = look.hemi.intensity;
+  s.moonInt = look.moon.intensity;
+  s.moonPos.set(look.moon.pos[0], look.moon.pos[1], look.moon.pos[2]);
+  s.moonTarget.set(look.moon.target[0], look.moon.target[1], look.moon.target[2]);
+  s.doorFillInt = look.doorFill.intensity;
+  s.doorFillDist = look.doorFill.distance;
+  s.doorFillDecay = look.doorFill.decay;
+  s.redInt = look.red.intensity;
+  s.redDist = look.red.distance;
+  s.redDecay = look.red.decay;
+  s.redFlicker = look.red.flicker || 0;
+  s.lampInt = look.lamps.intensity;
+  s.lampDist = look.lamps.distance;
+  s.lampDecay = look.lamps.decay ?? 2.0;
+}
+
+function copyState(dst, src) {
+  for (const k of COLOR_KEYS) dst[k].copy(src[k]);
+  for (const k of NUM_KEYS) dst[k] = src[k];
+  dst.moonPos.copy(src.moonPos);
+  dst.moonTarget.copy(src.moonTarget);
+}
+
+function lerpState(dst, a, b, u) {
+  for (const k of COLOR_KEYS) dst[k].lerpColors(a[k], b[k], u);
+  for (const k of NUM_KEYS) dst[k] = a[k] + (b[k] - a[k]) * u;
+  dst.moonPos.lerpVectors(a.moonPos, b.moonPos, u);
+  dst.moonTarget.lerpVectors(a.moonTarget, b.moonTarget, u);
 }
 
 export function create(ctx) {
@@ -39,15 +102,12 @@ export function create(ctx) {
   scene.fog = fog;
   scene.background = bgColor;
 
-  // Pre-allocated colors (zero per-frame allocations)
-  const baseHemiSky = new THREE.Color();
-  const baseMoonColor = new THREE.Color();
-  const baseDoorFillColor = new THREE.Color();
-  const baseFogColor = new THREE.Color();
-  const baseBgColor = new THREE.Color();
-  const baseGlassColor = new THREE.Color();
-  const baseDoorColor = new THREE.Color();
-  const baseRedLampColor = new THREE.Color();
+  // Pre-allocated blend & flash states (zero per-frame allocations)
+  const cur = makeState();
+  const from = makeState();
+  const to = makeState();
+  const blend = { active: false, age: 0 };
+  const lampSpec = { color: 0, bulb: 0, intensity: 0, distance: 0, decay: 2 };
 
   const flashMoonColor = new THREE.Color();
   const flashDoorFillColor = new THREE.Color();
@@ -57,12 +117,18 @@ export function create(ctx) {
   const flashFogColor = new THREE.Color();
   const flashBgColor = new THREE.Color();
 
+  // Jump lamp colours: red/green switch instantly via setJumpLight().
+  const GREEN = new THREE.Color(0x30ff6a);
+  const LAMP_OFF_RED = new THREE.Color(0x1c0806);
+  const LAMP_OFF_GREEN = new THREE.Color(0x0a2410);
+  let jumpLight = 'red';
+
   let activeLook = LOOKS.a;
-  let elapsed = 0;
 
   const flash = {
     active: false,
     type: 'flak',
+    spec: null,
     age: 0,
     duration: 0.7,
     strength: 1,
@@ -75,74 +141,95 @@ export function create(ctx) {
     side: -1,
   };
 
-  function restorePresetBase(look) {
-    hemi.color.copy(baseHemiSky);
-    hemi.groundColor.setHex(look.hemi.ground);
-    hemi.intensity = look.hemi.intensity;
-
-    moon.color.copy(baseMoonColor);
-    moon.intensity = look.moon.intensity;
-    moon.position.set(look.moon.pos[0], look.moon.pos[1], look.moon.pos[2]);
-    moon.target.position.set(look.moon.target[0], look.moon.target[1], look.moon.target[2]);
-
-    doorFill.color.copy(baseDoorFillColor);
-    doorFill.intensity = look.doorFill.intensity;
-    doorFill.distance = look.doorFill.distance;
-    doorFill.decay = look.doorFill.decay;
-
-    fog.color.copy(baseFogColor);
-    bgColor.copy(baseBgColor);
-
-    if (mats.glass?.color) mats.glass.color.copy(baseGlassColor);
-    if (mats.door?.color) mats.door.color.copy(baseDoorColor);
+  function showLamps() {
+    if (mats.redLamp) mats.redLamp.color.copy(jumpLight === 'red' ? cur.redLamp : LAMP_OFF_RED);
+    if (mats.greenLamp) mats.greenLamp.color.copy(jumpLight === 'green' ? GREEN : LAMP_OFF_GREEN);
+    if (jumpLight === 'green') red.color.copy(GREEN); else red.color.copy(cur.red);
   }
 
-  function applyLook(look) {
-    activeLook = look;
-
-    if (renderer) {
-      renderer.toneMappingExposure = look.exposure;
-    }
-
-    baseBgColor.setHex(look.background);
-    baseFogColor.setHex(look.fog.color);
-    fog.density = look.fog.density;
-
-    baseHemiSky.setHex(look.hemi.sky);
-    baseMoonColor.setHex(look.moon.color);
-    baseDoorFillColor.setHex(look.doorFill.color);
-
-    red.color.setHex(look.red.color);
-    red.intensity = look.red.intensity;
-    red.distance = look.red.distance;
-    red.decay = look.red.decay;
-    red.position.copy(jumpPos);
-
+  function applyDoorFillPos(look) {
     const [ox, oy, oz] = look.doorFill.offset;
     if (look.doorFill.attachToDoor) {
       doorFill.position.set(doorPos.x + ox, doorPos.y + oy, doorPos.z + oz);
     } else {
       doorFill.position.set(ox, oy, oz);
     }
+  }
 
-    const m = look.materials;
-    setMatColor(mats.skin, m.skin);
-    setMatColor(mats.metal, m.metal);
-    setMatColor(mats.wood, m.wood);
-    setMatColor(mats.glass, m.glass);
-    setMatColor(mats.door, m.door);
-    setMatColor(mats.redLamp, m.redLamp);
+  function restorePresetBase() {
+    hemi.color.copy(cur.hemiSky);
+    hemi.groundColor.copy(cur.hemiGround);
+    hemi.intensity = cur.hemiInt;
 
-    baseGlassColor.setHex(m.glass);
-    baseDoorColor.setHex(m.door);
-    baseRedLampColor.setHex(m.redLamp);
+    moon.color.copy(cur.moon);
+    moon.intensity = cur.moonInt;
+    moon.position.copy(cur.moonPos);
+    moon.target.position.copy(cur.moonTarget);
 
-    cabinLamps.applyLook(look.lamps);
-    restorePresetBase(look);
+    doorFill.color.copy(cur.doorFill);
+    doorFill.intensity = cur.doorFillInt;
+    doorFill.distance = cur.doorFillDist;
+    doorFill.decay = cur.doorFillDecay;
+
+    fog.color.copy(cur.fog);
+    bgColor.copy(cur.bg);
+
+    if (mats.glass?.color) mats.glass.color.copy(cur.glass);
+    if (mats.door?.color) mats.door.color.copy(cur.door);
+  }
+
+  function applyCurrentState() {
+    if (renderer) renderer.toneMappingExposure = cur.exposure;
+    fog.density = cur.fogDensity;
+
+    red.distance = cur.redDist;
+    red.decay = cur.redDecay;
+    red.position.copy(jumpPos);
+
+    if (mats.skin?.color) mats.skin.color.copy(cur.skin);
+    if (mats.metal?.color) mats.metal.color.copy(cur.metal);
+    if (mats.wood?.color) mats.wood.color.copy(cur.wood);
+
+    lampSpec.color = cur.lamp.getHex();
+    lampSpec.bulb = cur.bulb.getHex();
+    lampSpec.intensity = cur.lampInt;
+    lampSpec.distance = cur.lampDist;
+    lampSpec.decay = cur.lampDecay;
+    cabinLamps.applyLook(lampSpec);
+
+    showLamps();
+    if (!flash.active) restorePresetBase();
+  }
+
+  function applyLook(look) {
+    activeLook = look;
+    blend.active = false;
+    blend.age = 0;
+    loadLook(cur, look);
+    applyDoorFillPos(look);
 
     flash.active = false;
+    flash.spec = null;
     flash.age = 0;
     flash.nextIn = look.flash ? look.flash.initialDelay : Infinity;
+
+    applyCurrentState();
+  }
+
+  function blendToLook(look) {
+    if (!blend.active && activeLook === look) return;
+    copyState(from, cur);
+    loadLook(to, look);
+    activeLook = look;
+    applyDoorFillPos(look);
+    blend.active = true;
+    blend.age = 0;
+
+    if (look.flash) {
+      if (!flash.active && !Number.isFinite(flash.nextIn)) flash.nextIn = look.flash.initialDelay;
+    } else {
+      flash.nextIn = Infinity;
+    }
   }
 
   function triggerFlash(cfg) {
@@ -151,6 +238,7 @@ export function create(ctx) {
 
     flash.active = true;
     flash.type = isFlak ? 'flak' : 'searchlight';
+    flash.spec = spec;
     flash.age = 0;
     flash.duration = spec.minDur + Math.random() * (spec.maxDur - spec.minDur);
     flash.strength = 0.8 + Math.random() * 0.35;
@@ -195,9 +283,8 @@ export function create(ctx) {
 
   function updateBlackoutFlash(dt) {
     const cfg = activeLook.flash;
-    if (!cfg) return;
-
     if (!flash.active) {
+      if (!cfg) return;
       flash.nextIn -= dt;
       if (flash.nextIn <= 0) {
         triggerFlash(cfg);
@@ -210,11 +297,12 @@ export function create(ctx) {
     const p = flash.age / flash.duration;
     if (p >= 1) {
       flash.active = false;
-      restorePresetBase(activeLook);
+      flash.spec = null;
+      restorePresetBase();
       return;
     }
 
-    const spec = flash.type === 'flak' ? cfg.flak : cfg.searchlight;
+    const spec = flash.spec;
     const k = evalFlashEnvelope(p) * flash.strength;   // 0 .. ~1.3
     const c = Math.min(1, k);
 
@@ -222,47 +310,49 @@ export function create(ctx) {
     const z = flash.startZ + (flash.endZ - flash.startZ) * p;
     moon.position.set(6 * flash.side, flash.posY, z);
     moon.target.position.set(0, 0.8, z * 0.6);
-    moon.color.lerpColors(baseMoonColor, flashMoonColor, c);
-    moon.intensity = activeLook.moon.intensity + spec.moonBoost * k;
+    moon.color.lerpColors(cur.moon, flashMoonColor, c);
+    moon.intensity = cur.moonInt + spec.moonBoost * k;
 
-    hemi.color.lerpColors(baseHemiSky, flashHemiColor, c);
-    hemi.intensity = activeLook.hemi.intensity + spec.hemiBoost * k;
+    hemi.color.lerpColors(cur.hemiSky, flashHemiColor, c);
+    hemi.intensity = cur.hemiInt + spec.hemiBoost * k;
 
-    doorFill.color.lerpColors(baseDoorFillColor, flashDoorFillColor, c);
-    doorFill.intensity = activeLook.doorFill.intensity + spec.doorFillBoost * k;
+    doorFill.color.lerpColors(cur.doorFill, flashDoorFillColor, c);
+    doorFill.intensity = cur.doorFillInt + spec.doorFillBoost * k;
 
-    fog.color.lerpColors(baseFogColor, flashFogColor, c * 0.6);
-    bgColor.lerpColors(baseBgColor, flashBgColor, c);
-    if (mats.glass?.color) mats.glass.color.lerpColors(baseGlassColor, flashGlassColor, c);
-    if (mats.door?.color) mats.door.color.lerpColors(baseDoorColor, flashDoorColor, c);
+    fog.color.lerpColors(cur.fog, flashFogColor, c * 0.6);
+    bgColor.lerpColors(cur.bg, flashBgColor, c);
+    if (mats.glass?.color) mats.glass.color.lerpColors(cur.glass, flashGlassColor, c);
+    if (mats.door?.color) mats.door.color.lerpColors(cur.door, flashDoorColor, c);
   }
 
   applyLook(LOOKS[getInitialLookId()]);
   const story = new URLSearchParams(location.search).has('story');
   if (!story) createLookSwitcher(getInitialLookId(), (id) => applyLook(LOOKS[id]));
 
-  // Control for the story (director.js) — added by Claude. The jump lamp can be off, red or green;
-  // the point light by the panel follows it. Free roam keeps it red, as before.
-  const GREEN = new THREE.Color(0x30ff6a), LAMP_OFF_RED = new THREE.Color(0x1c0806), LAMP_OFF_GREEN = new THREE.Color(0x0a2410);
-  let jumpLight = 'red';
-  const showLamps = () => {
-    if (mats.redLamp) mats.redLamp.color.copy(jumpLight === 'red' ? baseRedLampColor : LAMP_OFF_RED);
-    if (mats.greenLamp) mats.greenLamp.color.copy(jumpLight === 'green' ? GREEN : LAMP_OFF_GREEN);
-    if (jumpLight === 'green') red.color.copy(GREEN); else red.color.setHex(activeLook.red.color);
-  };
   ctx.lighting = {
-    setLook(id) { if (LOOKS[id]) { applyLook(LOOKS[id]); showLamps(); } },
+    setLook(id) {
+      if (!LOOKS[id]) return;
+      if (!ctx.started) applyLook(LOOKS[id]);
+      else blendToLook(LOOKS[id]);
+    },
     setJumpLight(state) { jumpLight = state; showLamps(); },
     get look() { return activeLook.id; },
   };
 
   return {
     update(dt, t) {
-      elapsed += dt;
+      if (blend.active) {
+        blend.age += dt;
+        const p = Math.min(1, blend.age / BLEND_DURATION);
+        const u = p * p * (3 - 2 * p);
+        lerpState(cur, from, to, u);
+        applyCurrentState();
+        if (p >= 1) blend.active = false;
+      }
       // Slight, smooth flicker on the red jump lamp.
-      const f = activeLook.red.flicker || 0;
+      const f = cur.redFlicker;
       const wobble = Math.sin(t * 11.3) * 0.5 + Math.sin(t * 6.7 + 1.3) * 0.35 + Math.sin(t * 23.1) * 0.15;
-      red.intensity = jumpLight === 'off' ? 0 : activeLook.red.intensity * (1 + f * wobble);
+      red.intensity = jumpLight === 'off' ? 0 : cur.redInt * (1 + f * wobble);
       updateBlackoutFlash(dt);
     },
   };
