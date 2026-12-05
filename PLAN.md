@@ -5,22 +5,22 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026 (late, round 3)
+## Status — updated 4 Dec 2026 (night, session 4)
 - **Stages 1–6 all rough-built; the whole ride plays with `?story`.**
 - **NEON-005 coast + land merged (live).** `outside-land.js`; coast passes under at ~2:08. +1 draw call,
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
   **Round 3b (Claude):** John's iPhone showed hexagon fields, a white flood splotch and the land hiding the searchlights.
   Fixed: land now draws before the flak (render order), boxier irregular fields, darker colours, flood sheen ~5× dimmer.
 - **NEON-006 sea merged (live):** no more visible tiling; same draw calls; 512 texture builds in ~0.2 s at load.
-- **Neon moved to Antigravity** (4 Dec). John chose the **branch-and-push route**: Neon works in the repo on
-  `neon/NNN` branches, runs `tools/check.mjs`, looks at its own result in its browser, pushes the branch; Claude
-  reviews and merges. Neon never pushes to `main`. **To do first next session:** rewrite `AGENTS.md` + brief template.
+- **Neon now works in the repo (Antigravity, branch-and-push).** `AGENTS.md` rewritten for it, `briefs/TEMPLATE.md`
+  added, `tools/serve.mjs` (local preview, no packages). Briefs no longer paste code; Neon reads the repo.
 - **Lighting is wrong (John, 4 Dec):** the back of the cabin reads lighter than the front. Wanted: dramatic, dim,
   low-key light that barely lights the cabin. A few small dim lamps, pools of light and deep shadow, edges of
   helmets and gear catching a rim of light, faces mostly dark, small glowing indicators (his reference: a moody
   film still of troopers lined up in a dark corridor; no light strip down the centre, and much darker).
-  Even out front vs back. Candidate for the first Neon brief on the new route (lighting.js / looks.js).
-- **Waiting on John:** round-3b note (land + new sea, stand-up link); iPhone model.
+  Even out front vs back. Measured: the back view is 7–15× brighter than the front (door light + red lamp
+  at the back, strong flat fill). **NEON-007 written** (first brief on the new route); waiting for John to run it.
+- **Waiting on John:** one-time Antigravity setup, then run NEON-007; round-3c note (land + new sea, stand-up link); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -32,7 +32,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Ends at the door (canopy crack, fade to black). The descent over Sainte-Mère-Église is parked. |
 | 4 Dec | ~5 minutes long, not 10. |
 | 4 Dec | Helpers early and often: Claude leads and reviews, Neon builds, Grok researches (see Workflow). |
-| 4 Dec | Neon has no repo access: briefs are self-contained paste-in prompts; Claude commits Neon's files. |
+| 4 Dec | ~~Neon has no repo access: paste-in prompts.~~ Replaced the same day by the branch-and-push route below. |
 | 4 Dec | Stand-in stick pulled forward into stage 1 while helpers work (lighting files untouched). |
 | 4 Dec | Water: option A, Neon fixes our own sea (NEON-006), not three.js `Water`. |
 | 4 Dec | Neon works in the repo via Antigravity (branch-and-push); Claude reviews and merges. |
@@ -65,17 +65,16 @@ iPhone model: _(John to fill in)_
   usage, not Claude's). Claude repairs directly when that's quicker than another round, when the
   problem is in the foundation (core code, module contract, performance), or after two rounds.
   Every Claude repair is logged below.
-- **Neon (Google AI Studio on John's phone, no repo access):** builds. Each brief is a
-  **self-contained prompt**: everything Neon needs is pasted in, including current code. Neon
-  replies with complete files. Rules and Claude's prompt checklist: `AGENTS.md`.
-- **Grok:** research and second opinions. Writes `reference/*.md`, no code. Same paste-in route
-  if it can't reach the repo.
-- **John:** the courier and the tester.
-  1. Open the brief's raw link (Claude gives it), select all, copy, paste into a new AI Studio chat.
-  2. Copy Neon's whole reply, paste it to Claude: "Neon's reply to NEON-001".
-  3. Claude checks it (`tools/check.mjs`), screenshots it (`tools/shoot.mjs`), commits and
-     merges, or sends a follow-up prompt. John tests the live link on the iPhone and notes go
-     in the review page.
+- **Neon (Antigravity on John's computer, in the repo):** builds on its own `neon/NNN-…` branch,
+  checks its result in its browser, runs `tools/check.mjs`, pushes the branch. Never touches `main`.
+  Briefs follow `briefs/TEMPLATE.md`; the full route and rules are in `AGENTS.md`.
+- **Grok:** research and second opinions. Writes `reference/*.md`, no code. Paste-in route if it
+  can't reach the repo.
+- **John:** the starter and the tester.
+  1. New Antigravity conversation in the whiskey-7 folder: "Do brief NEON-NNN."
+  2. When Neon says it pushed, tell Claude: "Neon pushed NEON-NNN."
+  3. Claude reviews the branch (`check.mjs`, `shoot.mjs`), merges or writes a fix brief `NEON-NNNb`.
+     John tests the live link on the iPhone; notes go in the review page.
 - Neon and Grok can run at the same time; two Neon tasks can too if their allowed files don't overlap.
 - Anything new ("let's also add…") goes in *Parked* below and gets decided the next day, not mid-stage.
 
@@ -91,6 +90,7 @@ iPhone model: _(John to fill in)_
 | Round 2 fixes (windows, light, searchlights) | Claude | – | – | done 4 Dec (foundation + one-line tweak; quicker than a Neon round) |
 | NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec; **round 3b Claude repair** after iPhone test: render order (my brief never gave the flak's draw order), hex-looking fields, flood far too bright (partly my tone-mapping fix brightening Neon's colours). Lesson: review looks at full size, and send Neon screenshots in follow-ups. |
 | NEON-006 sea tiling | Neon | 1 (reply came in two parts) | none. 5 rotated layers + macro patches, 18.6 KB over two files, +0 draw calls. | merged 4 Dec |
+| NEON-007 cabin lighting | Neon | – | – | brief written 4 Dec (first on branch-and-push) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
