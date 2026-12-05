@@ -3,7 +3,7 @@
 // night. When it's over it shows one line with a Copy button for the review page note box. Nothing to watch.
 // Use: ?story&t=130&ridetest  (flak → red → stand-up → green, about 2.7 minutes). Autores stays on, as in the ride.
 // Claude-owned (core). Headless runs only check that it works (e.g. &t=280); their fps numbers mean nothing.
-const BUILD = 'r25b';   // bump on every performance change, so a cached old version shows in the line
+const BUILD = 'r25c';   // bump on every performance change, so a cached old version shows in the line
 const PARTS = [[0, 'cruise'], [135, 'flak'], [200, 'red'], [264, 'green']];   // story times from director.js
 const END_AT = 290;
 
@@ -20,6 +20,7 @@ export function createRideTest(ctx) {
   const badge = document.createElement('div');
   badge.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:20;padding:4px 10px;border-radius:10px;' +
     'background:rgba(0,0,0,.55);color:#f0e6d0;font:12px system-ui,sans-serif;pointer-events:none;';
+  badge.textContent = `Ride test · build ${BUILD}`;   // visible on the start screen: wrong build = old cached files
   document.body.append(badge);
 
   const partAt = (time) => PARTS.filter(([start]) => time >= start).pop()[1];
@@ -72,7 +73,7 @@ export function createRideTest(ctx) {
       if (c) s.cap = true;
       if (real > 0 && real < 0.5) s.frames.push(real);   // skip loading hitches and background tabs
       const left = Math.max(0, END_AT - t);
-      badge.textContent = `Ride test · ${part} · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left`;
+      badge.textContent = `Ride test ${BUILD} · ${part} · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left`;
       if (t >= END_AT) finish();
     },
   };
