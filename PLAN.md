@@ -5,34 +5,17 @@
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. When it does that, it's done, polished or not.
 
-## Status — updated 4 Dec 2026 (overnight)
-- **Stage 1: done except your pick of look.** Neon's three looks are in (Neon's reply was cut
-  off; Claude finished it). Grok's references are in `reference/cabin-and-night.md`.
-- **Stage 2: built, waiting on your iPhone check.** Real C-47 proportions from Grok's numbers,
-  an open jump door with the night outside, 24 bucket seats, ribs, stringers, jump light box,
-  centreline anchor cable, windows, cockpit door with light leaking round it. The stick sits on
-  the real seats; front seats hold equipment bundles; the starboard seat opposite the door is yours.
-  Start: front of the aisle looking aft. Cost: ~16 draw calls, ~20k triangles.
-- **Pulled forward from stage 3 (Claude's lane, no overlap with Neon):** the aircraft now rolls,
-  bobs and vibrates (`?still` turns it off), and there is live engine drone and door slipstream
-  sound (no audio files; mute button top-right).
-- **The whole ride, roughly, is now watchable: add `?story` to the link.** ~4½ minutes: title
-  card, the crossing (moonlight look), cloud, flak (blackout look with flashes and jolts), red
-  light (red look) and the jump commands as captions, sound-off, green light, walk to the door,
-  fade to an end card. The looks turned out to be the story's three acts.
-- **Morning pass (stages 5–6 mechanics, rough):** on "Stand up!" the stick rises and forms one
-  line in the aisle facing the door; on "Go!" they go out one by one and you, the 20th man,
-  follow them to the door. Three tap jobs: hook up, check the man in front, and start the
-  sound-off ("Twenty OK!"). Flak thumps in the sound. Still stand-in box men; NEON-003 now asks
-  for both poses. NEON-004 (flak, tracers, searchlights outside) is written and queued after NEON-002.
-- **NEON-002 merged:** moonlit sea with a glitter path, drifting cloud, and eight C-47s in formation with blue lights and exhaust glow, seen through the door and windows.
-- **NEON-003 merged:** proper paratroopers, seated (helmet with netting, Mae West, reserve, Griswold bag between the knees) and standing hooked up, right hand on the static line.
-- **NEON-004 merged:** flak bursts with drifting smoke, tracer streams and sweeping searchlights outside during the flak act.
-- **GROK-002 filed** (`reference/views-and-stick.md`): formation now trails behind us (Whiskey 7 led its serial); moon lowered to ~22°.
-- **Out with helpers:** nothing. Next briefs wait for John's notes on the full ride.
-- **Waiting on John:** iPhone model + fps on the new cabin; pick a look (A/B/C, or "A but…");
-  is the motion pleasant or queasy; does the sound work with the ringer off; paste the three briefs.
-- **Next:** John plays the full ride and writes one note on the review page; Claude turns it into the next round of briefs. (Older:) wire in NEON-002 and NEON-003 → close stage 2 and 3 → stage 5 run-in.
+## Status — updated 4 Dec 2026 (evening, round 2)
+- **Stages 1–6 all rough-built; the whole ride plays with `?story`.** John played it end to end (note `r1-full-ride`).
+- **Round 2, Claude fixed (live):** windows are now real holes in the fuselage (you can see out);
+  cabin brighter in the red-light and flak looks, bigger flak flashes; searchlight cores softened
+  so you can see through them. Jump links on the review page (`&t=` seconds) for each act.
+- **Out with Neon:** NEON-005 coast + land (new `outside-land.js`; the story already calls
+  `ctx.coast.cross()`, coast passes under at ~2:08, just before the flak). NEON-006 sea tiling
+  (`outside.js`, `outside-shared.js`). No file overlap: both can run at once.
+- **Waiting on John:** water choice (A: Neon fixes ours, recommended; B: three.js's own `Water`,
+  MIT, reflection pass costs fps); paste NEON-005/006; re-check stand-up at the jump link; iPhone model + fps.
+- **Next:** merge 005/006 → John re-plays → polish list → ship.
 
 ## Decisions
 | Date | Decision |
@@ -97,6 +80,9 @@ iPhone model: _(John to fill in)_
 | NEON-003 trooper figure (seated + standing) | Neon | 1 | Minor: wired both poses into `stick.js` (old box men kept behind `?boxmen`). Code unchanged. ~1,500 triangles per pose vs 1,200 asked; accepted (scene total ~61k of 300k). | merged 4 Dec |
 | NEON-004 flak outside | Neon | 1 | none: registered the module only. 14.8 KB, +3 draw calls. Bursts, smoke, tracers and sweeping searchlights all work with the story's hooks. | merged 4 Dec |
 | GROK-002 views & stick | Grok | 1 | none. Led to two fixes by Claude: formation moved behind us (W7 led its serial), moon lowered to ~22°. | merged 4 Dec |
+| Round 2 fixes (windows, light, searchlights) | Claude | – | – | done 4 Dec (foundation + one-line tweak; quicker than a Neon round) |
+| NEON-005 coast + land | Neon | – | – | out 4 Dec |
+| NEON-006 sea tiling | Neon | – | – | out 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
