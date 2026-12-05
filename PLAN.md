@@ -7,6 +7,7 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **NEON-020 merged (strategy chat):** headless Blender → seated Quaternius man → 78 KB Draco `.glb` → `?glbman`. Tier 4 planning (high effort) happens in the strategy chat.
 - **5 Dec, session 10 (review desk).** **NEON-017 merged** (formation reads as C-47s with stripes and lights;
   moonlit cloud volumes). Trailer shots saved to `03-formation-clouds/`. **GROK-007 filed** as
   `reference/textures-tier3.md` with a review note → strategy chat can write NEON-019.
@@ -229,6 +230,7 @@ iPhone model: iPhone 17
 | NEON-015 shadows + beams | Neon | 1 so far | none | 5 Dec: not merged; 1 of 6 trailer shots improved → NEON-015b |
 | NEON-017 formation + clouds | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | GROK-007 tier 3 textures | Grok | 1 | none; review note (leather unverified, webbing/canvas picks weak) | filed 5 Dec |
+| NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
