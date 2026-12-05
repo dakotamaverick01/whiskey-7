@@ -1,4 +1,4 @@
-"""Build the WWII US M1C paratrooper helmet (shell, liner, A-yoke & chin cup, net, scrim, first-aid packet).
+"""Build the WWII US M1C paratrooper helmet (shell, liner, A-yoke & chin cup, bare OD net, first-aid packet).
 
 Follows tools/blender/README.md (tier 4 men pipeline contract).
 Modelled around the Quaternius base body in its rest pose as imported, at the world origin.
@@ -22,11 +22,12 @@ from mathutils.bvhtree import BVHTree
 
 
 # Palette from tools/blender/README.md (sRGB hex, roughness, metallic).
+# NEON-022b: w7_net is dark OD #7 twine (darker than the shell, per 82nd/505th dossier).
 PALETTE = {
     "w7_helmet": ("#3c3f2e", 0.95, 0.0),
     "w7_leather": ("#4a2f1d", 0.70, 0.0),
     "w7_webbing": ("#6b6646", 0.90, 0.0),
-    "w7_net": ("#4a4a33", 0.95, 0.0),
+    "w7_net": ("#262a1d", 0.95, 0.0),
     "w7_white": ("#b9b4a0", 0.90, 0.0),
     # Preview-only materials for the base body (not exported in helmet.glb).
     "w7_suit": ("#7d7457", 0.90, 0.0),
@@ -107,7 +108,7 @@ def parse_args():
     )
     p.add_argument(
         "--review",
-        default=os.path.join(repo_root, "review", "NEON-022"),
+        default=os.path.join(repo_root, "review", "NEON-022b"),
         help="Output folder for preview JPG renders.",
     )
     ns = p.parse_args(args)
@@ -502,101 +503,57 @@ def build_helmet_straps(surf, bvh, metrics, mats):
     chin_bot = metrics["chin_bot"]
     chin_front = metrics["chin_front"]
 
-    # Chin cup center landmark.
-    cup_y_front = chin_front.y - 0.005      # clears chin front snugly by ~4-5 mm
-    cup_z_bot = chin_bot.z - 0.005          # clears chin bottom by ~5 mm
-
-    # 1. Left & Right M1C A-yoke straps (material 2 = w7_webbing) + junction buckles.
-    for sgn in (1.0, -1.0):
-        # A-yoke front leg: from inside liner ahead of ear down to junction below ear.
-        junc = mathutils.Vector((sgn * 0.074, -0.002, 1.638))
-        junc = push_outside_body(junc, bvh, min_clear=0.006, bias_dir=mathutils.Vector((sgn, -0.2, 0.0)))
-
-        front_raw = [
-            mathutils.Vector((sgn * 0.088, -0.026, 1.712)),
-            mathutils.Vector((sgn * 0.082, -0.015, 1.676)),
-            junc,
-        ]
-        front_pts = [
-            push_outside_body(p, bvh, min_clear=0.005, bias_dir=mathutils.Vector((sgn, -0.25, 0.0)))
-            for p in front_raw
-        ]
-        front_norms = [mathutils.Vector((sgn, -0.22, 0.0)).normalized() for _ in front_pts]
-        add_strap_ribbon(bm, front_pts, front_norms, width=0.017, thickness=0.0026, mat_idx=2, cap_ends=False)
-
-        # A-yoke rear leg: from inside liner behind ear, clearing earlobe cleanly, to junction.
-        rear_raw = [
-            mathutils.Vector((sgn * 0.092, 0.048, 1.696)),
-            mathutils.Vector((sgn * 0.085, 0.024, 1.664)),
-            junc,
-        ]
-        rear_pts = [
-            push_outside_body(p, bvh, min_clear=0.006, bias_dir=mathutils.Vector((sgn, 0.25, 0.0)))
-            for p in rear_raw
-        ]
-        rear_norms = [mathutils.Vector((sgn, 0.18, 0.0)).normalized() for _ in rear_pts]
-        add_strap_ribbon(bm, rear_pts, rear_norms, width=0.017, thickness=0.0026, mat_idx=2, cap_ends=False)
-
-        # Small buckle/snap block at A-yoke junction (adds distinct M1C detail).
-        add_box(
-            bm,
-            junc + mathutils.Vector((sgn * 0.002, 0.0, -0.002)),
-            (0.005, 0.020, 0.014),
-            rot_euler=(0.0, 0.0, sgn * 0.15),
-            mat_idx=0,  # dark metal/helmet tone
-        )
-
-        # Lower chinstrap leg from junction forward along jawline to leather chin cup.
-        low_raw = [
-            junc,
-            mathutils.Vector((sgn * 0.066, -0.032, 1.610)),
-            mathutils.Vector((sgn * 0.046, -0.060, 1.592)),
-            mathutils.Vector((sgn * 0.030, cup_y_front + 0.014, cup_z_bot + 0.016)),
-        ]
-        low_pts = [
-            push_outside_body(p, bvh, min_clear=0.005, bias_dir=mathutils.Vector((sgn * 0.8, -0.5, -0.2)))
-            for p in low_raw
-        ]
-        low_norms = [
-            mathutils.Vector((sgn * 0.9, -0.35, -0.15)).normalized(),
-            mathutils.Vector((sgn * 0.85, -0.45, -0.22)).normalized(),
-            mathutils.Vector((sgn * 0.72, -0.60, -0.30)).normalized(),
-            mathutils.Vector((sgn * 0.55, -0.75, -0.35)).normalized(),
-        ]
-        add_strap_ribbon(bm, low_pts, low_norms, width=0.017, thickness=0.0026, mat_idx=2, cap_ends=False)
-
-    # 2. Leather chin cup (material 1 = w7_leather) cupping under and around front of chin.
-    # Parametric saddle/cup: u_ang across chin (-1..+1), v_ang from front lip under to bottom-back.
+    # 1. Leather chin cup (material 1 = w7_leather) shaped as a small curved cup
+    #    hugging the point of the chin closely without hanging like a flap.
     n_u = 6
     n_v = 3
     cup_outer = []
     cup_inner = []
-    cup_center = mathutils.Vector((0.0, cup_y_front + 0.034, cup_z_bot + 0.030))
+    cup_center = mathutils.Vector((0.0, chin_front.y + 0.025, chin_bot.z + 0.024))
+    elev_mid = math.radians(31.0)
+    elev_half_span = math.radians(39.0)  # -8 deg (front chin point) to +70 deg (under chin)
+
+    cup_side_anchors = {}
     for iv in range(n_v + 1):
         vf = iv / n_v  # 0 = upper front lip on chin, 1 = underside behind chin tip
-        # Angle from forward (-Y) down toward bottom (-Z) and slightly back (+Y).
-        elev = math.radians(-18.0 + vf * 112.0)  # -18 deg (up-front) to +94 deg (underneath)
         row_o = []
         row_i = []
         for iu in range(n_u + 1):
             uf = -1.0 + 2.0 * (iu / n_u)  # -1 (right) to +1 (left)
-            az = uf * math.radians(64.0)
-            # Width tapers slightly underneath and flares gently to meet the chinstraps at sides.
-            rx = 0.040
-            ry = 0.036
-            rz = 0.032
+            az = uf * math.radians(55.0)
+            # Taper vertical height toward the left/right strap tabs -> rounded oval cup, not boxy flap.
+            taper = 1.0 - 0.50 * (uf ** 2)
+            elev = elev_mid + (2.0 * vf - 1.0) * elev_half_span * taper
+
             dir_v = mathutils.Vector((
                 math.sin(az) * math.cos(elev * 0.45),
                 -math.cos(az) * math.cos(elev),
                 -math.sin(elev),
-            ))
-            p_raw = cup_center + mathutils.Vector((dir_v.x * rx, dir_v.y * ry, dir_v.z * rz))
-            p_in = push_outside_body(p_raw, bvh, min_clear=0.0045, bias_dir=dir_v)
-            p_out = p_in + dir_v.normalized() * 0.0035
-            row_o.append(bm.verts.new(p_out))
-            row_i.append(bm.verts.new(p_in))
+            )).normalized()
+
+            # Probe close to the chin surface, then snap cleanly to the actual chin skin + 2.2 mm.
+            p_probe = cup_center + mathutils.Vector((dir_v.x * 0.028, dir_v.y * 0.026, dir_v.z * 0.024))
+            loc, normal, _, _ = bvh.find_nearest(p_probe)
+            if loc is not None:
+                out_n = normal.normalized()
+                if out_n.dot(dir_v) < 0.25:
+                    out_n = (out_n + dir_v * 1.5).normalized()
+                p_in = loc + out_n * 0.0022
+            else:
+                out_n = dir_v
+                p_in = push_outside_body(p_probe, bvh, min_clear=0.0022, bias_dir=dir_v)
+            p_out = p_in + out_n * 0.0028
+            vo = bm.verts.new(p_out)
+            vi = bm.verts.new(p_in)
+            row_o.append(vo)
+            row_i.append(vi)
         cup_outer.append(row_o)
         cup_inner.append(row_i)
+
+    # Record side anchor positions on the leather cup where the lower chinstraps attach.
+    for sgn, iu_side in ((-1.0, 0), (1.0, n_u)):
+        p_mid = 0.5 * (cup_outer[1][iu_side].co + cup_outer[2][iu_side].co)
+        cup_side_anchors[sgn] = p_mid.copy()
 
     # Outer and inner faces of chin cup.
     for iv in range(n_v):
@@ -616,7 +573,7 @@ def build_helmet_straps(surf, bvh, metrics, mats):
             ))
             f_i.material_index = 1
 
-    # Stitch chin cup perimeter edges so it has solid 3.5 mm leather thickness.
+    # Stitch chin cup perimeter edges so it has solid 2.8 mm leather thickness.
     for iu in range(n_u):
         for iv_edge, flip in ((0, False), (n_v, True)):
             a, b = cup_outer[iv_edge][iu], cup_outer[iv_edge][iu + 1]
@@ -630,169 +587,288 @@ def build_helmet_straps(surf, bvh, metrics, mats):
             f = bm.faces.new((a, b, c, d) if not flip else (d, c, b, a))
             f.material_index = 1
 
+    # 2. Left & Right M1C A-yoke straps (material 2 = w7_webbing) + junction buckles.
+    for sgn in (1.0, -1.0):
+        # A-yoke front leg: from inside liner ahead of ear down to junction below ear.
+        junc = mathutils.Vector((sgn * 0.074, -0.002, 1.638))
+        junc = push_outside_body(junc, bvh, min_clear=0.005, bias_dir=mathutils.Vector((sgn, -0.2, 0.0)))
+
+        front_raw = [
+            mathutils.Vector((sgn * 0.088, -0.026, 1.712)),
+            mathutils.Vector((sgn * 0.082, -0.015, 1.676)),
+            junc,
+        ]
+        front_pts = [
+            push_outside_body(p, bvh, min_clear=0.004, bias_dir=mathutils.Vector((sgn, -0.25, 0.0)))
+            for p in front_raw
+        ]
+        front_norms = [mathutils.Vector((sgn, -0.22, 0.0)).normalized() for _ in front_pts]
+        add_strap_ribbon(bm, front_pts, front_norms, width=0.016, thickness=0.0024, mat_idx=2, cap_ends=False)
+
+        # A-yoke rear leg: from inside liner behind ear, clearing earlobe cleanly, to junction.
+        rear_raw = [
+            mathutils.Vector((sgn * 0.092, 0.048, 1.696)),
+            mathutils.Vector((sgn * 0.085, 0.024, 1.664)),
+            junc,
+        ]
+        rear_pts = [
+            push_outside_body(p, bvh, min_clear=0.005, bias_dir=mathutils.Vector((sgn, 0.25, 0.0)))
+            for p in rear_raw
+        ]
+        rear_norms = [mathutils.Vector((sgn, 0.18, 0.0)).normalized() for _ in rear_pts]
+        add_strap_ribbon(bm, rear_pts, rear_norms, width=0.016, thickness=0.0024, mat_idx=2, cap_ends=False)
+
+        # Small buckle/snap block at A-yoke junction (adds distinct M1C detail).
+        add_box(
+            bm,
+            junc + mathutils.Vector((sgn * 0.002, 0.0, -0.002)),
+            (0.005, 0.019, 0.013),
+            rot_euler=(0.0, 0.0, sgn * 0.15),
+            mat_idx=0,  # dark metal/helmet tone
+        )
+
+        # Lower chinstrap leg from junction forward along jawline directly into leather chin cup edge.
+        anchor = cup_side_anchors[sgn]
+        mid1 = junc.lerp(anchor, 0.36) + mathutils.Vector((sgn * 0.006, -0.002, -0.004))
+        mid2 = junc.lerp(anchor, 0.72) + mathutils.Vector((sgn * 0.005, -0.003, -0.003))
+        low_pts = [
+            junc,
+            push_outside_body(mid1, bvh, min_clear=0.0035, bias_dir=mathutils.Vector((sgn * 0.85, -0.45, -0.2))),
+            push_outside_body(mid2, bvh, min_clear=0.0035, bias_dir=mathutils.Vector((sgn * 0.72, -0.60, -0.28))),
+            anchor - mathutils.Vector((sgn * 0.002, -0.001, 0.0)),
+        ]
+        low_norms = [
+            mathutils.Vector((sgn * 0.90, -0.35, -0.15)).normalized(),
+            mathutils.Vector((sgn * 0.82, -0.48, -0.22)).normalized(),
+            mathutils.Vector((sgn * 0.68, -0.64, -0.28)).normalized(),
+            mathutils.Vector((sgn * 0.52, -0.78, -0.32)).normalized(),
+        ]
+        add_strap_ribbon(bm, low_pts, low_norms, width=0.015, thickness=0.0024, mat_idx=2, cap_ends=False)
+
     # 3. Shell's own chinstrap buckled cleanly around the rear skirt of the steel pot
     #    (classic paratrooper stowage while wearing the M1C liner A-yoke & chin cup).
-    rear_thetas = [math.radians(a) for a in range(96, 265, 14)]
-    rear_strap_pts = [surf.point(0.93, th, offset=0.0045) for th in rear_thetas]
+    rear_thetas = [math.radians(a) for a in range(96, 265, 18)]
+    rear_strap_pts = [surf.point(0.93, th, offset=0.0040) for th in rear_thetas]
     rear_strap_norms = [surf.normal(0.93, th) for th in rear_thetas]
-    add_strap_ribbon(bm, rear_strap_pts, rear_strap_norms, width=0.018, thickness=0.0028, mat_idx=2, cap_ends=True)
+    add_strap_ribbon(bm, rear_strap_pts, rear_strap_norms, width=0.017, thickness=0.0026, mat_idx=2, cap_ends=True)
 
     # Small rear buckle centered on the stowed shell chinstrap.
-    p_bk = surf.point(0.93, math.pi, offset=0.0068)
-    add_box(bm, p_bk, (0.022, 0.006, 0.021), rot_euler=(0.0, 0.0, 0.0), mat_idx=0)
+    p_bk = surf.point(0.93, math.pi, offset=0.0062)
+    add_box(bm, p_bk, (0.022, 0.006, 0.020), rot_euler=(0.0, 0.0, 0.0), mat_idx=0)
 
     return finalize_mesh(bm, "helmet_straps", mats, bone_name="Head", smooth=True)
 
 
 # ---------------------------------------------------------------------------
-# Part 3: helmet_net (perforated lumpy net + elastic band + scrim + first-aid packet)
+# Geometry helper: thin peaked 2-sided cord ridge along a curved 3D polyline
 # ---------------------------------------------------------------------------
-def net_offset(u, theta):
-    """Organic lumpy offset so the 16-segment net chords stay 5-8 mm outside the steel shell."""
+def add_cord_ridge(bm, points, normals, half_width, height, mat_idx):
+    """Build a smooth-shaded peaked cord ridge hugging the shell (4 tris per segment)."""
+    n_pts = len(points)
+    if n_pts < 2:
+        return
+    rings = []
+    for i in range(n_pts):
+        p = points[i]
+        if i == 0:
+            tang = (points[1] - points[0]).normalized()
+        elif i == n_pts - 1:
+            tang = (points[-1] - points[-2]).normalized()
+        else:
+            tang = (points[i + 1] - points[i - 1]).normalized()
+        n = normals[i].normalized()
+        side = tang.cross(n)
+        if side.length < 1e-6:
+            side = mathutils.Vector((1.0, 0.0, 0.0))
+        else:
+            side.normalize()
+        n = side.cross(tang).normalized()
+        v_l = bm.verts.new(p - side * half_width - n * (0.45 * height))
+        v_t = bm.verts.new(p + n * (0.55 * height))
+        v_r = bm.verts.new(p + side * half_width - n * (0.45 * height))
+        rings.append((v_l, v_t, v_r))
+
+    for i in range(n_pts - 1):
+        r0 = rings[i]
+        r1 = rings[i + 1]
+        for k in (0, 1):
+            f = bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k]))
+            f.material_index = mat_idx
+            f.smooth = True
+
+
+# ---------------------------------------------------------------------------
+# Part 3: helmet_net (bare dark OD draped cord net, no crown wheel, no scrim)
+# ---------------------------------------------------------------------------
+def net_offset(u, theta, layer=0, is_mid=False):
+    """Hugging organic offset (2.5-5.5 mm off shell, <= 8 mm), sagging slightly at midpoints."""
     lump = (
-        0.0078
-        + 0.0018 * math.sin(5.0 * theta + 4.5 * u)
-        + 0.0011 * math.cos(7.0 * theta - 3.0 * u)
+        0.0034
+        + 0.0009 * math.sin(5.0 * theta + 4.2 * u)
+        + 0.0006 * math.cos(7.0 * theta - 3.3 * u)
+        + (0.0005 if layer == 1 else 0.0)
+        - (0.0007 if is_mid else 0.0)
     )
     if u > 0.84:
-        t = (u - 0.84) / 0.16
-        lump = lump * (1.0 - 0.28 * t)
-    return lump
+        t = min(1.0, (u - 0.84) / 0.16)
+        lump = lump * (1.0 - 0.55 * t) + 0.0014 * t
+    return max(0.0014, lump)
+
+
+def _clip_polyline_to_unit_disk(pts_2d):
+    """Clip a 2D polyline to r <= 1.0, returning list of (gx, gy, is_rim) points."""
+    out = []
+    for i in range(len(pts_2d) - 1):
+        x0, y0 = pts_2d[i]
+        x1, y1 = pts_2d[i + 1]
+        r0 = math.hypot(x0, y0)
+        r1 = math.hypot(x1, y1)
+        in0 = r0 <= 1.0
+        in1 = r1 <= 1.0
+        if not in0 and not in1:
+            dx, dy = x1 - x0, y1 - y0
+            a = dx * dx + dy * dy
+            if a < 1e-12:
+                continue
+            b = 2.0 * (x0 * dx + y0 * dy)
+            c = x0 * x0 + y0 * y0 - 1.0
+            disc = b * b - 4.0 * a * c
+            if disc <= 0.0:
+                continue
+            sq = math.sqrt(disc)
+            t0 = (-b - sq) / (2.0 * a)
+            t1 = (-b + sq) / (2.0 * a)
+            if 0.0 < t0 < 1.0 and 0.0 < t1 < 1.0:
+                out.append((x0 + t0 * dx, y0 + t0 * dy, True))
+                out.append((x0 + t1 * dx, y0 + t1 * dy, True))
+            continue
+
+        if in0:
+            if not out or math.hypot(out[-1][0] - x0, out[-1][1] - y0) > 1e-5:
+                out.append((x0, y0, r0 > 0.995))
+
+        if in0 != in1:
+            dx, dy = x1 - x0, y1 - y0
+            a = dx * dx + dy * dy
+            b = 2.0 * (x0 * dx + y0 * dy)
+            c = x0 * x0 + y0 * y0 - 1.0
+            disc = max(0.0, b * b - 4.0 * a * c)
+            sq = math.sqrt(disc)
+            ts = [t for t in ((-b - sq) / (2.0 * a), (-b + sq) / (2.0 * a)) if 0.0 <= t <= 1.0]
+            if ts:
+                tc = ts[0]
+                out.append((x0 + tc * dx, y0 + tc * dy, True))
+
+        if in1:
+            if not out or math.hypot(out[-1][0] - x1, out[-1][1] - y1) > 1e-5:
+                out.append((x1, y1, r1 > 0.995))
+    return out
 
 
 def build_helmet_net(surf, mats):
+    """Build a loose, irregular dark OD cord net draped over the dome (no crown star, tucked under rim)."""
     bm = bmesh.new()
 
-    # 1. Perforated 3D net lattice (material 3 = w7_net)
-    # 16 azimuth segments keeps chord sag ~2.3 mm so every net strand stays 5-8 mm outside the shell.
-    n_az = 16
-    u_net = [0.22, 0.44, 0.66, 0.89]
-    net_rings = []
-    for r_i, u in enumerate(u_net):
-        # Half-step stagger on alternate rings creates an authentic diamond-like woven mesh.
-        twist = (math.pi / n_az) * (r_i % 2) + 0.04 * math.sin(r_i * 1.7)
-        ring = []
-        for i in range(n_az):
-            th = 2.0 * math.pi * i / n_az + twist
-            off = net_offset(u, th)
-            ring.append(bm.verts.new(surf.point(u, th, offset=off)))
-        net_rings.append(ring)
+    # Draped square-mesh sheet projected onto the dome (azimuthal equidistant):
+    # rotated 17 deg and slightly off-center so there is zero radial symmetry or crown wheel.
+    step = 0.315
+    rot = math.radians(17.0)
+    cr, sr = math.cos(rot), math.sin(rot)
+    ox, oy = 0.045, -0.055
+    cord_hw = 0.00175   # ~3.5 mm wide (~1/3 of NEON-022's 11 mm flat bars)
+    cord_h = 0.0024     # rounded ridge thickness
 
-    # Side bands: 3 bands x 16 = 48 quads (wound strictly outward!).
-    net_quads = []
-    for r_idx in range(len(net_rings) - 1):
-        r0 = net_rings[r_idx]
-        r1 = net_rings[r_idx + 1]
-        for i in range(n_az):
-            ni = (i + 1) % n_az
-            f = bm.faces.new((r0[ni], r0[i], r1[i], r1[ni]))
-            f.material_index = 3
-            net_quads.append(f)
+    def grid_pt(ix, iy):
+        # Deterministic organic knot jitter (~14% of cell size) for irregular hand-stretched cells.
+        h1 = math.sin(ix * 12.9898 + iy * 78.233) * 43758.5453
+        h2 = math.sin(ix * 39.346 + iy * 11.135) * 24634.6345
+        jx = ((h1 - math.floor(h1)) * 2.0 - 1.0) * (step * 0.14)
+        jy = ((h2 - math.floor(h2)) * 2.0 - 1.0) * (step * 0.14)
+        lx = ix * step + jx
+        ly = iy * step + jy
+        gx = lx * cr - ly * sr + ox
+        gy = lx * sr + ly * cr + oy
+        return gx, gy
 
-    # Crown net ring: 8 quads meeting at crown apex (wound strictly outward!).
-    v_top = bm.verts.new(surf.point(0.0, 0.0, offset=0.0088))
-    crown_faces = []
-    for i in range(0, n_az, 2):
-        i1 = (i + 1) % n_az
-        i2 = (i + 2) % n_az
-        f = bm.faces.new((v_top, net_rings[0][i], net_rings[0][i1], net_rings[0][i2]))
-        f.material_index = 3
-        crown_faces.append(f)
+    def map_to_helmet(gx, gy, layer, is_mid=False):
+        r = math.hypot(gx, gy)
+        u = min(1.0, r)
+        th = math.atan2(gx, -gy)
+        off = net_offset(u, th, layer=layer, is_mid=is_mid)
+        return surf.point(u, th, offset=off), surf.normal(u, th), th
 
-    # CRITICAL: update face normals before inset_individual so inset thickness and depth work!
-    bm.normal_update()
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.normal_update()
+    def rim_tuck_point(th):
+        p_edge = surf.point(1.0, th)
+        n_edge = surf.normal(1.0, th)
+        # Curl cleanly around and underneath the rolled steel rim.
+        p_tuck = p_edge - n_edge * 0.0026 + mathutils.Vector((0.0, 0.0, -0.0036))
+        return p_tuck, (-n_edge * 0.4 + mathutils.Vector((0.0, 0.0, -0.9))).normalized()
 
-    # Perforate every quad: inset and delete the inner center face -> real open net windows
-    # showing the darker w7_helmet steel pot underneath.
-    all_net_faces = net_quads + crown_faces
-    bmesh.ops.inset_individual(
-        bm,
-        faces=all_net_faces,
-        thickness=0.0055,
-        depth=-0.0015,
-        use_even_offset=True,
-    )
-    bmesh.ops.delete(bm, geom=all_net_faces, context="FACES_ONLY")
+    idx_range = range(-4, 5)
 
-    for f in bm.faces:
-        f.material_index = 3
-        f.smooth = False
+    # Layer 0 cords (running along iy for fixed ix) and Layer 1 cords (running along ix for fixed iy).
+    for layer in (0, 1):
+        for fixed_i in range(-3, 4):
+            raw_2d = [
+                grid_pt(fixed_i, var_i) if layer == 0 else grid_pt(var_i, fixed_i)
+                for var_i in idx_range
+            ]
+            clipped = _clip_polyline_to_unit_disk(raw_2d)
+            if len(clipped) < 2:
+                continue
+            if min(math.hypot(x, y) for x, y, _ in clipped) > 0.90:
+                continue
 
-    # 2. Narrow elastic band around the lower net (material 0 = w7_helmet dark rubber tone).
-    band_n = 24
-    band_thetas = [2.0 * math.pi * i / band_n for i in range(band_n)]
-    u_band = 0.85
-    band_top = []
-    band_bot = []
-    for th in band_thetas:
-        off = net_offset(u_band, th) + 0.0010
-        band_top.append(bm.verts.new(surf.point(u_band - 0.024, th, offset=off)))
-        band_bot.append(bm.verts.new(surf.point(u_band + 0.024, th, offset=off)))
-    for i in range(band_n):
-        ni = (i + 1) % band_n
-        f = bm.faces.new((band_top[ni], band_top[i], band_bot[i], band_bot[ni]))
-        f.material_index = 0
-        f.smooth = True
+            # Insert a curved midpoint on every span longer than 0.16 in (gx, gy) so cords
+            # follow the dome smoothly without polygonal tenting or clipping into the shell.
+            dense = []
+            for idx_p, pt in enumerate(clipped):
+                dense.append((pt[0], pt[1], pt[2], False))
+                if idx_p < len(clipped) - 1:
+                    nxt = clipped[idx_p + 1]
+                    if math.hypot(nxt[0] - pt[0], nxt[1] - pt[1]) > 0.22:
+                        mx = 0.5 * (pt[0] + nxt[0])
+                        my = 0.5 * (pt[1] + nxt[1])
+                        dense.append((mx, my, False, True))
 
-    # 3. Short folded burlap scrim strips tucked cleanly into the net (sampled on the curved
-    #    shell surface so both ends tuck under the net and only the folded middle pops out).
-    scrim_specs = [
-        # (u, theta_deg, du, dth_deg, width, arch_height, mat_idx)
-        (0.28, -52.0, 0.14, 24.0, 0.019, 0.009, 2),    # upper right-front
-        (0.54, -95.0, 0.12, -26.0, 0.020, 0.010, 2),   # right side
-        (0.32, 132.0, 0.14, 25.0, 0.019, 0.009, 2),    # upper left-rear
-        (0.56, 174.0, 0.10, -28.0, 0.019, 0.009, 2),   # rear
-        (0.46, -142.0, 0.13, 22.0, 0.019, 0.009, 2),   # right-rear
-        (0.60, 95.0, 0.11, 24.0, 0.018, 0.008, 2),     # left side behind packet
-    ]
-    for u_c, th_c_deg, du_s, dth_deg, width, arch, m_idx in scrim_specs:
-        th_c = math.radians(th_c_deg)
-        dth = math.radians(dth_deg)
-        # 4 stations along the curved shell: ends tucked under net, middle bowing outward.
-        stations = (-0.5, -0.17, 0.17, 0.5)
-        lifts = (-0.003, arch, arch * 0.85, -0.003)
-        twists = (0.0, 0.22, -0.18, 0.05)
+            pts_3d = []
+            norms_3d = []
+            for idx_p, (gx, gy, is_rim, is_mid) in enumerate(dense):
+                p3, n3, th = map_to_helmet(gx, gy, layer, is_mid=is_mid)
+                if idx_p == 0 and is_rim:
+                    pt_tuck, nt_tuck = rim_tuck_point(th)
+                    pts_3d.append(pt_tuck)
+                    norms_3d.append(nt_tuck)
+                pts_3d.append(p3)
+                norms_3d.append(n3)
+                if idx_p == len(dense) - 1 and is_rim:
+                    pt_tuck, nt_tuck = rim_tuck_point(th)
+                    pts_3d.append(pt_tuck)
+                    norms_3d.append(nt_tuck)
 
-        pts = []
-        norms = []
-        for st, lf in zip(stations, lifts):
-            ui = max(0.05, min(0.92, u_c + st * du_s))
-            thi = th_c + st * dth
-            off = net_offset(ui, thi) + lf
-            pts.append(surf.point(ui, thi, offset=off))
-            norms.append(surf.normal(ui, thi))
+            add_cord_ridge(bm, pts_3d, norms_3d, half_width=cord_hw, height=cord_h, mat_idx=3)
 
-        rows = []
-        for idx, (c, n0, tw) in enumerate(zip(pts, norms, twists)):
-            if idx == 0:
-                tang = (pts[1] - pts[0]).normalized()
-            elif idx == len(pts) - 1:
-                tang = (pts[-1] - pts[-2]).normalized()
-            else:
-                tang = (pts[idx + 1] - pts[idx - 1]).normalized()
-            s_vec = n0.cross(tang).normalized()
-            w_dir = (s_vec * math.cos(tw) + n0 * math.sin(tw)).normalized()
-            v_l = bm.verts.new(c - w_dir * (0.5 * width))
-            v_r = bm.verts.new(c + w_dir * (0.5 * width))
-            rows.append((v_l, v_r))
-        for k in range(len(rows) - 1):
-            f = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]))
-            f.material_index = m_idx
-            f.smooth = False
+    return finalize_mesh(bm, "helmet_net", mats, bone_name="Head", smooth=True)
 
-    # 4. Parachute First-Aid Packet tied to the net at front-left (classic D-Day position).
-    #    Body in w7_white (slot 4), two vertical tie-down webbing straps in w7_webbing (slot 2).
-    pkt_u = 0.49
-    pkt_th = math.radians(32.0)  # front-left, tucked neatly on the upper brow/side
+
+# ---------------------------------------------------------------------------
+# Part 4: helmet_packet (Carlisle first-aid packet, own object for optional wear)
+# ---------------------------------------------------------------------------
+def build_helmet_packet(surf, mats):
+    """Build the Carlisle canvas first-aid pouch tied flat on the front-left side under net cords."""
+    bm = bmesh.new()
+
+    # Mounted lower on the front-left / left side (well below the crown).
+    pkt_u = 0.69
+    pkt_th = math.radians(62.0)  # front-left side
     pkt_n = surf.normal(pkt_u, pkt_th)
-    pkt_p = surf.point(pkt_u, pkt_th, offset=net_offset(pkt_u, pkt_th) + 0.009)
+    # Hug tightly against the shell/net so it sits flat rather than sticking out like a brick.
+    pkt_p = surf.point(pkt_u, pkt_th, offset=net_offset(pkt_u, pkt_th) + 0.0055)
 
     world_up = mathutils.Vector((0.0, 0.0, 1.0))
     pkt_x = world_up.cross(pkt_n).normalized()
     pkt_y = pkt_n.cross(pkt_x).normalized()
-    cant = math.radians(-7.0)
+    cant = math.radians(-6.0)
     bx = (pkt_x * math.cos(cant) + pkt_y * math.sin(cant)).normalized()
     by = (-pkt_x * math.sin(cant) + pkt_y * math.cos(cant)).normalized()
     bz = pkt_n
@@ -803,11 +879,10 @@ def build_helmet_net(surf, mats):
         (bx.z, by.z, bz.z, 0.0),
         (0.0, 0.0, 0.0, 1.0),
     ))
-    trans_mat = mathutils.Matrix.Translation(pkt_p)
-    pkt_xf = trans_mat @ rot_mat
+    pkt_xf = mathutils.Matrix.Translation(pkt_p) @ rot_mat
 
-    # Pillowed rectangular canvas pouch (~9.0 cm W x 6.5 cm H x 2.2 cm D) with beveled edges.
-    pw, ph, pd = 0.090, 0.065, 0.022
+    # Compact, flat-tied khaki/tan canvas pouch (~9.4 cm W x 6.6 cm H x 1.7 cm D) curved to dome.
+    pw, ph, pd = 0.094, 0.066, 0.017
     res = bmesh.ops.create_cube(
         bm,
         size=1.0,
@@ -818,7 +893,7 @@ def build_helmet_net(surf, mats):
     bev = bmesh.ops.bevel(
         bm,
         geom=pkt_edges,
-        offset=0.006,
+        offset=0.0045,
         segments=1,
         affect="EDGES",
         clamp_overlap=True,
@@ -826,40 +901,74 @@ def build_helmet_net(surf, mats):
     pkt_all_verts = {v for v in (list(pkt_verts) + list(bev["verts"])) if v.is_valid}
     for v in pkt_all_verts:
         local = pkt_xf.inverted() @ v.co
-        local.z -= 1.4 * (local.x ** 2)
-        if local.z > 0.004:
-            bulge = 0.0035 * max(0.0, 1.0 - (local.x / (0.55 * pw)) ** 2) * max(0.0, 1.0 - (local.y / (0.55 * ph)) ** 2)
+        # Curve both horizontally and vertically to wrap flat against the M1 dome.
+        local.z -= 3.2 * (local.x ** 2) + 2.2 * (local.y ** 2)
+        if local.z > 0.002:
+            bulge = (
+                0.0028
+                * max(0.0, 1.0 - (local.x / (0.58 * pw)) ** 2)
+                * max(0.0, 1.0 - (local.y / (0.58 * ph)) ** 2)
+            )
             local.z += bulge
         v.co = pkt_xf @ local
     for f in bm.faces:
         if all(v in pkt_all_verts for v in f.verts):
-            f.material_index = 4  # w7_white
+            f.material_index = 2  # w7_webbing (khaki/tan canvas, NOT w7_white)
             f.smooth = True
 
-    # Two webbing tie-down bands wrapping vertically around the packet and tucking into the net.
+    # Two vertical webbing tie-down bands wrapping snugly around the curved pouch.
     for x_off in (-0.025, 0.025):
+        def z_surf(y_val):
+            return -3.2 * (x_off ** 2) - 2.2 * (y_val ** 2)
+
         tie_local = [
-            mathutils.Vector((x_off, -0.48 * ph, -0.5 * pd - 0.004)),
-            mathutils.Vector((x_off, -0.50 * ph - 0.001, 0.0)),
-            mathutils.Vector((x_off, -0.42 * ph, 0.5 * pd + 0.003)),
-            mathutils.Vector((x_off, 0.0, 0.5 * pd + 0.005)),
-            mathutils.Vector((x_off, 0.42 * ph, 0.5 * pd + 0.003)),
-            mathutils.Vector((x_off, 0.50 * ph + 0.001, 0.0)),
-            mathutils.Vector((x_off, 0.48 * ph, -0.5 * pd - 0.004)),
+            mathutils.Vector((x_off, -0.45 * ph, z_surf(-0.45 * ph) - 0.5 * pd)),
+            mathutils.Vector((x_off, -0.46 * ph, z_surf(-0.46 * ph) + 0.5 * pd + 0.0008)),
+            mathutils.Vector((x_off, 0.0, z_surf(0.0) + 0.5 * pd + 0.0032)),
+            mathutils.Vector((x_off, 0.46 * ph, z_surf(0.46 * ph) + 0.5 * pd + 0.0008)),
+            mathutils.Vector((x_off, 0.45 * ph, z_surf(0.45 * ph) - 0.5 * pd)),
         ]
         tie_pts = [pkt_xf @ p for p in tie_local]
         tie_norms = [
-            (rot_mat.to_3x3() @ mathutils.Vector((0.0, -0.5, -0.85))).normalized(),
-            (rot_mat.to_3x3() @ mathutils.Vector((0.0, -1.0, 0.0))).normalized(),
-            (rot_mat.to_3x3() @ mathutils.Vector((0.0, -0.4, 0.9))).normalized(),
+            (rot_mat.to_3x3() @ mathutils.Vector((0.0, -0.9, -0.4))).normalized(),
+            (rot_mat.to_3x3() @ mathutils.Vector((0.0, -0.35, 0.94))).normalized(),
             bz,
-            (rot_mat.to_3x3() @ mathutils.Vector((0.0, 0.4, 0.9))).normalized(),
-            (rot_mat.to_3x3() @ mathutils.Vector((0.0, 1.0, 0.0))).normalized(),
-            (rot_mat.to_3x3() @ mathutils.Vector((0.0, 0.5, -0.85))).normalized(),
+            (rot_mat.to_3x3() @ mathutils.Vector((0.0, 0.35, 0.94))).normalized(),
+            (rot_mat.to_3x3() @ mathutils.Vector((0.0, 0.9, -0.4))).normalized(),
         ]
-        add_strap_ribbon(bm, tie_pts, tie_norms, width=0.014, thickness=0.0022, mat_idx=2, cap_ends=False)
+        add_strap_ribbon(bm, tie_pts, tie_norms, width=0.012, thickness=0.0018, mat_idx=2, cap_ends=False)
 
-    return finalize_mesh(bm, "helmet_net", mats, bone_name="Head", smooth=False)
+    # Two dark OD net hold-down cords crossing continuously over the pouch and down onto the shell.
+    cord_specs = [
+        # (u_start, th_start_deg, y_a, y_b, u_end, th_end_deg)
+        (0.73, 38.0, -0.16 * ph, 0.14 * ph, 0.65, 86.0),
+        (0.56, 44.0, 0.20 * ph, -0.18 * ph, 0.80, 80.0),
+    ]
+    for u0, th0_d, ya, yb, u1, th1_d in cord_specs:
+        th0, th1 = math.radians(th0_d), math.radians(th1_d)
+        p_start = surf.point(u0, th0, offset=net_offset(u0, th0))
+        n_start = surf.normal(u0, th0)
+        p_end = surf.point(u1, th1, offset=net_offset(u1, th1))
+        n_end = surf.normal(u1, th1)
+        yc = 0.5 * (ya + yb)
+        x1 = -0.38 * pw
+        x2 = 0.38 * pw
+        z1 = 0.5 * pd + 0.0038 - 3.2 * (x1 ** 2) - 2.2 * (ya ** 2)
+        zc = 0.5 * pd + 0.0056 - 2.2 * (yc ** 2)
+        z2 = 0.5 * pd + 0.0038 - 3.2 * (x2 ** 2) - 2.2 * (yb ** 2)
+        p_mid1 = pkt_xf @ mathutils.Vector((x1, ya, z1))
+        p_midc = pkt_xf @ mathutils.Vector((0.0, yc, zc))
+        p_mid2 = pkt_xf @ mathutils.Vector((x2, yb, z2))
+        add_cord_ridge(
+            bm,
+            [p_start, p_mid1, p_midc, p_mid2, p_end],
+            [n_start, bz, bz, bz, n_end],
+            half_width=0.0018,
+            height=0.0024,
+            mat_idx=3,
+        )
+
+    return finalize_mesh(bm, "helmet_packet", mats, bone_name="Head", smooth=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1068,7 +1177,8 @@ def main():
     helmet_shell = build_helmet_shell(surf, mats)
     helmet_straps = build_helmet_straps(surf, bvh, metrics, mats)
     helmet_net = build_helmet_net(surf, mats)
-    helmet_objs = [helmet_shell, helmet_straps, helmet_net]
+    helmet_packet = build_helmet_packet(surf, mats)
+    helmet_objs = [helmet_shell, helmet_straps, helmet_net, helmet_packet]
 
     # Print shell outer dimensions for verification.
     s_coords = [helmet_shell.matrix_world @ v.co for v in helmet_shell.data.vertices]
@@ -1081,10 +1191,11 @@ def main():
     t_shell = tri_count(helmet_shell)
     t_straps = tri_count(helmet_straps)
     t_net = tri_count(helmet_net)
-    t_tot = t_shell + t_straps + t_net
+    t_packet = tri_count(helmet_packet)
+    t_tot = t_shell + t_straps + t_net + t_packet
     print(
         f"Triangles: helmet_shell={t_shell}, helmet_straps={t_straps}, "
-        f"helmet_net={t_net}, TOTAL={t_tot} (budget <= {TRI_BUDGET})"
+        f"helmet_net={t_net}, helmet_packet={t_packet}, TOTAL={t_tot} (budget <= {TRI_BUDGET})"
     )
     if t_tot > TRI_BUDGET:
         raise SystemExit(f"Triangle budget exceeded: {t_tot} > {TRI_BUDGET}")
