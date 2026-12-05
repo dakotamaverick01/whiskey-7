@@ -53,10 +53,14 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   (65k of 300k tris, 26 of 150 draws). Next stage = **interior pass**: references first (GROK-005: C-47 cabin
   detail + 1944 jump kit silhouettes, photos), then a one-trooper mock-up for John before rebuilding all 18,
   then the cabin. Work in packs of 2–3 items, two Neon jobs in parallel when files don't overlap.
+- **GROK-005 written (session 8):** cabin wall-by-wall (frames, windows, benches, bulkheads, door),
+  Whiskey 7 specifics, trooper kit head to toe with how far each item sticks out, seated/standing
+  posture, top silhouette features, 10–15 image links. Next: one-trooper mock-up (instanced, so
+  ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check).
 - **Polish list:** helmet rim light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send NEON-009 to Neon; send NEON-010 to Neon; iPhone check of the sky (round 7); iPhone model.
+- **Waiting on John:** send GROK-005 to Grok; NEON-010 with Neon; iPhone check of the sky (round 7); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
