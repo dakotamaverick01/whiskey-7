@@ -15,8 +15,16 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 - **For the strategy chat (not briefed here):** John's r11 note: our wing great; formation planes need a lot of
   refinement (maybe a CC0 C-47 model); flak amazing but green tracers off-putting and end too low (think about a few
   AA types); **clouds distracting, "biggest point of failure" now.**
-- Still running/queued: NEON-019, 021–024, SCOUT-001, QA-001 (unchanged). Review desk takes 015c, 019, QA-001;
-  strategy chat takes 021–024 and writes NEON-025.
+- Still running/queued: NEON-019, 021–024, SCOUT-001, QA-001 (unchanged).
+- **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; **trial on
+  NEON-021**, then use for the hardest jobs, e.g. the assembler, if clearly better and usage holds); Scout = Gemini 4
+  Hydrogen (research, QA). Every job on the review page names its model.
+- **Scout = Gemini 4 Hydrogen in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
+- Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
+  as a Python module; renders with Cycles), so Claude re-runs Neon's scripts when reviewing tier 4 parts.
+- Next: the review desk reviews 015c, 019 and QA-001 as they come; **the strategy chat reviews 021–024** (needs the
+  tier 4 context) and then writes **NEON-025, the assembler**: parts → posed, varied, LOD'd trooper `.glb` →
+  replaces the men in the game, after John sees one dressed man (mock-up gate).
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -226,7 +234,7 @@ iPhone model: iPhone 17
 - **Neon (Antigravity on John's computer, in the repo):** builds on its own `neon/NNN-…` branch,
   checks its result in its browser, runs `tools/check.mjs`, pushes the branch. Never touches `main`.
   Briefs follow `briefs/TEMPLATE.md`; the full route and rules are in `AGENTS.md`.
-- **Scout** (lighter Gemini in Antigravity; replaced Grok 5 Dec): research (`SCOUT-NNN`) and testing (`QA-NNN`) on
+- **Scout** (Gemini 4 Hydrogen in Antigravity; replaced Grok 5 Dec): research (`SCOUT-NNN`) and testing (`QA-NNN`) on
   `scout/…` branches, no code. Writes `reference/`, `qa/`, `review/`.
 - **John:** the starter and the tester.
   1. New Antigravity conversation in the whiskey-7 folder: "Do brief NEON-NNN."

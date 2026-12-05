@@ -26,7 +26,7 @@ commands, open the scene in its browser and push branches.
    John tests the live link on his iPhone.
 
 ## Scout (research and testing, no code)
-**Scout** is a lighter Gemini model in Antigravity, used for research (`SCOUT-NNN` briefs) and testing (`QA-NNN`
+**Scout** is our name for **Gemini 4 Hydrogen** (the lightest Gemini) in Antigravity, used for research (`SCOUT-NNN` briefs) and testing (`QA-NNN`
 briefs). Same route as Neon: branch `scout/NNN-short-name` (or `scout/qa-NNN`), only the brief's allowed files
 (usually `reference/`, `qa/`, `review/`), `node tools/check.mjs <ID>` until PASS, push, ≤ 5 lines of notes.
 Scout never changes code, assets or anything under `src/` or `tools/`. (Grok, used earlier, is retired.)
