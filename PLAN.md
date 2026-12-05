@@ -12,6 +12,11 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   (JS is not the problem).** Shadows 3.4, film look 2.6, beams+flak 0.7, men < 1; the remaining **≈ 26 ms is the main
   lit pass** (11 lights, PCFSoft sampling, photo textures). Budget table filled. **Next:** John picks P1 shape + who does
   the light diet (questions asked this session); then build P1 core cuts (+ bench v3 that splits the main pass).
+- **Strategy chat, session 14 (~12:10):** no branches pushed for 022/028/029 (none on GitHub). **SCOUT-002 filed**
+  (John attached it; licence re-checked: Sketchfab DC3 by panderlaike_design, CC BY 4.0, 7.2k tris, toy-style, jet-tube
+  nacelles with no props). No new feedback since r19. **Waiting on John:** formation-model choice (base on the Sketchfab
+  model vs Neon builds from scratch vs leave as is). Then brief NEON-031 (formation model; outside files only, not the
+  lighting files).
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
