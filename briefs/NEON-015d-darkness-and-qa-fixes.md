@@ -30,6 +30,21 @@ the shadows, the door and rear bulkhead readable, no flat black areas, the pools
    lower right): two bright grey/white panels. Find what they are; if it's a part that shouldn't glow, fix its light or
    material.
 
+**Added 5 Dec ~10:30 from John's iPhone test of 015c (review page note r13).** He likes them: "it really does feel
+like real light in hazy air." Three problems, plus fps:
+5. **Beams too strong between flashes.** Between flak flashes they're meant to be faint ambient moonlight. Lower the
+   calm level in `beams.js` (`calm` is ~0.18 now; aim for about half) and keep the flash flare as it is.
+6. **Beams jump abruptly from one side of the cabin to the other.** Find why they switch sides (the light direction
+   changing with a flash or a bank, the `inward` fade in `beams.js` being too sharp, or both) and make the change
+   ease over about 1 s instead of snapping. Lowering fix 5 will help; this fix is about the switch itself.
+7. **The roving searchlight passing through the cabin "doesn't really look like anything."** Find what the cabin
+   shows when a searchlight sweeps over the plane (`?story&t=180` to ~230, watch the windows). Make it read as one
+   hard, cold beam sliding across the cabin through the windows, for a second or two. If you can't make it read
+   inside this budget, remove its inside effect and say so in your notes. Don't touch `flak*.js`.
+8. **fps: John now sees ~35 on the iPhone in flak** (budget: 50 typical, 30 worst). Add two URL switches for his
+   phone test: `?beams=0` hides the beams and `?shadows=0` turns the shadow maps off. Don't add cost anywhere;
+   if fixes 5–7 can make anything cheaper, do it, and name in your notes what you think costs the most.
+
 **Not in this job:** the men's looks (tier 4 replaces them), grain, the wing's stripes (they're the real invasion
 stripes), anything outside the cabin.
 
@@ -50,9 +65,12 @@ don't add cost; say in your notes if anything you add is expensive.
 
 ## Look at it
 Save to `review/NEON-015d/`: the six trailer shots (`node tools/shoot.mjs . <dir> trailer`, or the same addresses at
-844×390), plus `fwd-bulkhead.jpg` (fix 3 view) and `green-red-bulb.jpg` (`?story&t=272` looking at the jump light).
+844×390), plus `fwd-bulkhead.jpg` (fix 3 view), `green-red-bulb.jpg` (`?story&t=272` looking at the jump light) and
+`searchlight.jpg` (fix 7, mid-sweep).
 
 ## Done when
 - No flat black areas in the six trailer shots; the door and rear readable in t1 and t5; pools still read as pools.
 - Red bulb dark at green; no leak at the forward bulkhead; no white panels at red light.
+- Beams faint between flashes, no abrupt side switch, the searchlight sweep reads as a beam (or is removed);
+  `?beams=0` and `?shadows=0` work.
 - `node tools/check.mjs NEON-015d` prints PASS, branch pushed, ≤ 5 lines of notes with draws/tris at t1 and t5.

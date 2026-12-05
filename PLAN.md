@@ -7,27 +7,23 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 11 (review desk), ~10:00.** **NEON-015c merged:** beams now visible (aisle, red light, door,
-  big in flak flashes); readout tris down ~30% (to ~465k); window shapes on the men **still don't land → that line is
-  closed** (stop rule; not chased further). Trailer shots: `reference/trailer-shots/06-window-light/`.
-- **QA-001 merged** (`qa/QA-001.md` + 6 shots, with Claude's notes). Men vanishing at 3:30 not reproduced; zebra
-  stripes = our invasion-striped wing (not a fault).
-- **John's iPhone (r12):** "shadows and lighting look amazing but very very dark; the rear reads black, not dark";
-  60 fps, then ~40 on a rerun (warm phone? watch it). → **NEON-015d written** (dark-not-black fill, red bulb at green,
-  forward-bulkhead leak, white panels at red light). Ready: "Do brief NEON-015d."
-- **For the strategy chat (not briefed here):** John's r11 note: our wing great; formation planes need a lot of
-  refinement (maybe a CC0 C-47 model); green tracers off-putting and end too low (a few AA types?); **clouds are the
-  biggest point of failure now.** Also the 60 → 40 fps rerun.
-- SCOUT-001 merged earlier (kit dossier + 26 photos). Still running: NEON-019, 021–024.
-- **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; trial on
-  NEON-021: **usage far too high, so not used again** unless John says so; Neon stays the default for everything); Scout = Gemini 4
-  Hydrogen (research, QA). Every job on the review page names its model.
-- **Scout = Gemini 4 Hydrogen in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
-- Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
-  as a Python module; renders with Cycles), so Claude re-runs Neon's scripts when reviewing tier 4 parts.
-- Next: the review desk reviews 015c, 019 and QA-001 as they come; **the strategy chat reviews 021–024** (needs the
-  tier 4 context) and then writes **NEON-025, the assembler**: parts → posed, varied, LOD'd trooper `.glb` →
-  replaces the men in the game, after John sees one dressed man (mock-up gate).
+- **5 Dec, session 12 (review desk), ~10:30.** Checked pushes: **none yet** for NEON-015d, NEON-019 or any QA
+  follow-up (no QA-002 brief exists). 021–024 not pushed either (they go to the strategy chat anyway).
+- **John's iPhone r13 (015c beams):** "feels like real light in hazy air"; beams a bit strong between flashes; they
+  switch side to side abruptly; the roving searchlight through the cabin "doesn't look like anything"; **~35 fps**.
+  → **Added to NEON-015d as fixes 5–8** (calmer beams, eased side switch, searchlight sweep reads or goes, and
+  `?beams=0` / `?shadows=0` switches for phone fps tests). 015d was still unstarted ("todo").
+  **If Neon had already started 015d before ~10:30, these four become NEON-015e on the same branch.**
+- Review card set to **r14-fps**: a cold-phone vs warm-phone fps check (is the 60 → 35 drop heat, or the scene?).
+- **Review desk owns:** NEON-015d, NEON-019, QA follow-ups. **Strategy chat owns:** 021–024, NEON-025 and all new
+  briefs. Strategy chat not started yet; John has its starter prompt.
+- **For the strategy chat (not briefed here):** r11 outside notes (formation planes need work, maybe a CC0 C-47;
+  green tracers end too low, a few AA types; **clouds are the biggest point of failure**) and the fps trend
+  (60 → 40 → 35 across r12–r13).
+- **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen (research, QA).
+- Men pipeline contract: `tools/blender/README.md`. Claude can run Blender here (`pip install bpy`).
+- **Next (review desk):** when John says "Neon pushed NEON-015d" or "NEON-019": check on latest main, trailer
+  shots vs `reference/trailer-shots/06-window-light/`, merge or fix brief, new trailer set `07-…`, review card.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -80,7 +76,8 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
   the window), timed with the story; the standing and shuffle motion polished.
 - Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
 
-## Status — updated 5 Dec 2026 (session 11)
+## Status — updated 5 Dec 2026 (session 12)
+- **Session 12 (review desk):** no new pushes. John's r13 beam notes + ~35 fps folded into NEON-015d (fixes 5–8).
 - **NEON-015c merged (review desk).** Check PASS. Draws 51–70, tris 373k cabin shots / 463k red-green (was 674k:
   only the active pose casts shadows, ribs and kit bags receive only). Trailer vs 05: beams show in t1, t5, t6 and as a
   big shaft in t4 flashes; t2/t3 men still get no window shapes. Neon kept the starboard moon (lowered to ~7.5°).
