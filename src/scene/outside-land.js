@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { GROUND_Y, VERT, FRAG_HELPERS } from './outside-land-shader.js';
+import { buildGroundMapTexture, MAP_BOUNDS } from './outside-land-map.js';
 
 const SPEED = 65;
 const DOME_RADIUS = 370;
 const TEX_SIZE = 256;
+const MAP_INV_W = 1 / (MAP_BOUNDS.xMax - MAP_BOUNDS.xMin);
+const MAP_INV_H = 1 / (MAP_BOUNDS.yMax - MAP_BOUNDS.yMin);
 
 function makeRng(seed) {
   let s = seed >>> 0;
@@ -82,6 +85,7 @@ const FRAG = /* glsl */ `
 precision highp float;
 
 uniform sampler2D uTex;
+uniform sampler2D uMap;
 uniform float uCoastZ;
 uniform float uTime;
 uniform vec3 uMoonDir;
@@ -112,6 +116,12 @@ void main() {
   // Lookup 2 (static): medium-fine terrain/foliage grain (~270 m tile)
   vec4 grain = texture2D(uTex, g * 0.0037);
 
+  // Lookup 3 (static): real Cotentin map (R=road, G=railway, B=Merderet floods, A=village)
+  vec2 mapUV = (g - vec2(${MAP_BOUNDS.xMin.toFixed(1)}, ${MAP_BOUNDS.yMin.toFixed(1)}))
+             * vec2(${MAP_INV_W.toFixed(8)}, ${MAP_INV_H.toFixed(8)});
+  vec2 inMap = step(vec2(0.001), mapUV) * step(mapUV, vec2(0.999));
+  vec4 map = texture2D(uMap, clamp(mapUV, 0.0, 1.0)) * (inMap.x * inMap.y);
+
   float pxM = t * 0.0024;
   float aa = max(1.5, pxM * 0.85);
   float distFade = 1.0 - smoothstep(1900.0, 4200.0, t);
@@ -134,8 +144,9 @@ void main() {
   col *= 1.0 - treeDot * 0.42;
   col = mix(col * vec3(0.94, 0.98, 1.05), col, coastOpen);
 
-  // Near-black 5-8 m hedgerows with organic leafy edges, moonlit port rim & starboard shadow
-  float hedgePresence = smoothstep(140.0, 620.0, inland);
+  // Near-black 5-8 m hedgerows with organic leafy edges; kept clear of roads & railways
+  float clearCorridor = (1.0 - smoothstep(0.14, 0.40, map.r)) * (1.0 - smoothstep(0.14, 0.42, map.g));
+  float hedgePresence = smoothstep(140.0, 620.0, inland) * clearCorridor;
   float dLeafy = dHedge + (grain.b - 0.5) * 3.4 + (grain.a - 0.5) * 1.8;
   float hedgeHalfW = 3.2 + grain.b * 1.8 + pxM * 0.40;
   float hedgeMask = (1.0 - smoothstep(hedgeHalfW - aa * 0.6, hedgeHalfW + aa * 1.9 + 1.8, dLeafy)) * hedgePresence;
@@ -150,57 +161,56 @@ void main() {
   col = mix(col, vec3(0.0010, 0.0015, 0.0018), hedgeMask * (0.85 + 0.13 * distFade));
   col += vec3(0.012, 0.015, 0.017) * rimLight * 0.72;
 
-  // --- 2. Faint pale country roads (hedged verges) ---
-  float rCoast = abs(inland - (340.0 + sin(g.x * 0.0015) * 60.0 + (macro.r - 0.5) * 55.0));
-  float rPortX = -480.0 + sin((g.y - 2650.0) * 0.0011) * 140.0 + (macro.g - 0.5) * 48.0;
-  float rPort = abs(g.x - rPortX);
-  float rStbdBase = mix(430.0, 580.0, smoothstep(2000.0, 8720.0, g.y));
-  float rStbdX = rStbdBase + sin((g.y - 5200.0) * 0.00095) * 95.0 + (macro.r - 0.5) * 44.0;
-  float rStbd = abs(g.x - rStbdX);
-
-  float rMin = min(rCoast, min(rPort, rStbd));
-  float roadTrack = (1.0 - smoothstep(2.2, 4.8 + aa, rMin)) * smoothstep(100.0, 180.0, inland);
-  float roadVerge = (smoothstep(3.2, 5.4, rMin) * (1.0 - smoothstep(5.8, 10.2 + aa, rMin)))
-                  * smoothstep(180.0, 340.0, inland);
+  // --- 2. Real roads (R: main + lanes, hedged verges) & railways (G: pale bed, dark line, no verges) ---
+  float inlandRoad = smoothstep(100.0, 180.0, inland);
+  float roadTrack = smoothstep(0.32, 0.62, map.r) * mix(0.55, 1.0, smoothstep(0.55, 0.90, map.r)) * inlandRoad;
+  float roadVerge = smoothstep(0.06, 0.24, map.r) * (1.0 - smoothstep(0.30, 0.50, map.r))
+                  * smoothstep(180.0, 340.0, inland) * (1.0 - smoothstep(0.12, 0.35, map.b));
   col = mix(col, vec3(0.0012, 0.0017, 0.0020), roadVerge * 0.62);
-  col = mix(col, vec3(0.022, 0.026, 0.028) * (0.86 + 0.28 * grain.g), roadTrack * 0.72);
+  col = mix(col, vec3(0.022, 0.026, 0.028) * (0.86 + 0.28 * grain.g), roadTrack * 0.78);
 
-  // --- 3. Villages (blackout: no lights) + Sainte-Mere-Eglise + scattered farms ---
-  vec4 vil = vec4(0.0);
-  vil = max(vil, evalVillage(g, vec2(-480.0, 2650.0),  0.28, 1.0));
-  vil = max(vil, evalVillage(g, vec2( 490.0, 5200.0), -0.36, 1.05));
-  vil = max(vil, evalVillage(g, vec2( 580.0, 8720.0),  0.18, 1.30));
+  float railBed = smoothstep(0.14, 0.46, map.g) * inlandRoad;
+  float railTrack = smoothstep(0.70, 0.93, map.g) * inlandRoad;
+  col = mix(col, vec3(0.0155, 0.0175, 0.0195) * (0.88 + 0.24 * grain.g), railBed * 0.66);
+  col = mix(col, vec3(0.0020, 0.0024, 0.0030), railTrack * 0.88);
+
+  // --- 3. Real villages (blackout: no lights, nearest 1 evaluated) + scattered farms ---
+  vec4 vil = map.a > 0.02 ? evalNearestVillage(g) : vec4(0.0);
 
   float inVillage = clamp(vil.x + vil.w, 0.0, 1.0);
   col = mix(col, vec3(0.023, 0.027, 0.030) * (0.9 + 0.2 * grain.g), vil.w * 0.80);
   col = mix(col, vec3(0.0009, 0.0013, 0.0016), vil.z * 0.90);
   col = mix(col, mix(vec3(0.0025, 0.0032, 0.0040), vec3(0.026, 0.030, 0.035), vil.y), vil.x * 0.94);
 
-  if (inVillage < 0.05) {
+  if (inVillage < 0.05 && map.r < 0.25 && map.g < 0.25 && map.b < 0.15) {
     vec2 farm = farmCluster(g);
     float fMask = farm.x * smoothstep(180.0, 320.0, inland);
     col = mix(col, mix(vec3(0.0025, 0.0032, 0.0040), vec3(0.022, 0.026, 0.030), farm.y), fMask * 0.9);
   }
 
-  // --- 4. Merderet floods (95-120 s = 6,200-7,800 m, crossing under the path) ---
-  float valleyY = 6960.0 + g.x * 0.14 + sin(g.x * 0.0013) * 210.0 + (macro.r - 0.5) * 320.0;
-  float valleyHalfW = 680.0 + sin(g.x * 0.0021 + 0.9) * 180.0 + (macro.g - 0.5) * 240.0;
-  float fNorm = abs(g.y - valleyY) / max(valleyHalfW, 200.0);
-  float shoreNoise = (grain.r - 0.5) * 0.16 + (macro.g - 0.5) * 0.18;
-  float flood = 1.0 - smoothstep(0.76, 1.04, fNorm + shoreNoise);
-  float knoll = smoothstep(0.78, 0.90, macro.r * 0.65 + grain.g * 0.35) * smoothstep(0.25, 0.75, fNorm);
-  flood *= (1.0 - knoll * 0.85) * smoothstep(5400.0, 5800.0, g.y);
+  // --- 4. Merderet floods (B channel; La Fiere causeway & rail embankment stay raised above water) ---
+  float floodRaw = map.b;
+  float flood = 0.0;
+  float causeway = 0.0;
+  if (floodRaw > 0.01) {
+    float shoreNoise = (grain.r - 0.5) * 0.22 + (macro.g - 0.5) * 0.24;
+    flood = smoothstep(0.18, 0.56, floodRaw + shoreNoise);
+    float knoll = smoothstep(0.76, 0.90, macro.r * 0.65 + grain.g * 0.35) * smoothstep(0.90, 0.35, floodRaw);
+    causeway = smoothstep(0.22, 0.55, map.r);
+    float railEmb = smoothstep(0.22, 0.52, map.g);
+    flood *= (1.0 - knoll * 0.85) * (1.0 - causeway * 0.96) * (1.0 - railEmb * 0.92);
+  }
 
   vec3 V = normalize(cameraPosition - hit);
   vec4 ripple = vec4(0.5);
 
-  // Lookup 3 (animated): water ripple & surf detail ONLY where water/surf exists
+  // Lookup 4 (animated): water ripple & surf detail ONLY where water/surf exists
   if (flood > 0.005 || inland < 45.0) {
     ripple = texture2D(uTex, g * 0.0082 + vec2(uTime * 0.011, -uTime * 0.023));
   }
 
   if (flood > 0.005) {
-    // Lookup 4 (animated): cross-ripple for natural broken silver glint
+    // Lookup 5 (animated): cross-ripple for natural broken silver glint
     vec4 rip2 = texture2D(uTex, g * 0.0145 + vec2(-uTime * 0.014, uTime * 0.017));
     vec2 rGrad = (ripple.ba - 0.5) * 0.065 + (rip2.ba - 0.5) * 0.045;
     vec3 N = normalize(vec3(rGrad.x, 1.0, rGrad.y));
@@ -221,6 +231,9 @@ void main() {
     float mud = smoothstep(0.02, 0.18, flood) * (1.0 - smoothstep(0.18, 0.45, flood));
     col = mix(col, vec3(0.004, 0.006, 0.009), mud * 0.65);
     col = mix(col, water, smoothstep(0.08, 0.42, flood));
+  }
+  if (causeway > 0.05) {
+    col = mix(col, vec3(0.025, 0.029, 0.032) * (0.9 + 0.2 * grain.g), causeway * 0.65);
   }
 
   // --- 5. Coastline: pale beach, low moonlit dunes, wet foreshore, surf ---
@@ -250,8 +263,8 @@ void main() {
   float landAlpha = smoothstep(-2.5, 2.0, inland);
   float alpha = max(landAlpha, surf * smoothstep(-27.0, -6.0, inland));
 
-  // --- 6. Sainte-Mere-Eglise fire at (+580, 8720) ---
-  vec2 fd = g - vec2(580.0, 8720.0);
+  // --- 6. Sainte-Mere-Eglise fire at (+700, 9403) ---
+  vec2 fd = g - vec2(700.0, 9403.0);
   float fd2 = dot(fd, fd);
   vec3 fireAdd = vec3(0.0);
   if (fd2 < 650.0 * 650.0) {
@@ -289,19 +302,15 @@ void main() {
 export function create(ctx) {
   const moonDir = new THREE.Vector3(-300, 130, -90).normalize();
   const tex = buildLandTexture();
+  const groundMap = buildGroundMapTexture(THREE);
 
   const geo = new THREE.SphereGeometry(
-    DOME_RADIUS,
-    32,
-    16,
-    0,
-    Math.PI * 2,
-    Math.PI * 0.48,
-    Math.PI * 0.52
+    DOME_RADIUS, 32, 16, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52
   );
 
   const uniforms = {
     uTex: { value: tex },
+    uMap: { value: groundMap.texture },
     uCoastZ: { value: 0 },
     uTime: { value: 0 },
     uMoonDir: { value: moonDir },
@@ -329,6 +338,8 @@ export function create(ctx) {
   let coastZ = 0;
 
   ctx.coast = {
+    mapCanvas: groundMap.canvas,
+    mapPaintMs: groundMap.paintMs,
     cross(inSeconds) {
       coastZ = -inSeconds * SPEED;
       uniforms.uCoastZ.value = coastZ;
