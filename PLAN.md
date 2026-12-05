@@ -15,7 +15,10 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   a time, merging onto the latest main. Merge order if several are ready: 015 first (it changes lighting and
   adds `ctx.lighting.moon`), then 016/017/018 in any order. Claude registers nothing new: 016 is built from
   `outside.js`, 018's files are imported by `flak.js`.
-- Next (strategy chat): plan tier 4 men (Blender on John's computer via the connector) at high effort.
+- **NEON-020 (Blender proof) written:** Neon runs Blender headless from a script, one Quaternius CC0 man seated in
+  the cabin behind `?glbman`. AGENTS.md now has a "Blender route" section. **Neon stays the workhorse for tier 4**
+  (John's question, session 10): scripts in `tools/blender/`, `.glb` in `assets/`.
+- Next (strategy chat): when 020 is back, plan the tier 4 men pipeline at high effort around what it proved.
   Tier 3 brief = **NEON-019**, written when GROK-007's answer is filed as `reference/textures-tier3.md`.
 
 ## Visual upgrade (decided 5 Dec, session 9)
@@ -144,6 +147,7 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 | 5 Dec | **Visual upgrade:** AAA-trailer look, same scope. Tiers: film look → shadows/beams → CC0 textures → real-model men. Fixed trailer shots judge every pass. |
 | 5 Dec | Film grade: **1, "War film"** (John, round 10). |
 | 5 Dec | Outside view upgraded alongside tier 2 (NEON-016/017/018): own wing + engines, formation + clouds, flak. Only what the windows really showed; no new story content. |
+| 5 Dec | Tier 4 men: Neon builds them with Blender driven by scripts (headless), from a CC0 base model; proof first (NEON-020). |
 | 5 Dec | Budget raised (iPhone 17 holds 60 fps with large headroom); CC0/CC-BY files allowed with credits in `assets/CREDITS.md`. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 

@@ -49,6 +49,16 @@ John pastes its brief in and its reply back.
    gets a line in `assets/CREDITS.md`: file, source URL, author, licence.
 7. **Don't "improve" things outside the brief.** Small and finished beats big and half-done.
 
+## Blender route (from NEON-020, for real 3D models)
+Blender on John's computer is allowed as a **model-building tool**, never as part of the website:
+- Every model is built by a Python script in `tools/blender/`, run with no window:
+  `blender --background --python tools/blender/<script>.py -- <args>`. One command, no clicks, so it can
+  be re-run and reviewed. No hand edits saved only in a `.blend` file.
+- Downloaded source models stay **outside the repo** (e.g. `~/w7-sources/`); only CC0 / CC-BY sources,
+  credited in `assets/CREDITS.md`.
+- Output: compressed `.glb` files in `assets/` (Draco, ≤ 2 MB each), loaded with `GLTFLoader` /
+  `DRACOLoader` from `three/addons`. Scripts also render a preview JPG into `review/NEON-NNN/`.
+
 ## Module contract
 Every part of the scene is one file in `src/scene/` that exports:
 
