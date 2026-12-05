@@ -7,8 +7,8 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 13):** wrote **Performance plan** (below). Waiting on John's picks (target,
-  stage order, bench save route). Next: P0 `?bench` v2 in `src/core/` (no 015e files touched).
+- **Performance chat (5 Dec, session 13):** wrote **Performance plan** (below). r18 ride test folded in (cost that resolution
+  doesn't fix; autores slide bug). Waiting on John's picks (target, stage order, bench save route). Next: P0 `?bench` v2 in `src/core/` (no 015e files touched).
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
@@ -235,23 +235,31 @@ Each stage ends with something on the phone. Don't start the next one until the 
 7. **Visual upgrade** (from 5 Dec): the four tiers above. Then ship it.
 
 ## Performance plan (performance chat owns this; replaces the old fps notes, 5 Dec session 13)
-**Where we are:** iPhone 17 slid 60 → 40 (r12) → 35 (r13) → 31 (r14) in flak. `?bench` (r16, phone already warm from
-earlier runs): `all 60/59 · beams off 60/59 · flak off 31/29 · shadows off 32/30 · film look off 43/59 · pr 1.5 60/56 ·
-all again 31/29`.
+**Where we are:** iPhone 17 slid 60 → 40 (r12) → 35 (r13) → 31 (r14) in flak. Two phone tests:
+- `?bench` (r16, story **frozen** at t=215, phone already warm): `all 60/59 · beams off 60/59 · flak off 31/29 ·
+  shadows off 32/30 · film look off 43/59 · pr 1.5 60/56 · all again 31/29`.
+- `?ridetest` (r18, **live** ride from t=130): `cruise 57/56 pr2 · flak 46/36 · red 43/38 · green 41/38`, all at
+  **pr 1.25**; autores stepped 2 → 1.75 → 1.5 → 1.25 at 150/152/154 s, i.e. within 4 s of the flak starting.
 
-**What that proves:**
-1. **Heat, not one system.** The same full scene ran 60 for the first ~20 s, then 31 for the rest. Nothing changed but time.
-2. **The limit is pixels (fill rate).** Once warm, switching off flak *or* shadow updates changed nothing; only the two
-   switches that cut per-pixel work brought 60 back: sharpness 2 → 1.5 (44% fewer pixels) and film look off
-   (its "43" average is a one-off stall while the phone rebuilt shaders for the plain path; its slow-5% figure is 59).
-3. **Why it's a cliff, not a slope.** Safari shows 60 or drops to 30: a frame that takes 17 ms instead of 16 ms
-   waits for the next screen refresh. So the bench can't see *how far* over we are, and turning off one part that saves
-   2 ms looks like "no effect". Every pass has added a little, the cooled-down phone hides it, the warm phone tips over.
-4. **Where the pixel cost lives (from the code, to confirm in P0):** pixel ratio 2 on a 3× screen (~1.4 M pixels) ×
-   4× MSAA into a half-float target; **11 live lights** evaluated on every lit pixel (moon, hemi, red, red spot, door,
-   rear and front fill, 4 lamps) with photo textures and normal maps; two shadow maps redrawn every frame (moon 2048²,
-   jump spot 1024²); stacked see-through glow (beams, haze, searchlight wash, flak, tracers, clouds); bloom + output +
-   grade = three more full-screen passes.
+**What the two tests prove together:**
+1. **Heat is real.** In r16 the same frozen scene ran 60 for ~20 s, then 31. Nothing changed but time.
+2. **Pixels are only part of it.** On the frozen scene, sharpness 1.5 brought 60 back. In the live ride, even 1.25
+   (60% fewer pixels than 2) can't hold 60 in flak. So the live ride carries a cost that **doesn't shrink with
+   resolution**: per-frame JavaScript (flak, tracers, beams, clouds rebuilding and re-uploading their data every
+   frame), the two shadow maps (fixed size: moon 2048², jump spot 1024², every caster drawn again each frame), or
+   draw calls that grow in flak. Which one is unknown: **measure, don't guess** (P0).
+3. **We're close to the edge, not far over.** Averages of 41–46 with slow-5% of 36–38 mean frames mixing 60 and
+   30: frame times hovering around 17 ms. A few milliseconds back is enough for 60.
+4. **Safari shows only 60 or 30.** A 17 ms frame waits for the next refresh, so fps tests can't show *how far* over
+   we are, and switching off one part that saves 2 ms looks like "no effect". That's why pass-by-pass patching failed.
+5. **Autores has a bug that makes it worse:** each sharpness change rebuilds the film-look buffers (a hitch), the
+   next 2-second check sees that hitch as low fps and steps down again. It slid to the floor in 4 s and never came
+   back up. 1.25 also looks soft and didn't help.
+6. **Where the cost probably sits (from the code, to confirm in P0):** pixel ratio 2 on a 3× screen (~1.4 M pixels)
+   × 4× MSAA into a half-float target; **11 live lights** on every lit pixel (moon, hemi, red, red spot, door, rear
+   and front fill, 4 lamps) with photo textures and normal maps; two shadow maps redrawn every frame; stacked
+   see-through glow (beams, haze, searchlight wash, flak, tracers, clouds); bloom + output + grade = three more
+   full-screen passes; and per-frame JavaScript in flak.
 
 **Target (proposed, John to pick):** **steady 60 on a warm phone** (after 10 min of play), never bouncing between 60
 and 30. If a moment can't hold 60, it drops to a **clean locked 30**, not a judder. Measured as GPU+render time per
@@ -280,14 +288,15 @@ once or draw at lower resolution; each effect has a fixed maximum count. Every b
 | A. Sharpness plan: start at pr 1.5 (proven 60 warm), slight sharpening in the grade, autores only for emergencies | large (~40% of pixel work) | low (grain hides it) | small, Claude core |
 | B. Leaner film look: bloom on 3 smaller steps instead of 5, output + grade merged into one pass | 1–2 ms | low | small, Claude core |
 | C. Shadow refresh: cabin parts redraw only when the plane banks; men's shadows ~20 times a second | ~1 ms | low (tiny stutter on banking) | small, Claude core |
-| D. Clean 30 fallback + smarter autores (start safe, step down early, never retry on a hot phone) | removes judder | none | small, Claude core |
+| D. Fix autores (ignore the hitch after a change, floor 1.5) + clean locked-30 fallback instead of 40-ish judder | removes judder and the slide | none | small, Claude core |
 | E. Light diet: 11 live lights → ~5; fills folded into one ambient term, moon shadow 1024² tighter | 1–3 ms | medium (look must match) | medium, Neon after 015e |
 | F. Pile-up caps on glow effects (rules above) | 0.5–2 ms in flak | low–medium | small per brief |
 | G. Lighting worked out in advance (baked in Blender): cabin lightmaps per light group (warm lamps, red, green, moon) mixed live, with soft contact shadow (AO) | 2–4 ms | medium, and a likely visual **gain** (AO reads as AAA) | large, Neon Blender, 2–3 jobs |
 
 **Automatic speed test (`?bench` v2, P0):** one link, phone down for ~6 minutes. (1) **Heat soak**: 3 min of the
-full flak scene so it measures the warm phone. (2) For each system switched off in turn, it times the frame with the
-GPU forced to finish (`readPixels` of 1 pixel), giving real milliseconds instead of the 60/30 cliff. (3) Repeats at
+full flak scene so it measures the warm phone. (2) Runs the **live** flak stretch (looped, not frozen) and, for each system
+switched off in turn, times two things separately: the JavaScript per frame (CPU) and the drawing with the GPU forced to
+finish (`readPixels` of 1 pixel). Real milliseconds instead of the 60/30 cliff, and CPU vs GPU answered. (3) Repeats at
 pr 2, 1.75 and 1.5. (4) Saves one result record: to the review page (`perf/` collection) if the link route works,
 otherwise one-tap Copy as today. Claude reads `perf/` at the start of every performance session.
 **Before each phone test:** Low Power Mode off, not charging, case off if it's thick, note "cold" or "warm".
@@ -313,7 +322,8 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | 5 Dec | Round 8–10: real map, men round 2, film look | 60, steady in flak | 26–43 / 120–217k |
 | 5 Dec | r12 shadows | 60, later ~40 | 51–74 / 373–674k |
 | 5 Dec | r13–r14 beams | 35 → 31 in flak | – |
-| 5 Dec | r16 `?bench` (warm) | 60 for ~20 s, then 31; pr 1.5 → 60 | – |
+| 5 Dec | r16 `?bench` (warm, frozen) | 60 for ~20 s, then 31; pr 1.5 → 60 | – |
+| 5 Dec | r18 `?ridetest` (live) | cruise 57; flak 46/36, red 43, green 41, all at pr 1.25 | – |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
