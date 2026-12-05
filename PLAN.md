@@ -7,13 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 10.** **NEON-014 (film look) merged (live).** Post-processing on every frame; `?grade=1|2|3`, `?post=0`,
-  `?pr=`. Trailer shots saved as `reference/trailer-shots/02-film-look/g1-…, g2-…, g3-…`. **NEON-015 (tier 2: shadows
-  and beams) written**, ready for Neon.
-- Waiting on John: pick a grade on the iPhone (review page, 3 buttons; saved as `pick` in `feedback/r10-grades`), and
-  fps at the default 2× pixel ratio. Then start NEON-015 in Antigravity: "Do brief NEON-015."
-- Next for Claude: set the picked grade as the default in `post.js` (one number); review NEON-015 when pushed.
-  Optional in parallel: GROK-007 (exact tier 3 texture picks, ambientCG/Poly Haven links) while Neon does 015.
+- **5 Dec, session 10.** NEON-014 merged. **John picked grade 1 "War film"** (already the default; still 60 fps at 2×).
+  **NEON-015 (shadows and beams) is with Neon.** **GROK-007 (tier 3 exact texture picks + phone technique) written**,
+  John pasting it to Grok.
+- Next: review NEON-015 when pushed (trailer shots vs `02-film-look/g1-…`, draws ≤ 110). File GROK-007's answer as
+  `reference/textures-tier3.md` and write the tier 3 brief (NEON-016) from it.
+- Idea to decide (John): tier 4 men via Blender on John's computer (Claude drives it through the Blender connector),
+  instead of code-built kit. Plan it in a high-effort session before tier 4.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -139,6 +139,7 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 | 4 Dec | Terrain: Grok researches the ground (GROK-003), then Neon rebuilds the land (NEON-008). Priority: hedgerows, moonlit floods, one fire. |
 | 4 Dec | Interior pass before shipping: cabin + troopers are where the viewer looks. Packs of 2–3 items, parallel Neon jobs. |
 | 5 Dec | **Visual upgrade:** AAA-trailer look, same scope. Tiers: film look → shadows/beams → CC0 textures → real-model men. Fixed trailer shots judge every pass. |
+| 5 Dec | Film grade: **1, "War film"** (John, round 10). |
 | 5 Dec | Budget raised (iPhone 17 holds 60 fps with large headroom); CC0/CC-BY files allowed with credits in `assets/CREDITS.md`. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
