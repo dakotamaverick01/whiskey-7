@@ -10,7 +10,7 @@ const SCRIPT = [
   [0, { look: 'a', lamp: 'off', motion: 1, title: ['5 June 1944, 23:00', 'RAF Cottesmore → Drop Zone O, Normandy'] }],
   [14, { caption: 'Whiskey 7, lead aircraft of Serial 18. Five hundred feet over the Channel.' }],
   [32, { caption: 'Eighteen men of H Company, 505th Parachute Infantry, and their jumpmaster.' }],
-  [80, { caption: 'Past the Channel Islands. Ahead, the Cotentin coast.' }],
+  [80, { coast: 128, caption: 'Past the Channel Islands. Ahead, the Cotentin coast.' }],
   [105, { motion: 1.8, caption: 'Cloud. The formation loosens.' }],
   [135, { look: 'c', motion: 2.6, flak: true, caption: 'Flak.' }],
   [200, { look: 'b', lamp: 'red', caption: 'Red light. Four minutes.' }],
@@ -81,6 +81,7 @@ export function create(ctx) {
 
   function run(step) {
     if (step.look) ctx.lighting?.setLook(step.look);
+    if (step.coast) ctx.coast?.cross(step.coast - t);   // land slides in under us (outside-land.js)
     if (step.lamp) ctx.lighting?.setJumpLight(step.lamp);
     if (step.motion !== undefined && ctx.motion) ctx.motion.intensity = step.motion;
     if (step.flak !== undefined) { flak = step.flak; ctx.flakFx?.setActive(flak); }
