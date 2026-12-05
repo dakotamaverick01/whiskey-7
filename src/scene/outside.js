@@ -5,6 +5,7 @@
 import { SPEED, SEA_Y, MOON_RAW, buildSeaTexture, buildCloudTexture } from './outside-shared.js';
 import { buildClouds } from './outside-clouds.js';
 import { buildFormation } from './outside-formation.js';
+import { buildWing } from './outside-wing.js';
 
 // Non-integer scale ratios & distinct rotations prevent visible tiling across all distances.
 const S1 = 137.0, C1 =  0.8988, N1 =  0.4384; //  26 deg: long Channel swell
@@ -187,8 +188,10 @@ export function create(ctx) {
   const sea = buildSea(THREE, moonDir, seaTex);
   const clouds = buildClouds(THREE, moonDir, cloudTex);
   const formation = buildFormation(THREE, moonDir);
+  const wing = buildWing(ctx);
 
   scene.add(sea.mesh, clouds.mesh, formation.hullMesh, formation.lightMesh);
+  if (ctx.plane) ctx.plane.add(wing.group);
 
   return {
     update(dt, t) {
@@ -196,6 +199,7 @@ export function create(ctx) {
       sea.update(step, t);
       clouds.update(step);
       formation.update(step, t);
+      wing.update(step, t);
     },
   };
 }
