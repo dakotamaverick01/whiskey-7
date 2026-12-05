@@ -59,10 +59,11 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check). **John chose:** Neon builds it in 3D in the real cabin light (seated + standing, `?trooper` close-up camera); **GROK-005 filed** as `reference/interior-and-kit.md` (links mostly dead; John's 3 wartime photos in `reference/photos/`; photos show metal bucket seats, not canvas). **NEON-011 written:** new figure in `trooper2.js`, old one behind `?oldmen`, ≤5k tris/pose, +0 draws.
 - **NEON-010 merged (session 8):** painted map texture: real road chains between 12 villages, railway, Merderet floods at the end, SME fire to starboard. Check PASS, +0 draws (texture). Watch on iPhone: floods read as one wide lake; villages faint.
 - **NEON-011 merged (session 8):** new figure (`trooper2.js`, old via `?oldmen`). Check PASS, draws unchanged, tris 63k→119k. Claude's lit check: outline is bulkier (netted helmet, reserve, pack) but blocky, heads bowed so you see helmet tops, and **in the real cabin light it's nearly indistinguishable from the old figure.** Shape gains are invisible without light on the men → next pass pairs shape round 2 with rim light on the men.
-- **Polish list:** helmet rim light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
+- **Next pass written (session 8), two jobs in parallel:** NEON-012 men round 2 (smoother shapes, faces up, 3 variants via shader masks at +0 draws, subtle rim light tinted by the look); NEON-013 cabin from John's photos (trough seat rows with rings, dense ribs + bulkhead panels/door/placards, floor rails + kit bags; +4 draws, +30k tris max). iPhone 17 fps not yet measured with the new men: check it.
+- **Polish list:** helmet rim (now in NEON-012) light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send NEON-011 to Neon (files don't overlap NEON-010, can run in parallel); iPhone check of NEON-010 land; iPhone check of the sky (round 7); iPhone model.
+- **Waiting on John:** send NEON-012 and NEON-013 to Neon (two conversations); iPhone check of round 8 (land, sky, new men, fps); iPhone check of the sky (round 7); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
