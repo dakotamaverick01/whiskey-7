@@ -67,7 +67,7 @@ vN=normalize(mat3(viewMatrix*modelMatrix)*normalize(r*n.x+u*n.y+f*n.z));vV=norma
 const BEAM_FS = `uniform float uT;varying float vH;varying vec3 vN,vV,vW,vM;
 void main(){float nv=abs(dot(normalize(vN),normalize(vV)));
 float i=pow(clamp(nv,0.0,1.0),2.15)*smoothstep(0.0,0.06,vH)*smoothstep(1.0,0.22,vH)*smoothstep(375.0,315.0,length(vW))
-*smoothstep(5.5,11.5,length(vW))*(0.88+0.12*sin(vH*17.0-uT*0.45+vM.y))*vM.x;if(i<0.002)discard;
+*smoothstep(5.5,11.5,length(vW))*(0.88+0.12*sin(vH*17.0-uT*0.45+vM.y))*vM.x*0.75*(1.0-0.5*pow(nv,6.0));if(i<0.002)discard;
 gl_FragColor=vec4(mix(vec3(0.42,0.66,1.08),vec3(0.9,0.95,1.12),pow(nv,2.2))*(1.0+vM.z*0.55)*i,1.0);` + TM;
 
 function makeLayer(THREE, g, ks, n, vs, fs, u, ord, add, dbl) {

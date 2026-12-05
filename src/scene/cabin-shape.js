@@ -11,6 +11,18 @@ export const TAPER_END = 0.8;             // size of the cross-section at the re
 // Jump door: port side, aft. ~0.9 m wide × ~1.7 m tall (reference: "UNCERTAIN" to the mm).
 export const DOOR = { z0: 2.85, z1: 3.75, y0: 0.03, y1: 1.72 };
 
+// Cabin windows: centre height, size, and where they sit ([side, z]). Shared by the shell (which
+// cuts real holes for them so you can see out) and the glass panes in cabin-parts.js.
+export const WIN = { y: 1.22, w: 0.26, h: 0.32 };
+export function windowList() {
+  const list = [];
+  for (let z = -3.9; z < 2.6; z += 1.0) {
+    list.push([1, z]);
+    if (z < DOOR.z0 - 0.5) list.push([-1, z]);
+  }
+  return list;
+}
+
 // Half cross-section (starboard side), floor to roof: [x, y] in metres.
 const HALF = [
   [0.80, 0.00], [0.93, 0.18], [1.01, 0.42], [1.04, 0.70], [1.03, 0.98],
