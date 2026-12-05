@@ -7,13 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 9.** John's iPhone holds ~60 fps even in flak, so there's a lot of headroom. New direction: the
-  **Visual upgrade** below (same scope, AAA-trailer look). Written: **NEON-014** (film look: post-processing,
-  sharper picture, 3 grades) and **GROK-006** (CC0 texture and model sources). Baseline trailer shots saved in
-  `reference/trailer-shots/00-baseline/`.
-- With Neon: NEON-012 (men round 2) and NEON-013 (cabin from photos). John asked to hold off reviewing them
-  until the big picture was set; review them next, then NEON-014 when it's pushed.
-- Waiting on John: send NEON-014 to Neon (it touches only core files, no overlap with 012/013) and GROK-006 to Grok.
+- **5 Dec, session 9.** **NEON-012 and NEON-013 merged** (live). GROK-006 filed as `reference/sources-cc0.md`.
+  Trailer shots `01-cabin-men` saved. **NEON-014 (film look) is with Neon.**
+- Next: review NEON-014 when it's pushed (trailer shots against `01-cabin-men`; John picks one of 3 grades on the
+  iPhone). Then write tier 2 (shadows and light beams).
+- Waiting on John: iPhone check of round 9 (new cabin and men; fps with ~217k triangles).
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -44,6 +42,13 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 - Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
 
 ## Status — updated 5 Dec 2026 (session 9)
+- **NEON-012 + NEON-013 merged (session 9).** Men: smoother, three variants, rim light tinted by the look; they now
+  read as men with helmets in every trailer shot. Cabin: trough seat rows, flanged ribs, rivets, bulkhead and placards,
+  floor rails, kit bags. Both PASS; draws 26→28; tris 120k→217k (012 +80k within its 200k cap, 013 +19k within +30k).
+  Still weak: faces blank, helmets read a bit mushroom-like, the floor goes pale grey in red light. Faces and helmets
+  are left for tier 4 (real-model men); floor for tier 3 (textures).
+- **GROK-006 filed:** Quaternius CC0 base characters (~13k tris, rigged, glTF) = lead option for tier 4; texture
+  section mostly search pages, exact picks deferred to the tier 3 brief.
 - **Session 9: Visual upgrade decided** (section above). John's round 8 fps report: rarely below 60, no hiccup in flak.
   John's picks: film look first, then shadows, surfaces, real-model men; CC0 photo textures; see 3 grades first.
 
@@ -197,6 +202,9 @@ iPhone model: iPhone 17
 | NEON-010 real layout | Neon | 1 | none | merged 5 Dec |
 | NEON-011 trooper mock-up | Neon | 1 | none | merged 5 Dec; better outline but blocky and invisible in cabin light |
 | GROK-005 interior + kit | Grok | 1 | none; review note: links dead, seats wrong (canvas vs metal), numbers thin; silhouette ranking good | filed 4 Dec |
+| NEON-012 men round 2 | Neon | 1 | none | merged 5 Dec; clear gain in every trailer shot |
+| NEON-013 cabin from photos | Neon | 1 | none | merged 5 Dec; +2 draws, +19k tris |
+| GROK-006 CC0 sources | Grok | 1 | none; review note: Part B good, Part A mostly search pages | filed 5 Dec |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
