@@ -211,7 +211,7 @@ export function cabinStructure(material) {
 // 4. Dark crew-compartment recess behind the open forward bulkhead doorway (replaces closed door).
 export function crewRecess() {
   const geo = new THREE.BoxGeometry(1.06, 1.82, 1.35);
-  geo.translate(0, 0.91, FRONT_Z - 0.685);
+  geo.translate(0, 0.91, FRONT_Z - 0.67);
   const mat = new THREE.MeshStandardMaterial({ color: 0x0e1110, roughness: 0.96, metalness: 0.05, side: THREE.BackSide });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'crewRecess';
