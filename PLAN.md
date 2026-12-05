@@ -58,6 +58,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   posture, top silhouette features, 10–15 image links. Next: one-trooper mock-up (instanced, so
   ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check). **John chose:** Neon builds it in 3D in the real cabin light (seated + standing, `?trooper` close-up camera); **GROK-005 filed** as `reference/interior-and-kit.md` (links mostly dead; John's 3 wartime photos in `reference/photos/`; photos show metal bucket seats, not canvas). **NEON-011 written:** new figure in `trooper2.js`, old one behind `?oldmen`, ≤5k tris/pose, +0 draws.
 - **NEON-010 merged (session 8):** painted map texture: real road chains between 12 villages, railway, Merderet floods at the end, SME fire to starboard. Check PASS, +0 draws (texture). Watch on iPhone: floods read as one wide lake; villages faint.
+- **NEON-011 merged (session 8):** new figure (`trooper2.js`, old via `?oldmen`). Check PASS, draws unchanged, tris 63k→119k. Claude's lit check: outline is bulkier (netted helmet, reserve, pack) but blocky, heads bowed so you see helmet tops, and **in the real cabin light it's nearly indistinguishable from the old figure.** Shape gains are invisible without light on the men → next pass pairs shape round 2 with rim light on the men.
 - **Polish list:** helmet rim light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
@@ -141,6 +142,7 @@ iPhone model: iPhone 17
 | NEON-009 night sky | Neon | 1 | none | merged 4 Dec |
 | GROK-004 real ground | Grok | 2 (004, 004b; plus an Expert re-run, not worth it) | none; review note: start/end good, km 8–32 empty, railway doubtful, sources are names not links | filed as `reference/real-ground.md` |
 | NEON-010 real layout | Neon | 1 | none | merged 5 Dec |
+| NEON-011 trooper mock-up | Neon | 1 | none | merged 5 Dec; better outline but blocky and invisible in cabin light |
 | GROK-005 interior + kit | Grok | 1 | none; review note: links dead, seats wrong (canvas vs metal), numbers thin; silhouette ranking good | filed 4 Dec |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |

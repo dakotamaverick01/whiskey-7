@@ -5,7 +5,8 @@
 // Axes as in cabin.js: -Z = cockpit, -X = port (left) side where the door is.
 import * as THREE from 'three';
 import { createStickMoves } from './stick-moves.js';
-import { buildTrooperGeometry, buildStandingTrooperGeometry } from './trooper-figure.js';   // NEON-003
+import { buildTrooperGeometry, buildStandingTrooperGeometry } from './trooper2.js';        // NEON-011
+import { buildTrooperGeometry as buildOldTrooper, buildStandingTrooperGeometry as buildOldStanding } from './trooper-figure.js';
 
 // Seating plan on the cabin's 12 + 12 bucket seats (ctx.cabin.seats, index 0 = nearest the cockpit):
 //   seats 0–1 each side: equipment bundles · seats 2–10: troopers (9 + 9 = 18)
@@ -111,8 +112,10 @@ export function create(ctx) {
   }
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  const boxMen = new URLSearchParams(location.search).has('boxmen');   // the old stand-ins, for comparison
-  const mesh = new THREE.InstancedMesh(boxMen ? buildFigure() : buildTrooperGeometry(), material, seats.length);
+  const params = new URLSearchParams(location.search);
+  const boxMen = params.has('boxmen');   // the old stand-ins, for comparison
+  const oldMen = params.has('oldmen');   // NEON-003 figure, for comparison
+  const mesh = new THREE.InstancedMesh(boxMen ? buildFigure() : oldMen ? buildOldTrooper() : buildTrooperGeometry(), material, seats.length);
   mesh.name = 'stick';
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3();
@@ -140,7 +143,7 @@ export function create(ctx) {
   mesh.computeBoundingSphere();
 
   mesh.frustumCulled = false;                 // the men move around later; don't let them pop out
-  const standing = new THREE.InstancedMesh(boxMen ? buildFigure(standingParts()) : buildStandingTrooperGeometry(), material, seats.length);
+  const standing = new THREE.InstancedMesh(boxMen ? buildFigure(standingParts()) : oldMen ? buildOldStanding() : buildStandingTrooperGeometry(), material, seats.length);
   standing.name = 'stickStanding';
   standing.frustumCulled = false;
   standing.instanceColor = mesh.instanceColor.clone();
