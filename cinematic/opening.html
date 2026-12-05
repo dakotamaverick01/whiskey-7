@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Whiskey 7 cold open mock-up</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#d8d0bf;font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.line{position:fixed;left:6%;right:6%;text-align:center;opacity:0}
+#a{top:40%;font-size:22px;letter-spacing:.1em}#b{top:49%;font-size:15px;letter-spacing:.18em}
+#note{bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;opacity:.5;font-family:sans-serif}
+button{position:fixed;left:50%;top:60%;transform:translateX(-50%);font:18px Georgia,serif;color:#d8d0bf;background:none;border:1px solid #d8d0bf;padding:.7em 1.6em;white-space:nowrap}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="line" id="a">6 June 1944 · 00:45</div>
+<div class="line" id="b">The English Channel</div>
+<div class="line" id="note"></div>
+<button id="go">Tap to board</button>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const clamp=v=>Math.max(0,Math.min(1,v)),ramp=(t,a,b)=>clamp((t-a)/(b-a));
+let start=null,ac=null,raf=0;
+function sound(){
+  if(ac)ac.close();
+  ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const T=ac.currentTime,master=ac.createGain(),lp=ac.createBiquadFilter();
+  lp.type='lowpass';lp.connect(master);master.connect(ac.destination);
+  const curve=(p,pts)=>{p.setValueAtTime(pts[0][1],T);pts.slice(1).forEach(([t,v])=>p.linearRampToValueAtTime(v,T+t));};
+  curve(master.gain,[[0,0],[3,.35],[7,.35],[11,.45],[13.5,.7],[14,.4],[15,.25],[18,0]]);
+  curve(lp.frequency,[[0,500],[7,600],[13.5,1400],[14,250],[18,250]]);
+  [47,49.5,94,99].forEach(f=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sawtooth';o.frequency.value=f;v.gain.value=.18;o.connect(v);v.connect(lp);o.start();});
+  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=ac.createBufferSource(),w=ac.createGain();n.buffer=buf;n.loop=true;n.connect(w);w.connect(lp);n.start();
+  curve(w.gain,[[0,.08],[7,.1],[9,.45],[13.5,.6],[14,.15]]);
+}
+function wing(t,W,H){
+  const push=ramp(t,11,14),z=1+push*push*7,drift=(t-7)*4;
+  const wx=W*.62,wy=H*.40;                       // the lit window
+  g.save();
+  g.translate(W/2+(wx-W/2)*(1-push),H/2+(wy-H/2)*(1-push));g.scale(z,z);g.translate(-wx,-wy);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#05080f');sky.addColorStop(1,'#131c2b');
+  g.fillStyle=sky;g.fillRect(-W,-H,W*3,H*3);
+  g.fillStyle='#c9d4e6';g.beginPath();g.arc(W*.18,H*.14,13,0,7);g.fill();
+  g.fillStyle='#0b0e12';g.beginPath();g.ellipse(W*.8,H*.40+drift*.2,W*.55,H*.075,0,0,7);g.fill();  // fuselage
+  g.fillStyle='#ffb45e';g.fillRect(wx-5,wy-5+drift*.2,10,10);
+  const poly=(c,p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*W,y*H+drift));g.fill();};
+  poly('#11151a',[[-.1,.62],[1.1,.44],[1.1,.54],[-.1,.84]]);                                       // wing
+  [0,1,2].forEach(i=>poly('#59606a',[[.16+i*.09,.575-i*.015],[.20+i*.09,.568-i*.015],[.24+i*.09,.737-i*.026],[.20+i*.09,.749-i*.026]]));
+  g.strokeStyle='#8fa0bd';g.lineWidth=1.5;g.beginPath();g.moveTo(-W*.1,H*.62+drift);g.lineTo(W*1.1,H*.44+drift);g.stroke();
+  g.fillStyle='rgba(170,185,210,.12)';g.beginPath();g.ellipse(W*.78,H*.52+drift,14,H*.12,0,0,7);g.fill(); // prop disc
+  g.fillStyle='rgba(255,120,40,'+(.6+Math.random()*.4)+')';g.beginPath();g.ellipse(W*.74,H*.57+drift,12,4,0,0,7);g.fill();
+  g.restore();
+}
+function cabin(W,H){
+  g.fillStyle='#0d0705';g.fillRect(0,0,W,H);
+  g.strokeStyle='#3a1f14';g.lineWidth=5;
+  for(let i=1;i<6;i++){const k=i/6;g.strokeRect(W/2*k,H*.45*k,W*(1-k),H*(1-k));}
+}
+function frame(now){
+  const t=(now-start)/1000,dpr=Math.min(devicePixelRatio,2),W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);g.fillStyle='#000';g.fillRect(0,0,W,H);
+  let alpha=0,label='Shot 1: black, engines swell';
+  if(t>=3)label='Shot 2: text';
+  if(t>=7&&t<14){wing(t,W,H);alpha=ramp(t,7,8)*(1-ramp(t,13,14));label=t<11?'Shot 3: over the wing (placeholder drawing)':'Shot 4: push to window, dip (placeholder)';}
+  if(t>=14){cabin(W,H);alpha=ramp(t,14,15);label='Shot 5: inside (placeholder)';}
+  if(t>=7){g.fillStyle='rgba(0,0,0,'+(1-alpha)+')';g.fillRect(0,0,W,H);}
+  const out=1-ramp(t,6.2,7);
+  $('a').style.opacity=ramp(t,3,4.2)*out;$('b').style.opacity=.8*ramp(t,4.2,5.4)*out;
+  $('note').textContent=label+' · '+Math.min(t,15).toFixed(1)+' s';
+  if(t<18)raf=requestAnimationFrame(frame);else{$('go').textContent='Play again';$('go').hidden=false;}
+}
+function play(at){cancelAnimationFrame(raf);$('go').hidden=true;start=performance.now()-at*1000;raf=requestAnimationFrame(frame);}
+$('go').onclick=()=>{try{sound();}catch(e){}play(0);};
+const q=new URLSearchParams(location.search).get('t');if(q!==null)play(Number(q));
+</script></body></html>
