@@ -1,6 +1,7 @@
 // src/scene/lighting.js — written by Neon (NEON-001); completed by Claude (Neon's reply was cut off).
 import * as THREE from 'three';
 import { LOOKS, getInitialLookId, createLookSwitcher } from './looks.js';
+import { createCabinLamps } from './lighting-lamps.js';
 
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
@@ -21,7 +22,7 @@ export function create(ctx) {
   ).add(JUMP_LIGHT_OFFSET);
   const doorPos = cabin?.doorPos ? cabin.doorPos.clone() : DEFAULT_DOOR_POS.clone();
 
-  // Persistent 4-light rig (reconfigured per preset to avoid shader recompiles on iPhone)
+  // Persistent 8-light rig (4 base + 4 cabin lamps; reconfigured per preset to avoid shader recompiles)
   const hemi = new THREE.HemisphereLight(0x3e567d, 0x06080d, 0.36);
   const moon = new THREE.DirectionalLight(0xaec9f0, 1.35);
   const red = new THREE.PointLight(0xff2816, 1.3, 5.2, 2.0);
@@ -29,7 +30,9 @@ export function create(ctx) {
 
   red.position.copy(jumpPos);
   scene.add(hemi, moon, moon.target);
-  (ctx.plane || scene).add(red, doorFill);   // cabin lights move with the aircraft (Claude)
+  const cabinParent = ctx.plane || scene;
+  cabinParent.add(red, doorFill);            // cabin lights move with the aircraft (Claude)
+  const cabinLamps = createCabinLamps(cabinParent);
 
   const fog = new THREE.FogExp2(0x060a14, 0.052);
   const bgColor = new THREE.Color(0x050912);
@@ -134,6 +137,7 @@ export function create(ctx) {
     baseDoorColor.setHex(m.door);
     baseRedLampColor.setHex(m.redLamp);
 
+    cabinLamps.applyLook(look.lamps);
     restorePresetBase(look);
 
     flash.active = false;
