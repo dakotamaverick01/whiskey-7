@@ -1,356 +1,320 @@
-// Layered moonlit cloud banks & formation-altitude mist veil (NEON-017).
-// 2 draw calls total: volumetric banks (renderOrder -10) + thin formation mist (renderOrder -4).
+// Far broken moonlit cloud deck + 1:45-2:04 fog bank (NEON-028).
+// Budget: 1 draw call at cruise (deck), 1 inside bank (fog shell), 0 over land/flak.
 import { makeRng, SPEED } from './outside-shared.js';
 
-const CLOUD_VS = `
-  attribute vec3 aCenter;
-  attribute vec4 aScale; // x=w, y=h, z=flatAmt, w=opacity
-  attribute vec4 aSeed;  // x=tileX(0|0.5), y=tileY(0|0.5), z=flip(-1|1), w=rot
-  attribute vec4 aStyle; // x=bankHeight(0..1), y=altTint(0..1), z=detailOffX, w=detailOffY
-  varying vec2 vUv;
-  varying vec4 vSeed;
-  varying vec4 vStyle;
+const DECK_Y = -120.0; // below aircraft, above sea (-150) for true parallax
+const BANK_IN_0 = 105.0, BANK_IN_1 = 108.0;   // 1:45, in over 3 s
+const BANK_OUT_0 = 120.0, BANK_OUT_1 = 124.0; // out over 4 s, clear by t=125
+const DECK_END_0 = 116.0, DECK_END_1 = 127.0; // thins out & ends before coast (~128 s)
+
+const wrap1 = (x) => ((x % 1) + 1) % 1;
+const smooth = (e0, e1, x) => {
+  const u = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+  return u * u * (3 - 2 * u);
+};
+
+// 256x256 seamless periodic cloud-deck noise:
+// R = macro broken sheet fBm, G = medium billow detail, B/A = cloud-top height gradients (dH/du, dH/dv).
+function buildDeckTexture(THREE) {
+  const N = 256;
+  const mask = N - 1;
+  const total = N * N;
+  const rand = makeRng(440606);
+
+  const makeGrid = (sz) => {
+    const g = new Float32Array(sz * sz);
+    for (let i = 0; i < g.length; i++) g[i] = rand();
+    return g;
+  };
+  const sample = (g, sz, u, v) => {
+    const x = u * sz, y = v * sz;
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const fx = x - xi, fy = y - yi;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const x0 = ((xi % sz) + sz) % sz, y0 = ((yi % sz) + sz) % sz;
+    const x1 = (x0 + 1) % sz, y1 = (y0 + 1) % sz;
+    const a = g[y0 * sz + x0], b = g[y0 * sz + x1];
+    const c = g[y1 * sz + x0], d = g[y1 * sz + x1];
+    return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy;
+  };
+
+  const g4 = makeGrid(4), g8 = makeGrid(8), g16 = makeGrid(16), g32 = makeGrid(32);
+  const w4 = makeGrid(4), w8 = makeGrid(8);
+  const d8 = makeGrid(8), d16 = makeGrid(16), d32 = makeGrid(32);
+
+  const macro = new Float32Array(total);
+  const detail = new Float32Array(total);
+  for (let y = 0; y < N; y++) {
+    const v = y / N;
+    for (let x = 0; x < N; x++) {
+      const u = x / N;
+      const wx = (sample(w4, 4, u, v) - 0.5) * 0.14 + (sample(w8, 8, u + 0.31, v + 0.17) - 0.5) * 0.06;
+      const wy = (sample(w4, 4, u + 0.53, v + 0.29) - 0.5) * 0.14 + (sample(w8, 8, u + 0.11, v + 0.67) - 0.5) * 0.06;
+      const mu = u + wx, mv = v + wy;
+      const i = y * N + x;
+      macro[i] =
+        sample(g4, 4, mu, mv) * 0.50 +
+        sample(g8, 8, mu + 0.19, mv + 0.43) * 0.30 +
+        sample(g16, 16, mu + 0.61, mv + 0.23) * 0.14 +
+        sample(g32, 32, mu + 0.37, mv + 0.71) * 0.06;
+      detail[i] =
+        sample(d8, 8, u + wy * 0.5, v - wx * 0.5) * 0.48 +
+        sample(d16, 16, u + 0.41, v + 0.13) * 0.34 +
+        sample(d32, 32, u + 0.73, v + 0.59) * 0.18;
+    }
+  }
+
+  const data = new Uint8Array(total * 4);
+  for (let y = 0; y < N; y++) {
+    const ym = ((y - 2) & mask) * N, yp = ((y + 2) & mask) * N;
+    const row = y * N;
+    for (let x = 0; x < N; x++) {
+      const i = row + x;
+      const hL = macro[row + ((x - 2) & mask)] * 0.65 + detail[row + ((x - 2) & mask)] * 0.35;
+      const hR = macro[row + ((x + 2) & mask)] * 0.65 + detail[row + ((x + 2) & mask)] * 0.35;
+      const hD = macro[ym + x] * 0.65 + detail[ym + x] * 0.35;
+      const hU = macro[yp + x] * 0.65 + detail[yp + x] * 0.35;
+      const gx = (hR - hL) * 4.2;
+      const gy = (hU - hD) * 4.2;
+      const o = i * 4;
+      data[o] = Math.max(0, Math.min(255, Math.round(macro[i] * 255)));
+      data[o + 1] = Math.max(0, Math.min(255, Math.round(detail[i] * 255)));
+      data[o + 2] = Math.max(0, Math.min(255, Math.round(128 + gx * 127)));
+      data[o + 3] = Math.max(0, Math.min(255, Math.round(128 + gy * 127)));
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Non-integer scales & rotations prevent visible tiling across the whole horizon.
+const S1 = 920.0, C1 = 0.9272, N1 = 0.3746;  //  22 deg: macro broken sheet
+const S2 = 310.0, C2 = 0.7771, N2 = -0.6293; // -39 deg: medium stratocumulus tops
+
+const DECK_VS = /* glsl */ `
   varying vec3 vWorldPos;
-  varying vec3 vRight;
-  varying vec3 vUp;
-  varying vec3 vNorm;
-  varying float vOp;
-  varying float vFlat;
-
   void main() {
-    vec3 toCloud = normalize(aCenter - cameraPosition);
-    vec3 rawR = cross(vec3(0.0, 1.0, 0.0), toCloud);
-    float rLen = length(rawR);
-    vec3 bRight = rLen > 0.001 ? rawR / rLen : vec3(1.0, 0.0, 0.0);
-    vec3 bUp = normalize(cross(toCloud, bRight));
-    vec3 bNorm = -toCloud;
-
-    float flatAmt = aScale.z;
-    vec3 right = normalize(mix(bRight, vec3(1.0, 0.0, 0.0), flatAmt));
-    vec3 up = normalize(mix(bUp, vec3(0.0, 0.0, -1.0), flatAmt));
-    vec3 norm = normalize(mix(bNorm, vec3(0.0, 1.0, 0.0), flatAmt));
-
-    float ca = cos(aSeed.w);
-    float sa = sin(aSeed.w);
-    vec2 rPos = vec2(position.x * ca - position.y * sa, position.x * sa + position.y * ca);
-
-    vec3 wp = aCenter + right * (rPos.x * aScale.x) + up * (rPos.y * aScale.y);
-    vWorldPos = wp;
-    vUv = uv;
-    vSeed = aSeed;
-    vStyle = aStyle;
-    vRight = right;
-    vUp = up;
-    vNorm = norm;
-    vOp = aScale.w;
-    vFlat = flatAmt;
-    gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
   }
 `;
 
-const CLOUD_FS = `
-  uniform sampler2D uCloudTex;
+const DECK_FS = /* glsl */ `
+  uniform sampler2D uTex;
   uniform vec3 uMoonDir;
-  uniform float uDensityBoost;
-  uniform float uIsMist;
-  varying vec2 vUv;
-  varying vec4 vSeed;
-  varying vec4 vStyle;
+  uniform vec2 uScroll1;
+  uniform vec2 uScroll2;
+  uniform float uCoverage;
   varying vec3 vWorldPos;
-  varying vec3 vRight;
-  varying vec3 vUp;
-  varying vec3 vNorm;
-  varying float vOp;
-  varying float vFlat;
+
+  vec2 rotUV(vec2 p, float c, float s, float invS, vec2 sc) {
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y) * invS - sc;
+  }
+
+  vec2 rotGrad(vec2 ba, float c, float s) {
+    vec2 g = (ba - 0.5) * 2.0;
+    return vec2(c * g.x + s * g.y, -s * g.x + c * g.y);
+  }
 
   void main() {
-    vec2 localUv = vec2(vSeed.z < 0.0 ? 1.0 - vUv.x : vUv.x, vUv.y);
-    // Sample assigned 2x2 atlas tile (clamped inside tile border to prevent bleed)
-    vec2 tileBase = vSeed.xy;
-    vec2 uv1 = tileBase + clamp(localUv, 0.02, 0.98) * 0.5;
-    vec4 c1 = texture2D(uCloudTex, uv1);
+    vec3 rd = normalize(vWorldPos - cameraPosition);
+    if (rd.y >= -0.002) discard;
 
-    // Secondary detail tap from shifted tile coordinates breaks up any sprite uniformity
-    vec2 detTile = vec2(0.5 - tileBase.x, tileBase.y);
-    vec2 detUv = clamp((localUv - 0.5) * 0.82 + 0.5 + vStyle.zw, 0.04, 0.96);
-    vec4 c2 = texture2D(uCloudTex, detTile + detUv * 0.5);
+    float alt = max(20.0, cameraPosition.y - ${DECK_Y.toFixed(1)});
+    float tHit = alt / (-rd.y);
+    vec2 p = cameraPosition.xz + rd.xz * tHit;
 
-    float dens = c1.r * mix(0.74, 1.24, c2.g);
-    if (dens < 0.008) discard;
+    // 2 texture taps total: macro broken sheet + medium flat-topped billow detail.
+    vec4 t1 = texture2D(uTex, rotUV(p, ${C1}, ${N1}, ${(1 / S1).toFixed(7)}, uScroll1));
+    vec4 t2 = texture2D(uTex, rotUV(p, ${C2}, ${N2}, ${(1 / S2).toFixed(7)}, uScroll2));
 
-    float thick = clamp(c1.g * 0.72 + c2.g * 0.28, 0.0, 1.0);
-    vec2 g = (c1.ba - 0.5) * 2.0;
-    vec2 pOff = (localUv - 0.5) * 2.0;
+    // Irregular broken deck: ~35-45% open gaps at uCoverage=1, thinning smoothly to 0 before coast.
+    float field = t1.r * 0.70 + t2.g * 0.30;
+    float edgeSoft = mix(0.045, 0.11, 1.0 - exp(-tHit * 0.00050));
+    float thresh = mix(0.92, 0.48, uCoverage);
+    float dens = smoothstep(thresh - edgeSoft, thresh + 0.11, field);
+    if (dens < 0.004) discard;
 
-    // 3D lumpy volume normal: spherical puff dome + baked billow gradient + bank vertical bias
-    vec3 N = normalize(
-      vRight * ((-g.x * 1.15 + pOff.x * 0.45) * vSeed.z) +
-      vUp    * (-g.y * 1.15 + pOff.y * 0.55) +
-      vNorm  * 0.52 +
-      vec3(0.0, mix(-0.35, 0.65, vStyle.x), 0.0)
-    );
+    // Flat-topped stratocumulus normal (gently undulating tops, steeper near broken rims).
+    float farAtten = exp(-tHit * 0.00040);
+    vec2 g1 = rotGrad(t1.ba, ${C1}, ${N1});
+    vec2 g2 = rotGrad(t2.ba, ${C2}, ${N2});
+    vec2 slope = (g1 * 0.52 + g2 * 0.34) * farAtten;
+    vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
 
-    vec3 viewDir = normalize(vWorldPos - cameraPosition);
-    float moonDot = dot(N, uMoonDir);
-    float ndl = smoothstep(0.12, 0.92, moonDot * 0.5 + 0.5);
+    float ndl = max(dot(N, uMoonDir), 0.0);
+    float azim = pow(max(dot(normalize(rd.xz), normalize(uMoonDir.xz)), 0.0), 2.5);
 
-    // Self-shadowing: darker heavy bellies on lower puffs, brighter crowns facing the moon
-    float verticalShade = mix(0.18, 1.0, smoothstep(-0.55, 0.72, pOff.y * 0.62 + vStyle.x * 0.82));
-    float directLight = ndl * mix(0.32, 1.0, verticalShade) * (1.0 - thick * 0.28);
+    // Cold, dark moonlit night deck: never warmer or brighter than the moonlit sea below.
+    float topMask = smoothstep(0.18, 0.82, dens);
+    vec3 baseCol = vec3(0.006, 0.010, 0.019);
+    vec3 litTop = vec3(0.032, 0.045, 0.068);
+    float moonCatch = smoothstep(0.16, 0.64, ndl) * (0.40 + 0.60 * topMask) * (0.58 + 0.42 * azim);
+    vec3 col = mix(baseCol, litTop, moonCatch);
+    // Faint cold rim along moon-facing broken edges.
+    float rim = (1.0 - topMask) * smoothstep(0.05, 0.48, dens) * smoothstep(0.20, 0.70, ndl);
+    col += vec3(0.018, 0.025, 0.038) * rim * (0.5 + 0.5 * azim);
 
-    // Forward-scattering silver lining along moon-facing thin edges (Henyey-Greenstein style)
-    float vdm = max(dot(viewDir, uMoonDir), 0.0);
-    float hg = pow(vdm, 3.6) * 0.85 + pow(vdm, 11.0) * 0.65;
-    float edgeMask = (1.0 - thick * 0.78) * smoothstep(0.02, 0.36, dens);
-    float moonRim = smoothstep(0.28, 0.96, moonDot * 0.5 + 0.5) * edgeMask;
-    float silver = (hg * edgeMask * 1.25 + moonRim * 0.62) * (0.35 + 0.65 * vStyle.x);
+    // Blend cleanly into the dark night horizon haze (strictly below bloom threshold).
+    float distHaze = 1.0 - exp(-tHit * 0.00046);
+    vec3 hazeCol = mix(vec3(0.012, 0.020, 0.034), vec3(0.028, 0.040, 0.060), azim * 0.55);
+    col = mix(col, hazeCol, distHaze * 0.70);
 
-    // Moonlit palette: deep indigo-charcoal bellies, cool silver-blue lit crests
-    vec3 bellyCol = mix(vec3(0.003, 0.006, 0.014), vec3(0.015, 0.024, 0.040), uIsMist);
-    vec3 litCol = mix(vec3(0.062, 0.084, 0.122), vec3(0.132, 0.168, 0.222), vStyle.y);
-    vec3 col = mix(bellyCol, litCol, directLight);
-    col += vec3(0.28, 0.35, 0.46) * silver * mix(1.0, 0.85, uIsMist);
-
-    // Distance & near-cabin fades (eliminates wrap pop and harsh cabin clipping)
-    float rWorld = length(vWorldPos);
-    float camDist = length(vWorldPos - cameraPosition);
-    float farFade = smoothstep(352.0, 215.0, rWorld);
-    float nearFade = uIsMist > 0.5
-      ? smoothstep(9.0, 24.0, camDist)
-      : smoothstep(22.0, 52.0, camDist);
-
-    // Prevent grazing edge-on flicker on any tilted puffs
-    float grazing = mix(1.0, smoothstep(0.08, 0.30, abs(dot(vNorm, viewDir))), vFlat);
-
-    float haze = smoothstep(135.0, 345.0, rWorld);
-    col = mix(col, vec3(0.024, 0.038, 0.062), haze * 0.48);
-
-    float boost = mix(1.0, uDensityBoost, uIsMist);
-    float alpha = clamp(dens * vOp * boost * farFade * nearFade * grazing, 0.0, 0.86);
+    float horizonFade = smoothstep(0.002, 0.065, -rd.y);
+    float alpha = clamp(dens * 0.97 * horizonFade * smoothstep(0.0, 0.25, uCoverage), 0.0, 0.97);
     gl_FragColor = vec4(col, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;
 
-function makeCloudLayer(THREE, puffs, uniforms, renderOrder) {
-  const count = puffs.length;
-  const base = new THREE.PlaneGeometry(1, 1);
-  const geo = new THREE.InstancedBufferGeometry();
-  geo.index = base.index;
-  geo.attributes.position = base.attributes.position;
-  geo.attributes.uv = base.attributes.uv;
-  geo.instanceCount = count;
-
-  const centers = new Float32Array(count * 3);
-  const scales = new Float32Array(count * 4);
-  const seeds = new Float32Array(count * 4);
-  const styles = new Float32Array(count * 4);
-
-  for (let i = 0; i < count; i++) {
-    const p = puffs[i];
-    centers[i * 3] = p.x;
-    centers[i * 3 + 1] = p.y;
-    centers[i * 3 + 2] = p.z;
-    scales[i * 4] = p.w;
-    scales[i * 4 + 1] = p.h;
-    scales[i * 4 + 2] = p.flat;
-    scales[i * 4 + 3] = p.op;
-    seeds[i * 4] = (p.tile & 1) * 0.5;
-    seeds[i * 4 + 1] = (p.tile >> 1) * 0.5;
-    seeds[i * 4 + 2] = p.flip;
-    seeds[i * 4 + 3] = p.rot;
-    styles[i * 4] = p.bh;
-    styles[i * 4 + 1] = p.tint;
-    styles[i * 4 + 2] = p.dx;
-    styles[i * 4 + 3] = p.dy;
+const BANK_VS = /* glsl */ `
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
   }
+`;
 
-  const centerAttr = new THREE.InstancedBufferAttribute(centers, 3);
-  centerAttr.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('aCenter', centerAttr);
-  geo.setAttribute('aScale', new THREE.InstancedBufferAttribute(scales, 4));
-  geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
-  geo.setAttribute('aStyle', new THREE.InstancedBufferAttribute(styles, 4));
+const BANK_FS = /* glsl */ `
+  uniform sampler2D uTex;
+  uniform vec3 uMoonDir;
+  uniform float uBank;
+  uniform float uTime;
+  varying vec3 vWorldPos;
 
-  const mat = new THREE.ShaderMaterial({
-    uniforms,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false,
-    vertexShader: CLOUD_VS,
-    fragmentShader: CLOUD_FS,
-  });
+  void main() {
+    vec3 rd = normalize(vWorldPos - cameraPosition);
 
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.frustumCulled = false;
-  mesh.renderOrder = renderOrder;
-  return { mesh, centers, centerAttr };
-}
+    // Seam-free slow drifting density across windows and door (drifting aft along +Z).
+    vec2 uv1 = rd.zy * vec2(0.55, 0.85) + vec2(-uTime * 0.075, uTime * 0.014);
+    vec2 uv2 = vec2(rd.x + rd.z * 0.65, rd.y - rd.z * 0.30) * 0.78 + vec2(-uTime * 0.125, -uTime * 0.018);
+    float w1 = texture2D(uTex, uv1).r;
+    float w2 = texture2D(uTex, uv2).g;
+    float drift = w1 * 0.58 + w2 * 0.42;
 
-export function buildClouds(THREE, moonDir, cloudTex) {
-  const rand = makeRng(440605);
+    // Flat milky night-grey mist, strictly below the 0.30/0.34 bloom threshold.
+    vec3 mistCol = vec3(0.048, 0.058, 0.074) * mix(0.76, 1.24, drift);
+
+    // Dim, smeared moon glow through the cloud bank.
+    float mDot = max(dot(rd, uMoonDir), 0.0);
+    float moonSmear = pow(mDot, 6.0) * 0.045 + pow(mDot, 22.0) * 0.038;
+    mistCol += vec3(0.085, 0.100, 0.125) * moonSmear;
+
+    float alpha = clamp(uBank * (0.97 + 0.025 * drift), 0.0, 0.995);
+    gl_FragColor = vec4(mistCol, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+export function buildClouds(THREE, moonDir) {
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
   const isStory = params?.has('story') ?? false;
-  const startT = isStory ? (Number(params.get('t')) || 0) : 0;
+  const isBench = params?.has('bench') ?? false;
+  let storyT = isStory ? (Number(params.get('t')) || 0) : 0;
 
-  const banks = [];
-  const bankPuffs = [];
+  const tex = buildDeckTexture(THREE);
 
-  // Each volumetric bank is 5 layered overlapping puffs: dark base, 2 mid-body billows, 2 lit crowns.
-  const addBank = (bx, by, flat, wMin, wMax, hMin, hMax, opBase, altTint) => {
-    const maxZ = Math.sqrt(Math.max(85 * 85, 338 * 338 - bx * bx - by * by));
-    const bz0 = (rand() * 2 - 1) * maxZ;
-    const speed = SPEED * (0.93 + rand() * 0.12);
-    // Advance initial z by story startT so different story moments see distinct cloud banks
-    const span = maxZ * 2;
-    const bz = ((((bz0 + speed * startT) + maxZ) % span) + span) % span - maxZ;
-
-    const layers = [
-      { ox:  0.00, oy: -0.24, oz:  0.00, ws: 1.08, hs: 0.78, bh: 0.08, tile: 1, op: 1.00 },
-      { ox: -0.32, oy: -0.02, oz: -0.22, ws: 0.88, hs: 0.90, bh: 0.45, tile: 0, op: 0.92 },
-      { ox:  0.32, oy:  0.02, oz:  0.22, ws: 0.90, hs: 0.88, bh: 0.52, tile: 2, op: 0.92 },
-      { ox: -0.14, oy:  0.26, oz:  0.14, ws: 0.78, hs: 0.84, bh: 0.88, tile: 0, op: 0.86 },
-      { ox:  0.20, oy:  0.24, oz: -0.16, ws: 0.74, hs: 0.80, bh: 0.96, tile: 2, op: 0.82 },
-    ];
-    const bankW = wMin + rand() * (wMax - wMin);
-    const bankH = hMin + rand() * (hMax - hMin);
-    const startIdx = bankPuffs.length;
-    const ozs = [];
-
-    for (let j = 0; j < layers.length; j++) {
-      const L = layers[j];
-      const ox = (L.ox + (rand() - 0.5) * 0.18) * bankW * 0.60;
-      const oy = (L.oy + (rand() - 0.5) * 0.12) * bankH * 0.65;
-      const oz = (L.oz + (rand() - 0.5) * 0.20) * bankW * 0.60;
-      ozs.push(oz);
-      bankPuffs.push({
-        x: bx + ox,
-        y: by + oy,
-        z: bz + oz,
-        w: bankW * L.ws * (0.9 + rand() * 0.2),
-        h: bankH * L.hs * (0.9 + rand() * 0.2),
-        flat,
-        op: opBase * L.op * (0.85 + rand() * 0.3),
-        tile: (L.tile + (rand() < 0.35 ? 1 : 0)) & 3,
-        flip: rand() < 0.5 ? -1 : 1,
-        rot: (rand() - 0.5) * 0.20,
-        bh: L.bh,
-        tint: altTint,
-        dx: (rand() - 0.5) * 0.18,
-        dy: (rand() - 0.5) * 0.18,
-      });
-    }
-    banks.push({ bz, maxZ, speed, startIdx, ozs });
-  };
-
-  // Lower broken stratus deck (volumetric billowing banks below aircraft, gaps show moonlit sea)
-  for (let i = 0; i < 10; i++) {
-    const bx = -225 + (i / 9) * 425 + (rand() - 0.5) * 30;
-    const by = -90 + rand() * 44;
-    addBank(bx, by, 0.0, 96, 148, 38, 62, 0.48, 0.42);
-  }
-  // Mid-level port & starboard cumulus banks framing the formation
-  for (let i = 0; i < 9; i++) {
-    const port = i < 6;
-    const bx = port ? -(52 + rand() * 185) : (58 + rand() * 165);
-    const by = -18 + rand() * 44;
-    addBank(bx, by, 0.0, 78, 132, 32, 54, 0.46, 0.80);
-  }
-  // High moonlit stratocumulus veil on port side toward the moon
-  for (let i = 0; i < 3; i++) {
-    const bx = -(65 + rand() * 145);
-    const by = 48 + rand() * 34;
-    addBank(bx, by, 0.12, 96, 146, 32, 52, 0.34, 1.0);
-  }
-
-  // Thin formation-altitude mist layer: planes drift in and out of these soft wisps
-  const mistBanks = [];
-  const mistPuffs = [];
-  for (let i = 0; i < 24; i++) {
-    const bx = i < 16 ? -(16 + rand() * 120) : (24 + rand() * 115);
-    const by = -14 + rand() * 28;
-    const maxZ = Math.sqrt(Math.max(85 * 85, 315 * 315 - bx * bx - by * by));
-    const bz0 = (rand() * 2 - 1) * maxZ;
-    const speed = SPEED * (0.96 + rand() * 0.08);
-    const span = maxZ * 2;
-    const bz = ((((bz0 + speed * startT) + maxZ) % span) + span) % span - maxZ;
-
-    mistPuffs.push({
-      x: bx,
-      y: by,
-      z: bz,
-      w: 72 + rand() * 62,
-      h: 26 + rand() * 22,
-      flat: 0.0,
-      op: 0.16 + rand() * 0.14,
-      tile: rand() < 0.65 ? 3 : 2,
-      flip: rand() < 0.5 ? -1 : 1,
-      rot: (rand() - 0.5) * 0.24,
-      bh: 0.60 + rand() * 0.35,
-      tint: 0.86,
-      dx: (rand() - 0.5) * 0.22,
-      dy: (rand() - 0.5) * 0.22,
-    });
-    mistBanks.push({ bz, maxZ, speed });
-  }
-
-  const bankUniforms = {
-    uCloudTex: { value: cloudTex },
+  // 1. Far broken cloud deck: lower hemisphere dome (r=360 < land 370 < sea 375 < sky 400).
+  const deckGeo = new THREE.SphereGeometry(
+    360, 24, 10, 0, Math.PI * 2, Math.PI * 0.49, Math.PI * 0.51
+  );
+  const deckU = {
+    uTex: { value: tex },
     uMoonDir: { value: moonDir },
-    uDensityBoost: { value: 1.0 },
-    uIsMist: { value: 0.0 },
+    uScroll1: { value: new THREE.Vector2() },
+    uScroll2: { value: new THREE.Vector2() },
+    uCoverage: { value: 1.0 },
   };
-  const mistUniforms = {
-    uCloudTex: { value: cloudTex },
-    uMoonDir: { value: moonDir },
-    uDensityBoost: { value: 1.0 },
-    uIsMist: { value: 1.0 },
-  };
+  const deckMat = new THREE.ShaderMaterial({
+    uniforms: deckU,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    vertexShader: DECK_VS,
+    fragmentShader: DECK_FS,
+  });
+  const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+  deckMesh.frustumCulled = false;
+  deckMesh.renderOrder = -10;
 
-  const bankLayer = makeCloudLayer(THREE, bankPuffs, bankUniforms, -10);
-  const mistLayer = makeCloudLayer(THREE, mistPuffs, mistUniforms, -4);
+  // 2. Fog bank shell (r=22 m): outside cabin & Whiskey 7's wings (<=14.6 m), inside formation (>=54 m).
+  const bankGeo = new THREE.SphereGeometry(22, 20, 12);
+  const bankU = {
+    uTex: { value: tex },
+    uMoonDir: { value: moonDir },
+    uBank: { value: 0.0 },
+    uTime: { value: 0.0 },
+  };
+  const bankMat = new THREE.ShaderMaterial({
+    uniforms: bankU,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    vertexShader: BANK_VS,
+    fragmentShader: BANK_FS,
+  });
+  const bankMesh = new THREE.Mesh(bankGeo, bankMat);
+  bankMesh.frustumCulled = false;
+  bankMesh.renderOrder = -2;
+  bankMesh.visible = false;
 
   const group = new THREE.Group();
   group.name = 'clouds';
-  group.add(bankLayer.mesh, mistLayer.mesh);
+  group.add(deckMesh, bankMesh);
 
-  let elapsed = 0;
-  const smooth = (e0, e1, x) => {
-    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-    return t * t * (3 - 2 * t);
-  };
+  const camPos = new THREE.Vector3();
+  let dist = storyT * SPEED;
 
-  return {
+  const api = {
     mesh: group,
-    update(dt) {
-      elapsed += dt;
-      for (let i = 0; i < banks.length; i++) {
-        const b = banks[i];
-        b.bz += b.speed * dt;
-        if (b.bz > b.maxZ) b.bz -= b.maxZ * 2;
-        const baseIdx = b.startIdx;
-        for (let j = 0; j < b.ozs.length; j++) {
-          bankLayer.centers[(baseIdx + j) * 3 + 2] = b.bz + b.ozs[j];
-        }
-      }
-      bankLayer.centerAttr.needsUpdate = true;
+    bank: 0,
+    spread: 0,
+    update(dt, t, ctx) {
+      if (isStory && ctx?.started && !isBench) storyT += dt;
+      dist += SPEED * dt;
 
-      for (let i = 0; i < mistBanks.length; i++) {
-        const m = mistBanks[i];
-        m.bz += m.speed * dt;
-        if (m.bz > m.maxZ) m.bz -= m.maxZ * 2;
-        mistLayer.centers[i * 3 + 2] = m.bz;
-      }
-      mistLayer.centerAttr.needsUpdate = true;
+      // Deck scrolls aft (+Z) at airspeed.
+      deckU.uScroll1.value.set(wrap1((-N1 * dist) / S1), wrap1((C1 * dist) / S1));
+      deckU.uScroll2.value.set(wrap1((-N2 * dist) / S2), wrap1((C2 * dist) / S2));
 
-      // In story mode, thicken the formation mist smoothly during the 1:43-2:02 cloud bank
+      let bank = 0;
+      let cov = 1;
+      let spread = 0;
       if (isStory) {
-        const storyT = startT + elapsed;
-        const inBank = smooth(94, 103, storyT) * (1.0 - smooth(118, 127, storyT));
-        mistUniforms.uDensityBoost.value = 1.0 + inBank * 1.45;
+        bank = smooth(BANK_IN_0, BANK_IN_1, storyT) * (1 - smooth(BANK_OUT_0, BANK_OUT_1, storyT));
+        cov = 1 - smooth(DECK_END_0, DECK_END_1, storyT);
+        spread = smooth(BANK_IN_1 + 2, BANK_OUT_0, storyT);
+      }
+
+      api.bank = bank;
+      api.spread = spread;
+
+      deckU.uCoverage.value = cov;
+      deckMesh.visible = cov > 0.002 && bank < 0.995;
+
+      bankU.uBank.value = bank;
+      bankU.uTime.value = (isStory ? storyT : t) || 0;
+      bankMesh.visible = bank > 0.002;
+      if (bankMesh.visible && ctx?.camera) {
+        ctx.camera.getWorldPosition(camPos);
+        bankMesh.position.copy(camPos);
       }
     },
   };
+
+  return api;
 }
