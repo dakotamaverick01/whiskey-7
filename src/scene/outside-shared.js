@@ -191,11 +191,13 @@ export function buildSeaTexture(THREE) {
   return tex;
 }
 
-// 256x256 wispy stratocumulus bank texture: R=density, G=thickness, BA=billow gradients.
+// 512x512 2x2 atlas of 4 distinct multi-lobe cumulus/stratocumulus puffs:
+// R=soft density, G=billow thickness/height, BA=lumpy 3D dome gradients.
 export function buildCloudTexture(THREE) {
-  const N = 256;
+  const N = 512;
+  const T = 256;
   const rand = makeRng(60644);
-  const grid = new Float32Array(32 * 32);
+  const grid = new Float32Array(64 * 64);
   for (let i = 0; i < grid.length; i++) grid[i] = rand();
 
   const vNoise = (x, y, period) => {
@@ -209,61 +211,124 @@ export function buildCloudTexture(THREE) {
     const y0 = ((yi % period) + period) % period;
     const x1 = (x0 + 1) % period;
     const y1 = (y0 + 1) % period;
-    const a = grid[(y0 & 31) * 32 + (x0 & 31)];
-    const b = grid[(y0 & 31) * 32 + (x1 & 31)];
-    const c = grid[(y1 & 31) * 32 + (x0 & 31)];
-    const d = grid[(y1 & 31) * 32 + (x1 & 31)];
+    const a = grid[(y0 & 63) * 64 + (x0 & 63)];
+    const b = grid[(y0 & 63) * 64 + (x1 & 63)];
+    const c = grid[(y1 & 63) * 64 + (x0 & 63)];
+    const d = grid[(y1 & 63) * 64 + (x1 & 63)];
     return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy;
   };
 
-  const fbm = (u, v) =>
-    vNoise(u * 4, v * 4, 4) * 0.52 +
-    vNoise(u * 8 + 3.1, v * 8 + 1.7, 8) * 0.27 +
-    vNoise(u * 16 + 7.4, v * 16 + 5.2, 16) * 0.14 +
-    vNoise(u * 32 + 11.3, v * 32 + 9.8, 32) * 0.07;
+  const fbm = (u, v, ox, oy) =>
+    vNoise(u * 4 + ox, v * 4 + oy, 64) * 0.48 +
+    vNoise(u * 8 + ox * 1.7 + 3.1, v * 8 + oy * 1.3 + 1.7, 64) * 0.27 +
+    vNoise(u * 16 + ox * 2.3 + 7.4, v * 16 + oy * 2.1 + 5.2, 64) * 0.16 +
+    vNoise(u * 32 + ox * 3.1 + 11.3, v * 32 + oy * 2.9 + 9.8, 64) * 0.09;
 
   const smoothstep = (e0, e1, x) => {
     const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
     return t * t * (3 - 2 * t);
   };
 
+  // 4 distinct cumulus lobe clusters: [cx, cy, rx, ry, weight] in [-1, 1] tile space
+  const tileLobes = [
+    // Tile 0: classic lumpy cumulus bank with tall center crown
+    [[0.0, 0.08, 0.56, 0.44, 1.0], [-0.36, -0.06, 0.42, 0.34, 0.88], [0.36, -0.04, 0.44, 0.36, 0.90],
+     [-0.18, 0.22, 0.36, 0.32, 0.85], [0.22, 0.18, 0.34, 0.30, 0.82], [0.0, -0.18, 0.52, 0.28, 0.78]],
+    // Tile 1: wide stratocumulus ridge with asymmetrical billows
+    [[-0.28, 0.06, 0.48, 0.38, 0.96], [0.16, 0.14, 0.46, 0.40, 0.95], [0.44, -0.08, 0.36, 0.28, 0.80],
+     [-0.46, -0.10, 0.34, 0.28, 0.76], [0.0, -0.12, 0.54, 0.30, 0.84], [-0.08, 0.24, 0.32, 0.28, 0.78]],
+    // Tile 2: rounded puffy turret / mid-bank volume
+    [[0.04, 0.04, 0.54, 0.50, 1.0], [-0.30, -0.04, 0.40, 0.38, 0.86], [0.32, 0.06, 0.38, 0.36, 0.84],
+     [-0.12, 0.26, 0.34, 0.32, 0.82], [0.18, -0.20, 0.40, 0.30, 0.78]],
+    // Tile 3: soft wispy mist / thin stratiform veil
+    [[0.0, 0.0, 0.66, 0.44, 0.92], [-0.38, 0.06, 0.44, 0.34, 0.76], [0.38, -0.05, 0.46, 0.34, 0.78],
+     [0.06, 0.16, 0.42, 0.30, 0.72], [-0.14, -0.14, 0.44, 0.28, 0.70]],
+  ];
+
   const dens = new Float32Array(N * N);
   const thick = new Float32Array(N * N);
-  for (let y = 0; y < N; y++) {
-    const v = y / (N - 1);
-    const dy = (v - 0.5) * 2.0;
-    for (let x = 0; x < N; x++) {
-      const u = x / (N - 1);
-      const dx = (u - 0.5) * 2.0;
-      const w1 = fbm(u, v);
-      const w2 = fbm(u + (w1 - 0.5) * 0.18, v + (w1 - 0.5) * 0.14);
-      const r = Math.hypot(dx, dy * 1.08);
-      const edge = smoothstep(0.98, 0.72, Math.max(Math.abs(dx), Math.abs(dy)));
-      const shape = smoothstep(0.96, 0.22, r + (w1 - 0.5) * 0.56);
-      const d = edge * shape * smoothstep(0.24, 0.78, w2 * 0.78 + shape * 0.36);
-      const i = y * N + x;
-      dens[i] = d;
-      thick[i] = d * (0.45 + 0.55 * w2);
+
+  for (let ty = 0; ty < 2; ty++) {
+    for (let tx = 0; tx < 2; tx++) {
+      const tIdx = ty * 2 + tx;
+      const lobes = tileLobes[tIdx];
+      const ox = 5.3 + tIdx * 13.7;
+      const oy = 8.1 + tIdx * 17.3;
+      const isWisp = tIdx === 3;
+
+      for (let ly = 0; ly < T; ly++) {
+        const v = ly / (T - 1);
+        const dy = (v - 0.5) * 2.0;
+        const gy = ty * T + ly;
+        for (let lx = 0; lx < T; lx++) {
+          const u = lx / (T - 1);
+          const dx = (u - 0.5) * 2.0;
+          const gx = tx * T + lx;
+
+          // Soft radial + border fade so puffs never show hard or rectangular edges
+          const rEdge = Math.hypot(dx, dy);
+          const border = smoothstep(0.96, 0.48, Math.max(Math.abs(dx), Math.abs(dy)))
+                       * smoothstep(1.06, 0.56, rEdge);
+          if (border <= 0.0001) continue;
+
+          const w1 = fbm(u, v, ox, oy);
+          const w2 = fbm(u + (w1 - 0.5) * 0.24, v + (w1 - 0.5) * 0.20, ox + 19.2, oy + 7.4);
+          const ridge = 1.0 - Math.abs(w2 * 2.0 - 1.0);
+
+          // Combine spherical cumulus lobes (smooth-max dome height)
+          let dome = 0.0;
+          for (let l = 0; l < lobes.length; l++) {
+            const lb = lobes[l];
+            const px = (dx - lb[0]) / lb[2];
+            const py = (dy - lb[1]) / lb[3];
+            const r2 = px * px + py * py;
+            if (r2 < 1.45) {
+              const h = Math.max(0, 1.0 - r2 * 0.78) * lb[4];
+              dome = Math.max(dome, h) + Math.min(dome, h) * 0.30;
+            }
+          }
+          dome = Math.min(1.18, dome);
+
+          // Soft feathery edge erosion while keeping puffy lumpy billow cores
+          const erode = (w1 - 0.45) * (isWisp ? 0.56 : 0.48) + (w2 - 0.5) * 0.28;
+          const raw = dome + erode;
+          const d = border * smoothstep(isWisp ? 0.10 : 0.14, isWisp ? 0.90 : 0.80, raw);
+          const th = d * Math.min(1.0, 0.28 + 0.52 * dome + 0.28 * ridge);
+
+          const i = gy * N + gx;
+          dens[i] = d;
+          thick[i] = th;
+        }
+      }
     }
   }
 
   const data = new Uint8Array(N * N * 4);
-  for (let y = 0; y < N; y++) {
-    const ym = Math.max(0, y - 3);
-    const yp = Math.min(N - 1, y + 3);
-    for (let x = 0; x < N; x++) {
-      const xm = Math.max(0, x - 3);
-      const xp = Math.min(N - 1, x + 3);
-      const i = y * N + x;
-      const gx = (thick[y * N + xp] - thick[y * N + xm]) * 2.6;
-      const gy = (thick[yp * N + x] - thick[ym * N + x]) * 2.6;
-      const idx = i * 4;
-      data[idx] = Math.min(255, Math.round(dens[i] * 255));
-      data[idx + 1] = Math.min(255, Math.round(thick[i] * 255));
-      data[idx + 2] = Math.max(0, Math.min(255, Math.round(128 + gx * 127)));
-      data[idx + 3] = Math.max(0, Math.min(255, Math.round(128 + gy * 127)));
+  for (let ty = 0; ty < 2; ty++) {
+    for (let tx = 0; tx < 2; tx++) {
+      const yMin = ty * T;
+      const yMax = yMin + T - 1;
+      const xMin = tx * T;
+      const xMax = xMin + T - 1;
+      for (let y = yMin; y <= yMax; y++) {
+        const ym = Math.max(yMin, y - 4);
+        const yp = Math.min(yMax, y + 4);
+        for (let x = xMin; x <= xMax; x++) {
+          const xm = Math.max(xMin, x - 4);
+          const xp = Math.min(xMax, x + 4);
+          const i = y * N + x;
+          const gx = (thick[y * N + xp] - thick[y * N + xm]) * 2.4;
+          const gy = (thick[yp * N + x] - thick[ym * N + x]) * 2.4;
+          const idx = i * 4;
+          data[idx] = Math.min(255, Math.round(dens[i] * 255));
+          data[idx + 1] = Math.min(255, Math.round(thick[i] * 255));
+          data[idx + 2] = Math.max(0, Math.min(255, Math.round(128 + gx * 127)));
+          data[idx + 3] = Math.max(0, Math.min(255, Math.round(128 + gy * 127)));
+        }
+      }
     }
   }
+
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
