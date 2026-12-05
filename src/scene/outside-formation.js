@@ -165,51 +165,46 @@ export function buildFormation(THREE, moonDir) {
   }));
 
   const hullGeo = buildC47Geometry(THREE);
+  const hullU = { uMoonDir: { value: moonDir }, uFade: { value: 1 } };
   const hullMat = new THREE.ShaderMaterial({
-    uniforms: { uMoonDir: { value: moonDir } }, fog: false,
-    vertexShader: `
-      varying vec3 vLP,vWP,vWN; varying vec2 vM;
-      void main(){
-        vLP=position; vM=uv; vec4 lp=vec4(position,1.0); vec3 ln=normal;
-        #ifdef USE_INSTANCING
-          lp=instanceMatrix*lp; ln=mat3(instanceMatrix)*ln;
-        #endif
-        vec4 wp=modelMatrix*lp; vWP=wp.xyz; vWN=normalize(mat3(modelMatrix)*ln);
-        gl_Position=projectionMatrix*viewMatrix*wp;
-      }`,
-    fragmentShader: `
-      uniform vec3 uMoonDir; varying vec3 vLP,vWP,vWN; varying vec2 vM;
-      float band5(float u){
-        float b=fract(u*2.5), w=smoothstep(.03,.08,b)*(1.0-smoothstep(.42,.47,b));
-        return mix(-1.0,1.0,max(w*step(u,.82),smoothstep(.79,.82,u)));
-      }
-      void main(){
-        vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP), H=normalize(uMoonDir+V);
-        float ndl=max(dot(N,uMoonDir),0.0), ndv=max(dot(N,V),0.0), ndh=max(dot(N,H),0.0);
-        float topM=smoothstep(-.18,.50,N.y), skyB=.42+.58*clamp(N.y*.5+.5,0.0,1.0), id=vM.x, ao=vM.y;
-        float pV=.94+.06*sin(vLP.z*4.2)*sin(vLP.x*3.8);
-        float iF=smoothstep(2.15,2.25,vLP.z)*(1.0-smoothstep(4.45,4.55,vLP.z))*step(abs(vLP.x),1.35)*step(vLP.y,1.45);
-        float iW=smoothstep(4.05,4.15,abs(vLP.x))*(1.0-smoothstep(6.35,6.45,abs(vLP.x)))*step(vLP.z,1.5)*step(-3.2,vLP.z);
-        float sM=max(iF,iW)*step(id,.5);
-        float isW=iF>iW?step(0.0,band5(clamp((vLP.z-2.2)/2.3,0.0,1.0))):step(0.0,band5(clamp((abs(vLP.x)-4.1)/2.3,0.0,1.0)));
-        vec3 alb=mix(vec3(.048,.056,.040)*pV,mix(vec3(.011,.013,.016),vec3(.26,.27,.29),isW),sM);
-        if(id>.5&&id<1.5) alb=vec3(.018,.028,.040);
-        else if(id>=1.5&&id<2.5) alb=vec3(.014,.016,.020);
-        else if(id>=2.5) alb=vec3(.012,.018,.028);
-        vec3 col=alb*(vec3(.016,.024,.038)*skyB*3.8+vec3(.70,.80,.96)*(.30+.70*topM)*ndl*.96)*ao;
-        float gls=step(.5,id)*(1.0-step(1.5,id))+step(2.5,id)*.65;
-        float spB=pow(ndh,14.0)*.20*topM*(1.0-sM*.22);
-        float spT=pow(ndh,mix(46.0,110.0,gls))*mix(.36*topM,.92,gls);
-        col+=vec3(.70,.82,1.0)*(spB+spT)*(.28+.72*ndl)*ao;
-        float fres=pow(1.0-ndv,2.5), mS=.34+.66*smoothstep(-.25,.80,dot(N,uMoonDir));
-        col+=vec3(.095,.128,.175)*fres*mS*(.48+.52*skyB);
-        float dL=length(vLP-vec3(-2.62,-1.06,-2.55)), dR=length(vLP-vec3(2.62,-1.06,-2.55));
-        col+=vec3(.30,.10,.03)*(exp(-dL*dL*1.4)+exp(-dR*dR*1.4))*smoothstep(.2,-.6,N.y);
-        col=mix(col,vec3(.022,.034,.054),(1.0-exp(-length(vWP-cameraPosition)*.0024))*.50);
-        gl_FragColor=vec4(col,1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
+    uniforms: hullU, fog: false,
+    vertexShader: `varying vec3 vLP,vWP,vWN;varying vec2 vM;
+void main(){
+vLP=position;vM=uv;vec4 lp=vec4(position,1.0);vec3 ln=normal;
+#ifdef USE_INSTANCING
+lp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;
+#endif
+vec4 wp=modelMatrix*lp;vWP=wp.xyz;vWN=normalize(mat3(modelMatrix)*ln);
+gl_Position=projectionMatrix*viewMatrix*wp;}`,
+    fragmentShader: `uniform vec3 uMoonDir;uniform float uFade;varying vec3 vLP,vWP,vWN;varying vec2 vM;
+float band5(float u){float b=fract(u*2.5),w=smoothstep(.03,.08,b)*(1.0-smoothstep(.42,.47,b));return mix(-1.0,1.0,max(w*step(u,.82),smoothstep(.79,.82,u)));}
+void main(){
+vec3 N=normalize(vWN),V=normalize(cameraPosition-vWP),H=normalize(uMoonDir+V);
+float ndl=max(dot(N,uMoonDir),0.0),ndv=max(dot(N,V),0.0),ndh=max(dot(N,H),0.0);
+float topM=smoothstep(-.18,.50,N.y),skyB=.42+.58*clamp(N.y*.5+.5,0.0,1.0),id=vM.x,ao=vM.y;
+float pV=.94+.06*sin(vLP.z*4.2)*sin(vLP.x*3.8);
+float iF=smoothstep(2.15,2.25,vLP.z)*(1.0-smoothstep(4.45,4.55,vLP.z))*step(abs(vLP.x),1.35)*step(vLP.y,1.45);
+float iW=smoothstep(4.05,4.15,abs(vLP.x))*(1.0-smoothstep(6.35,6.45,abs(vLP.x)))*step(vLP.z,1.5)*step(-3.2,vLP.z);
+float sM=max(iF,iW)*step(id,.5);
+float isW=iF>iW?step(0.0,band5(clamp((vLP.z-2.2)/2.3,0.0,1.0))):step(0.0,band5(clamp((abs(vLP.x)-4.1)/2.3,0.0,1.0)));
+vec3 alb=mix(vec3(.048,.056,.040)*pV,mix(vec3(.011,.013,.016),vec3(.26,.27,.29),isW),sM);
+if(id>.5&&id<1.5) alb=vec3(.018,.028,.040);
+else if(id>=1.5&&id<2.5) alb=vec3(.014,.016,.020);
+else if(id>=2.5) alb=vec3(.012,.018,.028);
+vec3 col=alb*(vec3(.016,.024,.038)*skyB*3.8+vec3(.70,.80,.96)*(.30+.70*topM)*ndl*.96)*ao;
+float gls=step(.5,id)*(1.0-step(1.5,id))+step(2.5,id)*.65;
+float spB=pow(ndh,14.0)*.20*topM*(1.0-sM*.22);
+float spT=pow(ndh,mix(46.0,110.0,gls))*mix(.36*topM,.92,gls);
+col+=vec3(.70,.82,1.0)*(spB+spT)*(.28+.72*ndl)*ao;
+float fres=pow(1.0-ndv,2.5),mS=.34+.66*smoothstep(-.25,.80,dot(N,uMoonDir));
+col+=vec3(.095,.128,.175)*fres*mS*(.48+.52*skyB);
+float dL=length(vLP-vec3(-2.62,-1.06,-2.55)),dR=length(vLP-vec3(2.62,-1.06,-2.55));
+col+=vec3(.30,.10,.03)*(exp(-dL*dL*1.4)+exp(-dR*dR*1.4))*smoothstep(.2,-.6,N.y);
+col=mix(col,vec3(.022,.034,.054),(1.0-exp(-length(vWP-cameraPosition)*.0024))*.50);
+gl_FragColor=vec4(col,uFade);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
   });
 
   const hullMesh = new THREE.InstancedMesh(hullGeo, hullMat, ships.length);
@@ -234,38 +229,45 @@ export function buildFormation(THREE, moonDir) {
   lGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(lCol, 3));
   lGeo.setAttribute('aMeta', new THREE.InstancedBufferAttribute(lM, 3));
 
-  const lU = { uTime: { value: 0 } };
+  const lU = { uTime: { value: 0 }, uFade: { value: 1 } };
   const lMat = new THREE.ShaderMaterial({
     uniforms: lU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-    vertexShader: `
-      attribute vec3 aCenter,aColor,aMeta; varying vec2 vU; varying vec3 vC,vM; varying float vD;
-      void main(){
-        vec3 cR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), cU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
-        float d=length(aCenter-cameraPosition), sz=aMeta.x*(.95+d*.0088);
-        vU=uv; vC=aColor; vM=aMeta; vD=d;
-        gl_Position=projectionMatrix*viewMatrix*vec4(aCenter+cR*(position.x*sz)+cU*(position.y*sz),1.0);
-      }`,
-    fragmentShader: `
-      uniform float uTime; varying vec2 vU; varying vec3 vC,vM; varying float vD;
-      void main(){
-        float r=length(vU-.5)*2.0; if(r>1.0) discard;
-        bool ex=vM.y>.5;
-        float core=exp(-r*r*(ex?15.0:22.0)), halo=pow(max(1.0-r,0.0),3.2)*(ex?.26:.20), fl=1.0;
-        vec3 t=vC;
-        if(ex){ fl=.84+.16*sin(uTime*21.0+vM.z)*sin(uTime*8.3+vM.z*1.7); t=mix(vC,vec3(2.2,2.5,4.0),exp(-r*r*36.0)*.55); }
-        else t=mix(vC,vec3(1.5,2.2,4.2),core*.45);
-        gl_FragColor=vec4(t*(core*1.35+halo)*fl/(1.0+vD*.0020),1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
+    vertexShader: `attribute vec3 aCenter,aColor,aMeta;varying vec2 vU;varying vec3 vC,vM;varying float vD;
+void main(){
+vec3 cR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),cU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+float d=length(aCenter-cameraPosition),sz=aMeta.x*(.95+d*.0088);
+vU=uv;vC=aColor;vM=aMeta;vD=d;
+gl_Position=projectionMatrix*viewMatrix*vec4(aCenter+cR*(position.x*sz)+cU*(position.y*sz),1.0);}`,
+    fragmentShader: `uniform float uTime,uFade;varying vec2 vU;varying vec3 vC,vM;varying float vD;
+void main(){
+float r=length(vU-.5)*2.0;if(r>1.0)discard;
+bool ex=vM.y>.5;
+float core=exp(-r*r*(ex?15.0:22.0)),halo=pow(max(1.0-r,0.0),3.2)*(ex?.26:.20),fl=1.0;
+vec3 t=vC;
+if(ex){fl=.84+.16*sin(uTime*21.0+vM.z)*sin(uTime*8.3+vM.z*1.7);t=mix(vC,vec3(2.2,2.5,4.0),exp(-r*r*36.0)*.55);}
+else t=mix(vC,vec3(1.5,2.2,4.2),core*.45);
+gl_FragColor=vec4(t*(core*1.35+halo)*fl*uFade/(1.0+vD*.0020),1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
   });
 
   const lightMesh = new THREE.Mesh(lGeo, lMat);
   lightMesh.frustumCulled = false; lightMesh.renderOrder = -5;
 
+  let spread = 0;
+  const setFade = (vis, sp = 0) => {
+    hullU.uFade.value = lU.uFade.value = vis;
+    hullMat.transparent = vis < 0.999;
+    hullMesh.visible = lightMesh.visible = vis > 0.002;
+    spread = sp;
+  };
+
   const dummy = new THREE.Object3D(), tmp = new THREE.Vector3();
   const update = (dt, t) => {
+    if (!hullMesh.visible) return;
     lU.uTime.value = t;
+    const sx = 1 + spread * 0.22, sy = 1 + spread * 0.35, sz = 1 + spread * 0.14;
     let li = 0;
     for (let i = 0; i < ships.length; i++) {
       const s = ships[i];
@@ -275,7 +277,7 @@ export function buildFormation(THREE, moonDir) {
       const roll = sin(t * s.fr + s.pr) * s.ar - cos(t * s.fx + s.px) * 0.024;
       const pitch = cos(t * s.fy + s.py) * 0.018 + sin(t * s.f2 + s.p2) * 0.006;
       const yaw = sin(t * s.fx * 0.8 + s.pz) * 0.016;
-      dummy.position.set(s.x + dx, s.y + dy, s.z + dz);
+      dummy.position.set(s.x * sx + dx, s.y * sy + dy, s.z * sz + dz);
       dummy.rotation.set(pitch, yaw, roll);
       dummy.updateMatrix();
       hullMesh.setMatrixAt(i, dummy.matrix);
@@ -289,5 +291,5 @@ export function buildFormation(THREE, moonDir) {
   };
   update(0, 0);
 
-  return { hullMesh, lightMesh, update };
+  return { hullMesh, lightMesh, setFade, update };
 }
