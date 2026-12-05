@@ -7,14 +7,14 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 10 (review desk).** **NEON-017 merged** (formation reads as C-47s with stripes and lights;
-  moonlit cloud volumes). Trailer shots saved to `03-formation-clouds/`. **GROK-007 filed** as
-  `reference/textures-tier3.md` with a review note → strategy chat can write NEON-019.
-- NEON-015 not merged: fix brief **NEON-015b** (same branch) waiting for John to start. Still with Neon: NEON-016,
-  018. Merge order: 015b when ready; 016/018 any time (no file overlap with 015). Claude registers nothing new:
-  016 is built from `outside.js`, 018's files are imported by `flak.js`.
-- Review page: job list trimmed to current jobs (old ones live in the helper log below).
-- Review desk = separate chat: reviews/merges 015b–018. Strategy chat: NEON-019 (tier 3), tier 4 plan after NEON-020.
+- **5 Dec, session 10 (review desk).** **NEON-016, 017, 018 merged** (own wing + exhaust; formation + clouds; flak,
+  tracers, searchlights). Trailer shots `04-wing-flak/`. Main now: worst shot 49 draws, ~254k tris (desktop
+  readout). **GROK-007 filed** as `reference/textures-tier3.md` → strategy chat writes NEON-019.
+- **NEON-015b running** (Neon, same branch as 015, cut from main before 016–018; its files don't overlap, so the
+  merge should be clean). When pushed: review on latest main, shoot trailer, compare with `04-wing-flak/`.
+- Review page: one test card for everything outside the windows (016–018). Job list kept to ~6 current jobs.
+- Noted for 015b review: during flak flashes the whole cabin washes grey-white (the moon-carried flash in
+  `lighting.js`, t4 at 2:45). 015b's moon change should be judged against that, not just the calm shots.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -45,6 +45,9 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 - Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
 
 ## Status — updated 5 Dec 2026 (session 10)
+- **NEON-016 merged:** striped wing fills the windows, nacelle, prop disc, exhaust glow. +3 draws, +3k tris. Modest
+  but correct. **NEON-018 merged:** bursts bloom, tracer streams, searchlight a soft beam from a hot source (was a
+  flat grey wash). +4 draws, +1k tris; flak.js split into flak-bursts/tracers/beams.
 - **NEON-017 merged (review desk).** Formation C-47s: nose, fin, invasion stripes, glowing lights; clouds are
   moonlit soft volumes. PASS; draws +1–2, tris +31k (cap +45k). Only t3/t6 trailer shots touch the outside.
 - **GROK-007 filed:** one CC0 pick + backup per surface; leather ID unverified, webbing/canvas picks weak.
@@ -229,6 +232,8 @@ iPhone model: iPhone 17
 | NEON-015 shadows + beams | Neon | 1 so far | none | 5 Dec: not merged; 1 of 6 trailer shots improved → NEON-015b |
 | NEON-017 formation + clouds | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | GROK-007 tier 3 textures | Grok | 1 | none; review note (leather unverified, webbing/canvas picks weak) | filed 5 Dec |
+| NEON-016 own wing + engines | Neon | 1 | none | merged 5 Dec |
+| NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
