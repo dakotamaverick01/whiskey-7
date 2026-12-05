@@ -7,6 +7,8 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Performance chat (5 Dec, session 13):** wrote **Performance plan** (below). Waiting on John's picks (target,
+  stage order, bench save route). Next: P0 `?bench` v2 in `src/core/` (no 015e files touched).
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
@@ -16,8 +18,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   "streak" barely shows → NEON-026 (men surfaces). Poses all good; fidgets subtle as intended.
 - **John's decisions (5 Dec):** slim the Superhero (assembler, pose-bone scale); clouds = far dark deck + one fog bank
   at 1:45 (NEON-028); formation = CC0 C-47 if one exists (SCOUT-002), else Neon builds one in Blender; AA = three types
-  (NEON-029); fps = **cost ticket per pass** (no pass may lower `?bench` flak; men ≤ 12k near / ≈ 4k far, ~6 nearest
-  full) with auto-resolution as the safety net.
+  (NEON-029); fps: see **Performance plan** (performance chat owns it).
 - **Ready for John now:** NEON-028 (clouds), NEON-029 (AA types), SCOUT-002 (C-47 model), alongside NEON-015e (review
   desk) and NEON-022 (helmet, not pushed yet). **NEON-025** (assembler + one dressed man, mock-up gate) starts when
   022 is merged. All new pushes → strategy chat, except 015e/QA → review desk.
@@ -233,18 +234,86 @@ Each stage ends with something on the phone. Don't start the next one until the 
 6. **The jump.** Green light, the stick shuffles out, you step out, canopy crack, fade.
 7. **Visual upgrade** (from 5 Dec): the four tiers above. Then ship it.
 
-## Phone budget (checked on the iPhone every stage)
-fps ≥ 50 typical and ≥ 30 worst (the judge; everything else is a guide) · draw calls ≤ 250 (including post passes)
-· triangles ≤ 600k · total download ≤ 40 MB (textures ≤ 2K, most 1K; models compressed) · each JS file ≤ 15 KB
-· each asset file ≤ 2 MB. *(Raised 5 Dec from 150 / 300k / 15 MB after the iPhone 17 held 60 fps at 26 draws / 120k.)*
-iPhone model: iPhone 17
+## Performance plan (performance chat owns this; replaces the old fps notes, 5 Dec session 13)
+**Where we are:** iPhone 17 slid 60 → 40 (r12) → 35 (r13) → 31 (r14) in flak. `?bench` (r16, phone already warm from
+earlier runs): `all 60/59 · beams off 60/59 · flak off 31/29 · shadows off 32/30 · film look off 43/59 · pr 1.5 60/56 ·
+all again 31/29`.
 
-| Date | Build | iPhone fps | Draws / tris (start view) |
+**What that proves:**
+1. **Heat, not one system.** The same full scene ran 60 for the first ~20 s, then 31 for the rest. Nothing changed but time.
+2. **The limit is pixels (fill rate).** Once warm, switching off flak *or* shadow updates changed nothing; only the two
+   switches that cut per-pixel work brought 60 back: sharpness 2 → 1.5 (44% fewer pixels) and film look off
+   (its "43" average is a one-off stall while the phone rebuilt shaders for the plain path; its slow-5% figure is 59).
+3. **Why it's a cliff, not a slope.** Safari shows 60 or drops to 30: a frame that takes 17 ms instead of 16 ms
+   waits for the next screen refresh. So the bench can't see *how far* over we are, and turning off one part that saves
+   2 ms looks like "no effect". Every pass has added a little, the cooled-down phone hides it, the warm phone tips over.
+4. **Where the pixel cost lives (from the code, to confirm in P0):** pixel ratio 2 on a 3× screen (~1.4 M pixels) ×
+   4× MSAA into a half-float target; **11 live lights** evaluated on every lit pixel (moon, hemi, red, red spot, door,
+   rear and front fill, 4 lamps) with photo textures and normal maps; two shadow maps redrawn every frame (moon 2048²,
+   jump spot 1024²); stacked see-through glow (beams, haze, searchlight wash, flak, tracers, clouds); bloom + output +
+   grade = three more full-screen passes.
+
+**Target (proposed, John to pick):** **steady 60 on a warm phone** (after 10 min of play), never bouncing between 60
+and 30. If a moment can't hold 60, it drops to a **clean locked 30**, not a judder. Measured as GPU+render time per
+frame: **≤ 12 ms on a warm phone** (16.7 ms is the limit; the gap is heat margin).
+
+**Per-frame budget, warm phone (starting estimates; P0 replaces them with measured numbers):**
+| System | ms | Notes |
+| --- | --- | --- |
+| Shadow maps | 1.5 | moon + jump spot; only near men cast |
+| Cabin (opaque, lit) | 2.5 | the light count is the lever |
+| Men, tier 4 | 2.0 | ≤ 12k tris near (~6 nearest), ≈ 4k far; only near men cast shadows |
+| Outside through windows | 1.0 | sky, sea, land, wing, formation, clouds |
+| Glow effects | 1.5 | beams, haze, flak, tracers, searchlights; see pile-up rules |
+| Film look | 2.0 | MSAA resolve, bloom, grade |
+| Spare | 1.5 | heat and surprises |
+| **Total** | **12.0** | JS per frame is separate (CPU), ≤ 4 ms |
+Guides stay: draw calls ≤ 250, triangles ≤ 600k, download ≤ 40 MB, JS files ≤ 15 KB, assets ≤ 2 MB.
+
+**Pile-up rules (all glow and see-through effects, incl. NEON-028/029 and later briefs):** at any spot on screen no more
+than 3 see-through layers overlap; big soft shapes (haze, fog bank, searchlight wash) cover ≤ 25% of the screen at
+once or draw at lower resolution; each effect has a fixed maximum count. Every brief with glow quotes these rules.
+
+**Structural options (cost saved is an estimate until P0; visual risk; effort):**
+| Option | Saves | Visual risk | Effort / who |
+| --- | --- | --- | --- |
+| A. Sharpness plan: start at pr 1.5 (proven 60 warm), slight sharpening in the grade, autores only for emergencies | large (~40% of pixel work) | low (grain hides it) | small, Claude core |
+| B. Leaner film look: bloom on 3 smaller steps instead of 5, output + grade merged into one pass | 1–2 ms | low | small, Claude core |
+| C. Shadow refresh: cabin parts redraw only when the plane banks; men's shadows ~20 times a second | ~1 ms | low (tiny stutter on banking) | small, Claude core |
+| D. Clean 30 fallback + smarter autores (start safe, step down early, never retry on a hot phone) | removes judder | none | small, Claude core |
+| E. Light diet: 11 live lights → ~5; fills folded into one ambient term, moon shadow 1024² tighter | 1–3 ms | medium (look must match) | medium, Neon after 015e |
+| F. Pile-up caps on glow effects (rules above) | 0.5–2 ms in flak | low–medium | small per brief |
+| G. Lighting worked out in advance (baked in Blender): cabin lightmaps per light group (warm lamps, red, green, moon) mixed live, with soft contact shadow (AO) | 2–4 ms | medium, and a likely visual **gain** (AO reads as AAA) | large, Neon Blender, 2–3 jobs |
+
+**Automatic speed test (`?bench` v2, P0):** one link, phone down for ~6 minutes. (1) **Heat soak**: 3 min of the
+full flak scene so it measures the warm phone. (2) For each system switched off in turn, it times the frame with the
+GPU forced to finish (`readPixels` of 1 pixel), giving real milliseconds instead of the 60/30 cliff. (3) Repeats at
+pr 2, 1.75 and 1.5. (4) Saves one result record: to the review page (`perf/` collection) if the link route works,
+otherwise one-tap Copy as today. Claude reads `perf/` at the start of every performance session.
+**Before each phone test:** Low Power Mode off, not charging, case off if it's thick, note "cold" or "warm".
+
+**Stages (each ends with a warm-phone number):**
+- **P0 Measure** (Claude, core only): `?bench` v2 + save route. John runs it once warm. Fills the budget table with
+  real numbers. *Done when* we know each system's ms on a warm phone.
+- **P1 Core quick wins** (Claude, core only, safe alongside 015e): options A–D. *Done when* `?ridetest` on a warm
+  phone shows 60 avg / ≥ 50 low in every part, or a clean 30 where it can't.
+- **P2 After NEON-015e merges:** E + F as one Neon pack (lighting.js, shadows.js, beams.js), look must match the
+  trailer shots; pile-up rules added to 028/029 reviews. *Done when* warm bench total ≤ 12 ms in flak.
+- **P3 Baked cabin light** (G): only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
+- **P4 Men** (tier 4): each men job gets a cost ticket in ms from `?bench` v2 (≤ 2 ms total), not just tris.
+- **Ship gate:** after 10 minutes of play, `?ridetest` holds the target in cruise, flak, red and green.
+
+**Cost ticket (every pass, replaces "no pass may lower `?bench` flak"):** the brief states its ms budget; Claude's
+review runs the headless check; John's warm `?bench` v2 decides. Over budget → fix brief, not merge.
+
+**fps history (iPhone 17)**
+| Date | Build | iPhone fps | Draws / tris |
 | --- | --- | --- | --- |
 | 4 Dec | Blockout cabin | steady 59–60 | 21 / 3.5k |
-| 4 Dec | + stand-in stick (19 figures) | _(to check)_ | 22 / 9.7k |
-| 4 Dec | Stage 2 cabin + stick + motion + sound | _(to check)_ | 15 / 19.9k |
-| 5 Dec | Round 8: real map + new men (NEON-010/011) | ~60, rarely lower, steady in flak | 26 / 120k |
+| 5 Dec | Round 8–10: real map, men round 2, film look | 60, steady in flak | 26–43 / 120–217k |
+| 5 Dec | r12 shadows | 60, later ~40 | 51–74 / 373–674k |
+| 5 Dec | r13–r14 beams | 35 → 31 in flak | – |
+| 5 Dec | r16 `?bench` (warm) | 60 for ~20 s, then 31; pr 1.5 → 60 | – |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
