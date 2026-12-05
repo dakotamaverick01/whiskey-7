@@ -125,3 +125,14 @@ Most open without login; some are thumbnails—open full size.
 	•	35–37 km — Sainte-Mère-Église church + burning house (49.409, -1.316) — high (steeple + fire landmark).
 	•	37 km — DZ O centre (~49.425, -1.345) — drop area, fields/hedges — medium (target texture).
 Notes / UNCERTAIN: Exact PEORIA pinpoint and precise intermediate checkpoints for Serial 18 are not given to sub-kilometre precision in the available official histories (Warren is the primary source); the coast point is approximate. DZ O centre is reconstructed from descriptions (NW of SME between Merderet and N13). 1944 flood extent is well-documented but exact edges vary by source. Main roads and villages are largely stable; modern maps (IGN/OSM) are a fair guide. Clouds and navigation errors affected some serials more than others; Serial 18/DZ O was among the better ones.
+
+---
+<!-- Claude, 4 Dec: John re-ran GROK-004 in Grok Expert mode. Not filed in full (same gaps). Kept only what's new: -->
+**From the Expert-mode re-run (unsourced, same blank middle):**
+- Railway: Paris–Cherbourg line passes Fresville and Chef-du-Pont–Sainte-Mère stations, ~49.40–49.42, −1.33 to −1.35,
+  between the Merderet and the N13 (agrees with Claude's doubt above; 004b to confirm).
+- Bocage detail: fields often 0.5–2 ha, irregular, **not** gridded or aligned with roads; Manche ~90 m of hedge per ha;
+  oak/ash/hazel on earth banks; farms granite round a yard with cider orchards; lanes narrow, winding, sunken;
+  only main roads (N13) better surfaced and pale. Fields get larger and meadow-like in the Merderet valley.
+- Coast: Flamanville cliffs to ~89 m; sandy beaches and dunes at Sciotot. Its coast point (49.510, −1.820) is ~1 km
+  from Les Pieux centre, i.e. inland: keep the first run's 49.480, −1.850.
