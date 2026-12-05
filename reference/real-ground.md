@@ -136,3 +136,102 @@ Notes / UNCERTAIN: Exact PEORIA pinpoint and precise intermediate checkpoints fo
   only main roads (N13) better surfaced and pale. Fields get larger and meadow-like in the Merderet valley.
 - Coast: Flamanville cliffs to ~89 m; sandy beaches and dunes at Sciotot. Its coast point (49.510, −1.820) is ~1 km
   from Les Pieux centre, i.e. inland: keep the first run's 49.480, −1.850.
+
+---
+<!-- GROK-004b output, received 4 Dec 2026. Claude checked every offset against the track (agree within ~0.5 km). Rejected: Fresville station coords (puts it west of the Merderet; the line runs east of it). Roads still vague: Claude chained them between villages in NEON-010. Game coordinates are in briefs/NEON-010-real-layout.md. -->
+
+1. Middle stretch (km 6–32): villages near the track
+Straight-line track: 49.480, −1.850 → 49.425, −1.345 (~37 km, heading ~99°). Offsets are approximate north (+) / south (−) of the line. Coordinates to 3 decimals; churches from available descriptions/photos. Rejected or distant candidates noted at end.
+Name
+lat, lon
+km along
+offset km
+Church
+Visible landmark?
+Source URL
+Le Rozel
+49.485, −1.828
+~1.6
++0.8
+Square tower (19th-c. rebuild on earlier)
+Manor/château remains nearby; coastal dunes
+https://fr.wikipedia.org/wiki/Le_Rozel
+Saint-Germain-le-Gaillard
+49.487, −1.781
+~5.0
++1.6
+Square tower / church (16th-c. elements)
+Village church
+https://en.wikipedia.org/wiki/Saint-Germain-le-Gaillard,_Manche
+Bricquebec (castle)
+49.470, −1.632
+~15.9
++1.1
+— (polygonal keep)
+Castle keep (11-sided, 14th-c. on motte, ~22 m high, highly visible)
+https://fr.wikipedia.org/wiki/Château_de_Bricquebec
+Magneville
+49.448, −1.546
+~22.3
+~0
+Square tower (Notre-Dame)
+Church tower
+https://fr.wikipedia.org/wiki/Magneville
+Hautteville-Bocage
+49.426, −1.463
+~28.5
+~−0.5 to −1
+Square tower (Notre-Dame)
+Church
+https://en.wikipedia.org/wiki/Hautteville-Bocage
+Orglandes
+49.423, −1.448
+~29.5
+−1.5
+Square tower (Notre-Dame)
+Church
+https://en.wikipedia.org/wiki/Orglandes
+Gourbesville
+49.417, −1.417
+~31.7
+−1.8
+UNCERTAIN (typical square tower expected)
+Village
+https://www.coordonneesgps.net/gourbesville-50480-27610-ville
+Fresville (near gare)
+~49.435, −1.381
+~34.4
++0.7
+UNCERTAIN
+Former station site
+https://fr-academic.com/dic.nsf/frwiki/684853
+Rejected or >4 km off / not on this stretch: Grosville (too far north, ~49.510, −1.742), Quettetot, L’Étang-Bertrand (nearby but offset), Néhou (south of Magneville), Rauville-la-Place (further south), Golleville, Amfreville (near end but south), Neuville-au-Plain, Chef-du-Pont (near/after end, south of track).
+Roads (ordered chains, approximate crossings):
+	•	Les Pieux–Bricquebec (D15/local roads via Saint-Germain-le-Gaillard / Grosville area): crosses early stretch.
+	•	Bricquebec–Valognes / Bricquebec–Saint-Sauveur-le-Vicomte corridors: main east-west links through the middle.
+	•	Valognes–Saint-Sauveur-le-Vicomte (north-south, parallel-ish further east/south). Bocage lanes dominate between villages; no single major continuous road follows the exact line.
+Rivers:
+	•	Douve: main valley further south/west (around Saint-Sauveur-le-Vicomte area, ~km 25–30 offset south); not a direct crossing of this track. Flooded/wet in June 1944 by German inundation.
+	•	Merderet (and upper courses / tributaries): near the eastern end (km ~30–37), between the track and N13; heavily flooded marshes in June 1944, creating barriers used by the 82nd Airborne.
+	•	Smaller streams (Scye near Bricquebec, etc.) possible but minor.
+Woods: Typical Cotentin bocage (hedgerows, small copses) throughout. No large continuous forest on the middle stretch; wooded areas exist around Bricquebec and toward Saint-Sauveur, but modest in size (tens to low hundreds of hectares locally).
+Relief (approximate ground height every ~5 km, from typical topographic data):
+	•	km 0–5: 20–100 m (coastal rise).
+	•	km 5–10: 50–120 m.
+	•	km 10–15: 40–80 m.
+	•	km 15–20 (Bricquebec area): ~40–70 m (castle on higher ground).
+	•	km 20–25: 20–50 m.
+	•	km 25–32: 5–40 m, dropping toward Merderet/Douve marshes. Overall gently rolling, low plateau.
+2. Railway near the drop zone
+The Cherbourg–Paris (Mantes-la-Jolie–Cherbourg) line does run near the eastern end. Stations: Fresville (closed, ~49.435, −1.381, PK 331.590, between Chef-du-Pont–Sainte-Mère and Montebourg) and Chef-du-Pont–Sainte-Mère (near 49.385, −1.344, PK 325.283). It passes between the Merderet and the N13, close to DZ O. The track is low (embankment in places through the marshes); exact closest point to the given line is near Fresville (~km 34). Source: https://fr.wikipedia.org/wiki/Ligne_de_Mantes-la-Jolie_à_Cherbourg and station pages.
+Branch: Yes, the single-track Coutances–Sottevast line (opened 1884, closed passenger 1970/goods later) ran through Bricquebec (station ~65 km from Coutances, near the castle/town). It crossed the middle stretch near Bricquebec (km ~16). Source: https://fr.wikipedia.org/wiki/Ligne_de_Coutances_à_Sottevast.
+3. Direct image links (checked as public/openable)
+	•	Wartime aerial/oblique Sainte-Mère-Église / area: https://commons.wikimedia.org/wiki/File:St._Mere_Eglise_1944.jpg (direct: https://upload.wikimedia.org/wikipedia/commons/7/7c/St._Mere_Eglise_1944.jpg)
+	•	Another wartime view (street/aerial context): https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/g250000/g252677c.htm (NARA/Navy related)
+	•	dday-overlord collection photo: https://www.dday-overlord.com/wp-content/uploads/2018/08/sainte_mere_eglise_1944_place_de_eglise.jpg
+	•	Bocage from air (general Cotentin/Normandy style, post or wartime context): use Wikimedia aerials of the area or https://commons.wikimedia.org for “bocage Normandy aerial” (public examples available).
+	•	Bricquebec castle keep: https://upload.wikimedia.org/wikipedia/commons/8/83/BricquebecDonjon2.JPG (from https://fr.wikipedia.org/wiki/Château_de_Bricquebec)
+	•	IGN Remonter le temps (centered on middle of track, ~49.45, −1.60): https://remonterletemps.ign.fr/comparer?x=-1.60&y=49.45&z=12 (or base https://remonterletemps.ign.fr/ and pan; current Géoportail successor is cartes.gouv.fr).
+4. Updated strip summary (middle filled)
+From the coast near PEORIA (49.480, −1.850): low coastal rise past Le Rozel and Saint-Germain-le-Gaillard (early km), through open/rolling bocage. Around km 16 the line passes just south of Bricquebec’s prominent polygonal castle keep (major landmark). Continues through Magneville (near the line), then Hautteville-Bocage / Orglandes / Gourbesville (slightly south), dropping toward the lower Merderet/Douve marsh zone. Near the eastern end the main Cherbourg–Paris railway (Fresville / Chef-du-Pont stations) runs parallel/close between the Merderet and N13, right by DZ O (49.425, −1.345). Ground mostly 5–120 m, bocage dominant, Merderet valley flooded June 1944. Branch railway through Bricquebec in 1944.
+All sources are direct page URLs as requested; coordinates and offsets are calculated from the given endpoints and published village centers. UNCERTAIN where church details or exact minor crossings lack precise confirmation.
