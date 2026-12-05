@@ -11,10 +11,10 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   ~1k triangles. Claude fixed two small things (missing tone-mapping step, fields crawling).
   **Round 3b (Claude):** John's iPhone showed hexagon fields, a white flood splotch and the land hiding the searchlights.
   Fixed: land now draws before the flak (render order), boxier irregular fields, darker colours, flood sheen ~5× dimmer.
-- **Out with Neon:** NEON-006 sea tiling (water option A chosen).
-- **Waiting on John:** round-3 note on the review page (land, plus the stand-up link and iPhone fps
-  from round 2); paste NEON-006; iPhone model.
-- **Next:** merge 006 → John re-plays → polish list → ship.
+- **NEON-006 sea merged (live):** no more visible tiling; same draw calls; 512 texture builds in ~0.2 s at load.
+- **Neon moved to Antigravity** (4 Dec): can see the repo and run things; workflow under review (see chat).
+- **Waiting on John:** round-3b note (land + new sea, stand-up link); iPhone model.
+- **Next:** John re-plays → polish list → ship.
 
 ## Decisions
 | Date | Decision |
@@ -82,7 +82,7 @@ iPhone model: _(John to fill in)_
 | GROK-002 views & stick | Grok | 1 | none. Led to two fixes by Claude: formation moved behind us (W7 led its serial), moon lowered to ~22°. | merged 4 Dec |
 | Round 2 fixes (windows, light, searchlights) | Claude | – | – | done 4 Dec (foundation + one-line tweak; quicker than a Neon round) |
 | NEON-005 coast + land | Neon | 1 | Minor: added the tone-mapping/colour includes the other outside shaders use (land would have been far too dark next to the sea); swapped scrolling noise for static on the fields; registered the module. Good work otherwise: +1 draw call, 12.7 KB. | merged 4 Dec; **round 3b Claude repair** after iPhone test: render order (my brief never gave the flak's draw order), hex-looking fields, flood far too bright (partly my tone-mapping fix brightening Neon's colours). Lesson: review looks at full size, and send Neon screenshots in follow-ups. |
-| NEON-006 sea tiling | Neon | – | – | running 4 Dec |
+| NEON-006 sea tiling | Neon | 1 (reply came in two parts) | none. 5 rotated layers + macro patches, 18.6 KB over two files, +0 draw calls. | merged 4 Dec |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
