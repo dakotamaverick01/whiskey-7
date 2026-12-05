@@ -7,13 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Performance chat (5 Dec, session 13):** Performance plan written; John picked **steady 60 + clean 30 fallback**,
-  **P0 + autores fix first**, **auto-save with Copy fallback**. Built (core only, no 015e files): `?bench` v2
-  (`bench.js`: 3-min heat soak, then CPU ms + draw ms per part, Save → review page `perf/` or Copy), per-part CPU timing
-  in `main.js`, `ctx.frameCap` clean 30 lock, `autores.js` fix (ignores the hitch after a change, floor 1.5, then 30
-  lock, retry backs off to 2 min), `?ridetest` notes the 30 lock. Headless: bench and ride run with no errors;
-  autores logic checked in a simulated hot phone. Review card **r19-bench2**. **Next:** read `perf/` (or r19), fill
-  the budget table with real ms, then P1 cuts aimed at whatever is biggest.
+- **Performance chat (5 Dec, session 14, ~12:10):** read r19 bench v2 (`feedback/r19-calm-beams`; Save → `perf/` didn't
+  land, Copy worked). **Result: warm, pr 2 = 32.6 ms per frame (~29 fps), 2.7× the 12 ms target. CPU 0.1–0.3 ms
+  (JS is not the problem).** Shadows 3.4, film look 2.6, beams+flak 0.7, men < 1; the remaining **≈ 26 ms is the main
+  lit pass** (11 lights, PCFSoft sampling, photo textures). Budget table filled. **Next:** John picks P1 shape + who does
+  the light diet (questions asked this session); then build P1 core cuts (+ bench v3 that splits the main pass).
 - **5 Dec, session 13 (strategy chat), ~11:40.** Reviewed and **merged NEON-021, 023, 024** (men parts). Claude
   re-ran all three Blender scripts here (bpy 5.0, Cycles CPU): they rebuild, renders match Neon's, budgets met
   (body 9.6k/10k, chutes+harness 3.3k/3.5k, gear 2.4k/2.5k). **Found:** (1) the free Quaternius pack has **only the
@@ -271,17 +269,22 @@ Each stage ends with something on the phone. Don't start the next one until the 
 and 30. If a moment can't hold 60, it drops to a **clean locked 30**, not a judder. Measured as GPU+render time per
 frame: **≤ 12 ms on a warm phone** (16.7 ms is the limit; the gap is heat margin).
 
-**Per-frame budget, warm phone (starting estimates; P0 replaces them with measured numbers):**
-| System | ms | Notes |
-| --- | --- | --- |
-| Shadow maps | 1.5 | moon + jump spot; only near men cast |
-| Cabin (opaque, lit) | 2.5 | the light count is the lever |
-| Men, tier 4 | 2.0 | ≤ 12k tris near (~6 nearest), ≈ 4k far; only near men cast shadows |
-| Outside through windows | 1.0 | sky, sea, land, wing, formation, clouds |
-| Glow effects | 1.5 | beams, haze, flak, tracers, searchlights; see pile-up rules |
-| Film look | 2.0 | MSAA resolve, bloom, grade |
-| Spare | 1.5 | heat and surprises |
-| **Total** | **12.0** | JS per frame is separate (CPU), ≤ 4 ms |
+**Per-frame budget, warm phone. Measured = r19 `?bench` v2 (iPhone 17, 3-min soak, pr 2, flak live, t=215;
+70 draws, 463k tris). Each reading is "all on" minus "that part off"; noise ≈ ±2–3 ms (men-off read *slower*).**
+| System | Budget ms | Measured ms | Notes |
+| --- | --- | --- | --- |
+| Shadow maps (redraw) | 1.5 | **3.4** | moon 2048² + jump spot 1024², PCFSoft. Bench only stopped the redraw; the soft-shadow *sampling* on every lit pixel is still inside "main pass" |
+| Main pass: cabin + outside + lights | 3.5 | **≈ 26** | everything left once the parts below are removed. **The problem.** 11 live lights × photo textures + normal maps × ~1.4 M px × 4× MSAA. Not split yet (bench v3) |
+| Men, tier 4 | 2.0 | **< 1** | within noise; cheap so far |
+| Glow effects | 1.5 | **0.7** | beams 0.3 + flak 0.4 |
+| Film look | 2.0 | **2.6** | bloom + output + grade |
+| Spare | 1.5 | – | heat drift alone: all → all2 +1.7 ms in ~1.5 min |
+| **Total** | **12.0** | **32.6** | **≈ 2.7× over.** Locked ~29 fps. |
+| JS per frame (CPU) | ≤ 4 | **0.1–0.3** | CPU is not the problem: per-frame JS theory disproved |
+Sharpness: pr 1.75 −2.5 ms, pr 1.5 −6.8 ms (→ 25.8, still 36 fps). **Lesson (r19):** r18's 41–46 fps was at pr 1.25
+and not soaked; warm at pr 2 we're nearly 3× over, not "close to the edge". Pixel cuts alone can't get there; the
+per-pixel lighting (light count + soft-shadow sampling) is the lever. Save → `perf/` didn't land (John pasted into the
+note box as `feedback/r19-calm-beams`); Copy route is fine, fix later.
 Guides stay: draw calls ≤ 250, triangles ≤ 600k, download ≤ 40 MB, JS files ≤ 15 KB, assets ≤ 2 MB.
 
 **Pile-up rules (all glow and see-through effects, incl. NEON-028/029 and later briefs):** at any spot on screen no more
@@ -330,6 +333,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | 5 Dec | r13–r14 beams | 35 → 31 in flak | – |
 | 5 Dec | r16 `?bench` (warm, frozen) | 60 for ~20 s, then 31; pr 1.5 → 60 | – |
 | 5 Dec | r18 `?ridetest` (live) | cruise 57; flak 46/36, red 43, green 41, all at pr 1.25 | – |
+| 5 Dec | r19 `?bench` v2 (3-min soak, pr 2) | 29 all phases; 32.6 ms draw; pr 1.5 → 36 fps / 25.8 ms | 70 / 463k |
 
 ## Workflow
 - **Save as you go (usage cap; only when John says he's near the cap).** Every reply that changes anything: commit and push it before the reply
