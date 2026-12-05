@@ -22,13 +22,16 @@ export function create(ctx) {
   const tracers = createTracers(THREE, root, AIR, GY);
   const beams = createBeams(THREE, root, AIR, GY);
 
-  let active = false, ever = false, mF = 0, aF = 0, nextB = 0.45;
+  let active = false, ever = false, mF = 0, aF = 0, nextB = 0.45, flakAge = 0;
+  const params = new URLSearchParams(location.search);
+  const storyStart = params.has('story') ? Number(params.get('t')) || 0 : 0;
 
   ctx.flakFx = {
     setActive(on) {
       if (on) {
         if (!ever) {
-          tracers.prewarm();
+          flakAge = max(0, storyStart - 135);
+          tracers.prewarm(flakAge);
           for (let i = 0; i < 4; i++) bursts.spawn(rand(0.55, 1.15), true);
         }
         ever = active = true;
@@ -53,6 +56,7 @@ export function create(ctx) {
       if (active) {
         mF = 1;
         aF = min(1, aF + step / 1.2);
+        if (ctx.started) flakAge += step;
         if ((nextB -= step) <= 0) {
           bursts.spawn(rand(0.42, 1.05), true);
           nextB = random() < 0.28 ? rand(0.16, 0.36) : rand(0.55, 1.4);
@@ -70,7 +74,7 @@ export function create(ctx) {
       }
       beams.update(step, t, active, aF, bursts.bursts);
       bursts.update(step, mF);
-      tracers.update(step, active, aF);
+      tracers.update(step, active, aF, flakAge);
     },
   };
 }

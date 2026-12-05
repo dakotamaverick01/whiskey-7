@@ -2,7 +2,7 @@
 // Written by Neon (NEON-002 / NEON-006). Split into four files to keep each under 15 KB:
 // outside.js (sea + entry), outside-clouds.js, outside-formation.js, outside-shared.js.
 // Budget: 4 draw calls, ~5.9k triangles, 1x512 sea + 1x256 cloud textures, 5 sea taps/px, zero per-frame allocs.
-import { SPEED, SEA_Y, MOON_RAW, buildSeaTexture, buildCloudTexture } from './outside-shared.js';
+import { SPEED, SEA_Y, MOON_RAW, buildSeaTexture } from './outside-shared.js';
 import { buildClouds } from './outside-clouds.js';
 import { buildFormation } from './outside-formation.js';
 import { buildWing } from './outside-wing.js';
@@ -183,21 +183,24 @@ export function create(ctx) {
   const moonDir = new THREE.Vector3(MOON_RAW[0], MOON_RAW[1], MOON_RAW[2]).normalize();
 
   const seaTex = buildSeaTexture(THREE);
-  const cloudTex = buildCloudTexture(THREE);
 
   const sea = buildSea(THREE, moonDir, seaTex);
-  const clouds = buildClouds(THREE, moonDir, cloudTex);
+  const clouds = buildClouds(THREE, moonDir);
   const formation = buildFormation(THREE, moonDir);
   const wing = buildWing(ctx);
 
   scene.add(sea.mesh, clouds.mesh, formation.hullMesh, formation.lightMesh);
   if (ctx.plane) ctx.plane.add(wing.group);
 
+  clouds.update(0, 0, ctx);
+  formation.setFade(1 - clouds.bank, clouds.spread);
+
   return {
     update(dt, t) {
       const step = Math.min(Math.max(dt || 0, 0), 0.1);
       sea.update(step, t);
-      clouds.update(step);
+      clouds.update(step, t, ctx);
+      formation.setFade(1 - clouds.bank, clouds.spread);
       formation.update(step, t);
       wing.update(step, t);
     },
