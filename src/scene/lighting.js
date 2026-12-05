@@ -61,6 +61,7 @@ function lerpState(dst, a, b, u) {
   for (const k of NUM_KEYS) dst[k] = a[k] + (b[k] - a[k]) * u;
 }
 
+const NO_SLSPOT = /[?&]slspot=0/.test(location.search);
 export function create(ctx) {
   const { scene, renderer, cabin } = ctx || {};
   const mats = cabin?.materials || {};
@@ -344,7 +345,7 @@ export function create(ctx) {
       searchlight.side = flash.side;
       searchlight.z = z;
       searchlight.strength = str;
-      if (jumpLight === 'off') {
+      if (jumpLight === 'off' && !NO_SLSPOT) {   // ?slspot=0: test without the borrowed spot (r25c)
         jumpSpot.position.set(flash.side * 0.92, 1.18, z);
         jumpSpot.target.position.set(-flash.side * 1.15, 1.46, z + (flash.endZ > flash.startZ ? 0.12 : -0.12));
         jumpSpot.color.copy(SEARCH_COLOR);
