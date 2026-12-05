@@ -12,7 +12,14 @@ light, ending as you go out the door. When it does that, it's done, polished or 
   **Round 3b (Claude):** John's iPhone showed hexagon fields, a white flood splotch and the land hiding the searchlights.
   Fixed: land now draws before the flak (render order), boxier irregular fields, darker colours, flood sheen ~5× dimmer.
 - **NEON-006 sea merged (live):** no more visible tiling; same draw calls; 512 texture builds in ~0.2 s at load.
-- **Neon moved to Antigravity** (4 Dec): can see the repo and run things; workflow under review (see chat).
+- **Neon moved to Antigravity** (4 Dec). John chose the **branch-and-push route**: Neon works in the repo on
+  `neon/NNN` branches, runs `tools/check.mjs`, looks at its own result in its browser, pushes the branch; Claude
+  reviews and merges. Neon never pushes to `main`. **To do first next session:** rewrite `AGENTS.md` + brief template.
+- **Lighting is wrong (John, 4 Dec):** the back of the cabin reads lighter than the front. Wanted: dramatic, dim,
+  low-key light that barely lights the cabin. A few small dim lamps, pools of light and deep shadow, edges of
+  helmets and gear catching a rim of light, faces mostly dark, small glowing indicators (his reference: a moody
+  film still of troopers lined up in a dark corridor; no light strip down the centre, and much darker).
+  Even out front vs back. Candidate for the first Neon brief on the new route (lighting.js / looks.js).
 - **Waiting on John:** round-3b note (land + new sea, stand-up link); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
@@ -28,6 +35,7 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 | 4 Dec | Neon has no repo access: briefs are self-contained paste-in prompts; Claude commits Neon's files. |
 | 4 Dec | Stand-in stick pulled forward into stage 1 while helpers work (lighting files untouched). |
 | 4 Dec | Water: option A, Neon fixes our own sea (NEON-006), not three.js `Water`. |
+| 4 Dec | Neon works in the repo via Antigravity (branch-and-push); Claude reviews and merges. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
