@@ -15,6 +15,8 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 - Review page: one test card for everything outside the windows (016–018). Job list kept to ~6 current jobs.
 - Noted for 015b review: during flak flashes the whole cabin washes grey-white (the moon-carried flash in
   `lighting.js`, t4 at 2:45). 015b's moon change should be judged against that, not just the calm shots.
+- **NEON-020 merged (strategy chat):** headless Blender → seated Quaternius man → 78 KB Draco `.glb` → `?glbman`. Tier 4 planning (high effort) happens in the strategy chat.
+- Review desk = separate chat: reviews/merges 015b (and later Neon jobs). Strategy chat: NEON-019 (tier 3), tier 4 plan.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -234,6 +236,7 @@ iPhone model: iPhone 17
 | GROK-007 tier 3 textures | Grok | 1 | none; review note (leather unverified, webbing/canvas picks weak) | filed 5 Dec |
 | NEON-016 own wing + engines | Neon | 1 | none | merged 5 Dec |
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
+| NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
