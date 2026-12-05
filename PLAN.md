@@ -16,8 +16,8 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   refinement (maybe a CC0 C-47 model); flak amazing but green tracers off-putting and end too low (think about a few
   AA types); **clouds distracting, "biggest point of failure" now.**
 - Still running/queued: NEON-019, 021–024, SCOUT-001, QA-001 (unchanged).
-- **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; **trial on
-  NEON-021**, then use for the hardest jobs, e.g. the assembler, if clearly better and usage holds); Scout = Gemini 4
+- **Models (John's Antigravity):** Neon = Gemini 4 Neon (workhorse); **Carbon** = Gemini 4 Carbon (strongest; trial on
+  NEON-021: **usage far too high, so not used again** unless John says so; Neon stays the default for everything); Scout = Gemini 4
   Hydrogen (research, QA). Every job on the review page names its model.
 - **Scout = Gemini 4 Hydrogen in Antigravity** (replaces Grok, retired). Same branch-and-push route; `AGENTS.md`.
 - Men pipeline contract: `tools/blender/README.md`. **Claude can run Blender here** (`pip install bpy`, Blender 4.x
