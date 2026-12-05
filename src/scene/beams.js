@@ -67,8 +67,8 @@ export function create(ctx) {
     gain: 0.72,
   });
 
-  // Tapered open shaft along +Z (z = 0 at opening, z = 1 at far end).
-  const geo = new THREE.CylinderGeometry(0.50, 0.76, 1.0, 12, 1, true);
+  // Tapered open shaft along +Z (z = 0 at opening, z = 1 at far end; narrower at window, spreads inward).
+  const geo = new THREE.CylinderGeometry(0.72, 0.48, 1.0, 12, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
 
@@ -79,7 +79,7 @@ export function create(ctx) {
   const hazeTex = makeHazeTexture();
   const uniforms = {
     uColor: { value: new THREE.Color(0x86a8dc) },
-    uStrength: { value: 0.08 },
+    uStrength: { value: 0.24 },
     uTime: { value: 0 },
     uHaze: { value: hazeTex },
   };
@@ -124,14 +124,14 @@ export function create(ctx) {
       void main() {
         if (vFade <= 0.001 || uStrength <= 0.001) discard;
         // Soft edges via view-angle Fresnel + smooth fade near window and at far end.
-        float edge = pow(max(0.0, dot(normalize(vNorm), normalize(vViewDir))), 2.3);
-        float along = smoothstep(0.0, 0.12, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.65);
-        float camFade = smoothstep(0.20, 0.82, vViewDist);
+        float edge = pow(max(0.0, dot(normalize(vNorm), normalize(vViewDir))), 1.65);
+        float along = smoothstep(0.0, 0.08, vAlong) * pow(max(0.0, 1.0 - vAlong), 1.25);
+        float camFade = smoothstep(0.12, 0.50, vViewDist);
 
         // Two slowly drifting haze/dust layers so the shaft reads as air, not glass.
         float h1 = texture2D(uHaze, vec2(vUv.x * 1.4 + uTime * 0.011, vAlong * 1.15 - uTime * 0.032)).r;
         float h2 = texture2D(uHaze, vec2(vUv.x * 2.3 - uTime * 0.015, vAlong * 1.85 - uTime * 0.021)).r;
-        float haze = 0.48 + 0.78 * (h1 * 0.6 + h2 * 0.4);
+        float haze = 0.56 + 0.92 * (h1 * 0.6 + h2 * 0.4);
 
         float a = edge * along * camFade * haze * vFade * uStrength;
         gl_FragColor = vec4(uColor * a, 1.0);
@@ -166,11 +166,11 @@ export function create(ctx) {
       uniforms.uTime.value = t;
       uniforms.uColor.value.copy(moon.color);
 
-      // Calm moonlight (~2.7) stays subtle & airy; flak flashes (~5..6) flare without blowing out grade 2.
+      // Calm moonlight (~3.8) stays faintly visible; flak flashes (~5.3..6.6) flare without blowing out grade 2.
       const inten = moon.intensity;
-      const calm = Math.min(1, inten / 2.7) * 0.072;
-      const flare = Math.max(0, (inten - 2.7) / 2.6) * 0.19;
-      uniforms.uStrength.value = Math.min(0.26, calm + flare);
+      const calm = Math.min(1, inten / 3.8) * 0.20;
+      const flare = Math.max(0, (inten - 3.8) / 2.2) * 0.48;
+      uniforms.uStrength.value = Math.min(0.68, calm + flare);
 
       moon.getWorldPosition(vMoon);
       moon.target.getWorldPosition(vTarget);
