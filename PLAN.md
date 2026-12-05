@@ -39,9 +39,17 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   near-opaque layer that *replaces* deck + formation (≤3 layers at any spot) and is outside the flak; it covers >25%
   only when standing at the door, 20 s, cheap 2-tap shader → accepted, John watches it on the phone. Before/after:
   `reference/outside/`. Small leftover: unused `buildCloudTexture` in `outside-shared.js` (harmless).
-- **Ready for John (strategy):** NEON-025, NEON-022b (parallel), NEON-031 (download the model first).
-- **Next (strategy):** "Neon pushed 025 / 022b / 031" → review here. After John approves the 025 mock-up: NEON-025b
-  (all 18, variants, fidgets, far versions). Then NEON-026 (men surfaces).
+- **Strategy chat, session 15 (~13:55): NEON-025 reviewed, not merged → NEON-025b.** Pipeline right (one command,
+  palette, Draco, 16.6k tris, +1 draw, `?newman`), arms slimmer. Wrong: seated, the **main pack floats** 15–20 cm off
+  the back and the **Griswold floats**; at rest the Griswold sticks out diagonally from the left side; in the game he's
+  a **dark brown lump, no helmet or face visible**, ~10 cm lower than his neighbours, redder, no helmet rim. Before
+  shots `reference/men/assembled-025-*`. Claude made branch **`neon/025b-men-fixes`** = 025 work + latest main (so
+  `check.mjs` finds the brief; review/NEON-025 dropped). 025b adds a **gap check** (≤ 2 cm per rigid part, rest +
+  seated). **"All 18 men" is renumbered NEON-032** (was 025b).
+- **Ready for John (strategy):** NEON-025b, NEON-022b (parallel), NEON-031 (download the model first).
+- **Next (strategy):** "Neon pushed 025b / 022b / 031" → review here. If 022b merges first, re-run `assemble.py`
+  at the 025b merge so the man wears the new helmet. After John approves the mock-up: NEON-032 (all 18, variants,
+  fidgets, far versions), then NEON-026 (men surfaces).
 - **Review desk owns:** NEON-015d, 015e, NEON-019, QA follow-ups. **Strategy chat owns:** everything else.
 - **Models:** Neon = Gemini 4 Neon (workhorse; Carbon not again), Scout = Gemini 4 Hydrogen.
 - **Claude's Blender here:** `uv venv -p 3.11` + `pip install bpy==5.0.1` (Cycles CPU; scripts force Eevee, so swap
@@ -380,6 +388,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-025 assembler + mock-up man | Neon | 1 so far | none | 5 Dec: not merged; floating kit, unreadable in cabin → 025b |
 | NEON-028 clouds deck + fog bank | Neon | 1 | none | merged 5 Dec (strategy); puffs gone, bank reads |
 | NEON-029 three AA types | Neon | 1 | none | merged 5 Dec (strategy); same draw, ≤1.5× count |
 | NEON-022 helmet | Neon | 1 | none (rebuilt here to verify); fixes → 022b | merged 5 Dec |
