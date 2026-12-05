@@ -227,4 +227,31 @@ vec2 farmCluster(vec2 g) {
   float roof = body * smoothstep(4.0, -4.0, dot(lp, MOON_G)) * 0.75;
   return vec2(body, roof);
 }
+
+// Evaluates only the single nearest village among the 12 real Cotentin settlements
+// (all footprints are disjoint; gated by map.a > 0.02 in the fragment shader).
+vec4 evalNearestVillage(vec2 g) {
+  if (g.y < 6000.0) {
+    if (g.y < 1450.0) {
+      if (g.y < 900.0) {
+        return g.x < -1200.0
+          ? evalVillage(g, vec2(-2055.0, 590.0), -0.30, 1.1)
+          : evalVillage(g, vec2(-403.0, 353.0), 0.25, 0.6);
+      }
+      return evalVillage(g, vec2(-792.0, 1145.0), 0.42, 0.6);
+    }
+    if (g.y < 2700.0) return evalVillage(g, vec2(-2278.0, 1710.0), -0.18, 0.6);
+    if (g.y < 4500.0) return evalVillage(g, vec2(-749.0, 3757.0), 0.15, 1.3);
+    return evalVillage(g, vec2(-60.0, 5317.0), -0.45, 0.6);
+  }
+  if (g.y < 7930.0) {
+    if (g.y < 6955.0) return evalVillage(g, vec2(646.0, 6826.0), 0.32, 0.6);
+    if (g.y < 7380.0) return evalVillage(g, vec2(721.0, 7094.0), -0.22, 0.7);
+    return evalVillage(g, vec2(864.0, 7648.0), 0.50, 0.6);
+  }
+  if (g.y < 8620.0) return evalVillage(g, vec2(1001.0, 8219.0), -0.15, 0.6);
+  if (g.y < 9150.0) return evalVillage(g, vec2(-453.0, 9014.0), 0.28, 0.6);
+  return evalVillage(g, vec2(700.0, 9403.0), 0.18, 1.3);
+}
 `;
+
