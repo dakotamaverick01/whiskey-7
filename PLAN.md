@@ -56,11 +56,11 @@ light, ending as you go out the door. When it does that, it's done, polished or 
 - **GROK-005 written (session 8):** cabin wall-by-wall (frames, windows, benches, bulkheads, door),
   Whiskey 7 specifics, trooper kit head to toe with how far each item sticks out, seated/standing
   posture, top silhouette features, 10–15 image links. Next: one-trooper mock-up (instanced, so
-  ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check). **John chose:** Neon builds it in 3D in the real cabin light (seated + standing, `?trooper` close-up camera); brief NEON-011 written once GROK-005 is filed.
+  ~5k tris per pose is affordable: 18 × 2 poses × 5k = 180k worst case; check). **John chose:** Neon builds it in 3D in the real cabin light (seated + standing, `?trooper` close-up camera); **GROK-005 filed** as `reference/interior-and-kit.md` (links mostly dead; John's 3 wartime photos in `reference/photos/`; photos show metal bucket seats, not canvas). **NEON-011 written:** new figure in `trooper2.js`, old one behind `?oldmen`, ≤5k tris/pose, +0 draws.
 - **Polish list:** helmet rim light (fold into interior pass); ground relief (coastal ridge ~130 m) parked; field zones/orchards if still Iowa.
   Brief camera views: story mode keeps the camera at the seat, so window shots show little land. Claude's land
   check renders with the cabin hidden (`?debug` + `ctx.coast.cross`).
-- **Waiting on John:** send GROK-005 to Grok; NEON-010 with Neon; iPhone check of the sky (round 7); iPhone model.
+- **Waiting on John:** send NEON-011 to Neon (files don't overlap NEON-010, can run in parallel); NEON-010 with Neon; iPhone check of the sky (round 7); iPhone model.
 - **Next:** John re-plays → polish list → ship.
 
 ## Decisions
@@ -138,6 +138,7 @@ iPhone model: _(John to fill in)_
 | GROK-003 ground | Grok | 1 | none; review note (no sources, flood sides wrong) | filed 4 Dec |
 | NEON-009 night sky | Neon | 1 | none | merged 4 Dec |
 | GROK-004 real ground | Grok | 2 (004, 004b; plus an Expert re-run, not worth it) | none; review note: start/end good, km 8–32 empty, railway doubtful, sources are names not links | filed as `reference/real-ground.md` |
+| GROK-005 interior + kit | Grok | 1 | none; review note: links dead, seats wrong (canvas vs metal), numbers thin; silhouette ranking good | filed 4 Dec |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
