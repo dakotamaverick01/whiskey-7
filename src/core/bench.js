@@ -1,4 +1,4 @@
-// Phone speed test v4 (?bench). Claude-owned (core). Performance plan P0 (v2), P1 (v3: splits the main lit pass), 5 Dec.
+// Phone speed test v5 (?bench). Claude-owned (core). Performance plan P0 (v2), P1 (v3: splits the main lit pass), 5 Dec.
 // One link, phone down ~6 min: ?story&t=215&bench
 // 1. Heat soak: the full scene runs ~3 min so we measure the WARM phone (the one that matters).
 // 2. Then each part is switched off in turn (story frozen, flak still live). v3 phases split r19's ~26 ms main pass:
@@ -9,16 +9,22 @@
 // 3. Result: Save to the review page (perf/ collection) or Copy. ?bench=short is Claude's headless run.
 // v4 (r20 lesson): the phone heats up during the test, so a part measured late looks slower than one measured early.
 // Every test now sits between two 'all' readings and its saving is measured against their average.
+// v5 (r21 lesson): after 'noshadow' the phone kept drawing without shadows until a later phase forced brand-new
+// shaders (likely reuse of a cached shader). Now: recompile() disposes the shader so it is really rebuilt, the
+// shadow tests are split (moon shadow / jump shadow), 'noshadow' runs last, and a restore that doesn't come back
+// (an 'all' reading far below the middle one) is flagged in the result line. The old 'pcf' test is gone (NEON-040 made
+// PCF the default; its undo would have switched the soft filter back on).
 const TESTS = [
   ['lamps', '4 cabin lamps off'],
   ['fills', 'Fill lights off (sky, door, rear, front)'],
   ['red', 'Red light and jump spot off'],
   ['moon', 'Moonlight off'],
-  ['noshadow', 'Shadows fully off'],
-  ['pcf', 'Cheaper shadow edges'],
+  ['moonsh', 'Moon shadow off (light stays)'],
+  ['jumpsh', 'Jump-light shadow off (light stays)'],
   ['maps', 'Surface detail maps off'],
   ['outside', 'Outside world hidden'],
   ['msaa', 'Anti-aliasing off'],
+  ['noshadow', 'Shadows fully off'],
 ];
 const PHASES = [['all', 'Everything on']];
 for (const t of TESTS) PHASES.push(t, ['all', 'Everything on']);
@@ -39,7 +45,7 @@ export function createBench(ctx, post) {
   panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;max-width:86vw;' +
     'padding:14px 18px;border-radius:12px;background:rgba(0,0,0,.78);color:#f0e6d0;font:15px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;';
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-  panel.textContent = 'Speed test v4: tap start, then put the phone down for about 6 minutes. Keep the screen on (Low Power Mode off, not charging).';
+  panel.textContent = 'Speed test v5: tap start, then put the phone down for about 6 minutes. Keep the screen on (Low Power Mode off, not charging).';
   document.body.append(panel);
 
   let phase = -1, clock = 0, done = false, last = 0, n = 0, syncN = 0, compiled = false;
@@ -60,7 +66,7 @@ export function createBench(ctx, post) {
     });
   }
   const stash = new Map();
-  function recompile() { scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); }
+  function recompile() { scene.traverse((o) => { for (const m of [].concat(o.material || [])) { m.dispose(); m.needsUpdate = true; } }); }
   function setMaps(off) {
     scene.traverse((o) => {
       for (const m of [].concat(o.material || [])) {
@@ -80,7 +86,9 @@ export function createBench(ctx, post) {
     if (groups[key]) for (const l of groups[key]) l.visible = false;   // lights: shaders recompile with fewer
     if (key === 'shadows') ctx.shadowEvery = 1e9;
     if (key === 'noshadow') { renderer.shadowMap.enabled = false; recompile(); }
-    if (key === 'pcf') { renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = true; recompile(); }
+    if (key === 'moonsh') for (const l of groups.moon) { l.castShadow = false; }
+    if (key === 'jumpsh') for (const l of groups.red) if (l.isSpotLight) { l.userData.benchSh = l.castShadow; l.castShadow = false; }
+    if (key === 'moonsh' || key === 'jumpsh') { renderer.shadowMap.needsUpdate = true; recompile(); }
     if (key === 'maps') setMaps(true);
     if (key === 'msaa') post.setSamples?.(0);
     const pr = key === 'pr2' ? 2 : basePr;
@@ -90,7 +98,9 @@ export function createBench(ctx, post) {
     if (groups?.[key]) for (const l of groups[key]) l.visible = true;
     if (key === 'shadows') ctx.shadowEvery = 2;
     if (key === 'noshadow') { renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true; recompile(); }
-    if (key === 'pcf') { renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.needsUpdate = true; recompile(); }
+    if (key === 'moonsh') for (const l of groups.moon) l.castShadow = true;
+    if (key === 'jumpsh') for (const l of groups.red) if (l.isSpotLight) l.castShadow = l.userData.benchSh ?? true;
+    if (key === 'moonsh' || key === 'jumpsh') { renderer.shadowMap.needsUpdate = true; recompile(); }
     if (key === 'maps') setMaps(false);
     if (key === 'msaa') post.setSamples?.(4);
     if (key === 'outside') for (const o of scene.children) if (o !== ctx.plane && !o.isLight) o.visible = true;
@@ -128,11 +138,15 @@ export function createBench(ctx, post) {
       const base = (results[i - 1].draw + results[i + 1].draw) / 2;
       saves.push(`${results[i].k} ${r1(base - results[i].draw)}`);
     }
-    const alls = results.filter((r) => r.k === 'all').map((r) => r.draw).join('→');
-    const line = `Bench v4 (soak ${SOAK}s, pr ${results[0].pr}; ms saved): ` + saves.join(' · ') +
+    const allR = results.filter((r) => r.k === 'all').map((r) => r.draw);
+    const alls = allR.join('→');
+    // A restore that didn't come back reads far cheaper than the first 'all' (r21: 22.5 → 10.2). Flag it.
+    const mid = [...allR].sort((x, y) => x - y)[allR.length >> 1];
+    const bad = allR.some((d) => d < mid * 0.75) ? ' · ⚠ an all-on reading dropped >25%: a restore may have failed' : '';
+    const line = `Bench v5 (soak ${SOAK}s, pr ${results[0].pr}; ms saved): ` + saves.join(' · ') +
       ` · all draw ms over time: ${alls} · fps first/last ${results[0].fps}/${results.at(-1).fps}` +
-      ` · draws ${results[0].draws} tris ${results[0].tris}k · cpu top: ${top} · ${ua}`;
-    const record = { v: 4, at: new Date().toISOString(), soak: SOAK, ua, results, cpuTop: top, url: location.search };
+      ` · draws ${results[0].draws} tris ${results[0].tris}k · cpu top: ${top} · ${ua}${bad}`;
+    const record = { v: 5, at: new Date().toISOString(), soak: SOAK, ua, results, cpuTop: top, url: location.search };
     window.__bench = { line, record };   // for Claude's headless check
 
     panel.innerHTML = ''; panel.style.pointerEvents = 'auto';
@@ -166,7 +180,7 @@ export function createBench(ctx, post) {
       clock += dt;
       const key = PHASES[phase][0];
       if (clock < 0) {
-        panel.textContent = `Speed test v4: warming the phone up, ${Math.ceil(-clock)} s. Leave it still.`;
+        panel.textContent = `Speed test v5: warming the phone up, ${Math.ceil(-clock)} s. Leave it still.`;
       } else {
         if (clock > SETTLE && dt > 0) {
           acc.frames.push(dt); acc.cpu.push(cpuMs);
@@ -177,7 +191,7 @@ export function createBench(ctx, post) {
           if (phase >= PHASES.length) { finish(); return null; }
           apply(PHASES[phase][0]);
         }
-        panel.textContent = `Speed test v4, ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}. Leave the phone still.`;
+        panel.textContent = `Speed test v5, ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}. Leave the phone still.`;
       }
       hide(PHASES[phase][0]);
       return PHASES[phase][0] === 'post' ? 'plain' : 'film';
