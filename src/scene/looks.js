@@ -15,11 +15,11 @@ const FLASH = {
     glassColor: 0xffc088, doorColor: 0xc88450,
     fogColor: 0x2e1e14, bgColor: 0x20140c,
   },
-  searchlight: {   // slower cold sweep along the fuselage (focused shafts + patch only; no cabin-wide boost)
+  searchlight: {   // slower cold sweep along the fuselage
     minDur: 1.4, maxDur: 2.4,
-    moonColor: 0xbcd4fa, moonBoost: 0,
-    doorFillColor: 0xa8c4f4, doorFillBoost: 0,
-    hemiColor: 0x304260, hemiBoost: 0,
+    moonColor: 0xbcd4fa, moonBoost: 1.5,
+    doorFillColor: 0xa8c4f4, doorFillBoost: 1.7,
+    hemiColor: 0x304260, hemiBoost: 0.18,
     glassColor: 0xa8c2e8, doorColor: 0x6e88b4,
     fogColor: 0x141d2c, bgColor: 0x101826,
   },
