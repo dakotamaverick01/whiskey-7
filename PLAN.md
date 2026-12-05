@@ -7,7 +7,14 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Searchlight settled (r26, 17:22):** A = r20 look (sweep + scan); B (`slspot=0`) = **scan only**. So the
+- **Searchlight NOT settled (r27, 17:47): shafts off → "alien scan still there, good lighting gone".** With r26 B
+  (spot off → scan only), switching off *either* the spot or the shafts kills the sweep, and the scan survives both.
+  So the **scan is something else**: candidates = glass panes brightening (`lighting.js` glass lerp), the outside
+  searchlight cones / close-pass window wash (`flak-beams.js`), or camera inside an outside cone. Random pass timing
+  also makes one-off A/B rides noisy. **Claude restored the r20 look** (shafts on by default; `slbeams=0` / `slspot=0`
+  still work). Stop guessing: next = a **`?sldebug` switch panel** (toggle each candidate live while passes run) so
+  John points at the culprit in one sitting. Do it in a fresh chat.
+- (superseded) **Searchlight settled (r26, 17:22):** A = r20 look (sweep + scan); B (`slspot=0`) = **scan only**. So the
   haunting sweep **is the borrowed jump spot** and the alien scan **is the `beams.js` searchlight shafts** (the
   inverted smoothstep flooding every far window). Neon's 041 diagnosis was right; its fix broke the spot. Claude
   change: searchlight shafts in `beams.js` **off by default** (`?slbeams=1` = old look), spot untouched. Card r27.
