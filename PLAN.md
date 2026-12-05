@@ -7,11 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **5 Dec, session 9.** **NEON-012 and NEON-013 merged** (live). GROK-006 filed as `reference/sources-cc0.md`.
-  Trailer shots `01-cabin-men` saved. **NEON-014 (film look) is with Neon.**
-- Next: review NEON-014 when it's pushed (trailer shots against `01-cabin-men`; John picks one of 3 grades on the
-  iPhone). Then write tier 2 (shadows and light beams).
-- Waiting on John: iPhone check of round 9 (new cabin and men; fps with ~217k triangles).
+- **5 Dec, session 10.** **NEON-014 (film look) merged (live).** Post-processing on every frame; `?grade=1|2|3`, `?post=0`,
+  `?pr=`. Trailer shots saved as `reference/trailer-shots/02-film-look/g1-…, g2-…, g3-…`. **NEON-015 (tier 2: shadows
+  and beams) written**, ready for Neon.
+- Waiting on John: pick a grade on the iPhone (review page, 3 buttons; saved as `pick` in `feedback/r10-grades`), and
+  fps at the default 2× pixel ratio. Then start NEON-015 in Antigravity: "Do brief NEON-015."
+- Next for Claude: set the picked grade as the default in `post.js` (one number); review NEON-015 when pushed.
+  Optional in parallel: GROK-007 (exact tier 3 texture picks, ambientCG/Poly Haven links) while Neon does 015.
 
 ## Visual upgrade (decided 5 Dec, session 9)
 **Goal:** the same ride and scope, raised to AAA-trailer quality. No new content, only how it looks.
@@ -41,7 +43,16 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 - Grok researches the next tier while Neon builds the current one.
 - Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
 
-## Status — updated 5 Dec 2026 (session 9)
+## Status — updated 5 Dec 2026 (session 10)
+- **NEON-014 merged (session 10).** `src/core/post.js`: 4× MSAA, half-res bloom, AgX tone mapping, grade pass
+  (lift/gamma/gain, tints, vignette, chromatic fringe, luminance-aware grain); pixel ratio 1.5→2; readout counts the
+  whole frame. Check PASS; draws +15 (exactly the cap), tris unchanged. Claude's look: grain, grade and vignette show;
+  **bloom is subtle** (lamps glow a little, the jump light barely); grades 2 and 3 are close to each other, 1 is clearly
+  different. Red look doesn't clip. Honest verdict: the plumbing tier 2 needs, a modest visible change on its own.
+  Neon branched before the 012/013 merge; its commit touched only allowed files, so the merge was clean.
+- **John, round 9 (iPhone):** never under 60 fps at 217k tris. Aisle: "no. They look like the yet-unfinished
+  components of a SEPTA bus." Men: big gain, but a long way from AAA. → Tier 2 shadows (rib stripes, window patches)
+  is aimed straight at the aisle; tier 3 textures next.
 - **NEON-012 + NEON-013 merged (session 9).** Men: smoother, three variants, rim light tinted by the look; they now
   read as men with helmets in every trailer shot. Cabin: trough seat rows, flanged ribs, rivets, bulkhead and placards,
   floor rails, kit bags. Both PASS; draws 26→28; tris 120k→217k (012 +80k within its 200k cap, 013 +19k within +30k).
@@ -205,6 +216,7 @@ iPhone model: iPhone 17
 | NEON-012 men round 2 | Neon | 1 | none | merged 5 Dec; clear gain in every trailer shot |
 | NEON-013 cabin from photos | Neon | 1 | none | merged 5 Dec; +2 draws, +19k tris |
 | GROK-006 CC0 sources | Grok | 1 | none; review note: Part B good, Part A mostly search pages | filed 5 Dec |
+| NEON-014 film look | Neon | 1 | none (Claude added a grade argument to `tools/shoot.mjs` trailer mode) | merged 5 Dec; bloom subtle, grades 2/3 similar |
 | White windows (searchlight wash) | Claude | – | – | done 4 Dec (one number in `flak.js`; quicker than a brief) |
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 

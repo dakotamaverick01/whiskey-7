@@ -37,7 +37,7 @@ const TRAILER = {
   t6_door: 'story&t=272',                                 // green light: the stick heads for the door
 };
 const trailer = process.argv[4] === 'trailer';
-const extra = trailer ? '' : (process.argv[4] || '').replace(/^\?/, '');
+const extra = ((trailer ? process.argv[5] : process.argv[4]) || '').replace(/^\?/, ''); // trailer: optional 5th arg, e.g. grade=2
 const VIEWS = process.env.W7_VIEW ? { custom: process.env.W7_VIEW } : trailer ? TRAILER : {
   start: '',                          // the real starting position: front of the aisle, looking aft
   door: 'cam=-0.2,1.0,2.05,0.08',    // mid-aisle, looking aft at the jump door
