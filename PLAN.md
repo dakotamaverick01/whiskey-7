@@ -7,6 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **LIGHTING PARKED (John 19:15, after r33): "pretty good shape, ambience in a good place".** No more lighting passes
+  unless John reopens it. **Biggest quality gap now = the men: no animation, they snap from seated to standing.**
+  Note for strategy: the tier-4 plan (baked poses + morph fidgets, NEON-032/027) still swaps poses instantly; a real
+  stand-up / hook-up / shuffle needs skinned animation or pose-to-pose morphs. Perf view: 18 skinned men ≈ +18 draws
+  and bone math, men measured < 1 ms so far, likely affordable; needs a cost ticket + `?ridetest`. Strategy chat decides.
 - **r33 (perf chat, stamp 1205-1915): moonlight made consistent (John 19:02: "moonlight goes away when other lights
   come through those windows").** Both causes fixed, no new lights, same draw calls:
   1. `beams.js`: 2 instances per opening (first N = moon shafts, second N = searchlight shafts, still 1 draw call), so a
