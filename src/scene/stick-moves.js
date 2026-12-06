@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 
 const AISLE_X = -0.04;            // the line stands just port of the centre, under the anchor cable
-const PITCH = 0.40;               // metres between men in the line (they stood chest to pack)
-const EXIT_EVERY = 0.85;          // seconds between men going out of the door
+const PITCH = 0.43;               // metres between men in the line (they stood chest to pack)
+const EXIT_EVERY = 0.95;          // seconds between men going out of the door
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 export function createStickMoves(ctx, { seated, standing, seats }) {
