@@ -7,6 +7,18 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **14:25 PLANE JOBS DECIDED (John on a plane, Mac shut → clip packs 050–052 wait for the Mac).** John: "be
+  ambitious, expansive briefs, high-impact passes, use Scout where we can"; briefs written in a **fresh chat**.
+  Code-only, remote Neon, fenced by file: **NEON-053 C3 runtime** (red light → door with real clips: per-man state
+  machine in a NEW file, e.g. `crew-stick.js`, ≤ 2-line hook in `crew.js`; stand_up → hook_up → idle_hooked from
+  each man's own seat, staggered door-first, root motion handed to `stick-moves.js` positions, shuffle as a code
+  stand-in until Blender clips; replaces today's hide-and-rebuild, John's first complaint) · **NEON-054** face-edge
+  rim lines (C4 list, rim shader; find where the men's material sets rim) · **NEON-055** stick variety in code
+  (`crew-layer.js`: per-man sway/breath/flinch gain, look-up ripple from the door; `waiting` for John's flagellant
+  answer in `feedback/c2b-sched`) · **SCOUT-005** red-light-to-door pacing reference (beats + timings from accounts,
+  training films, well-known films; text only, no screenshots) · QA-002 on every push. Not on the list: new
+  behaviours, lighting (parked), hand-off/cigarette pack (Blender). Each brief: allowed files, budget, done-when,
+  two pushes allowed.
 - **Session 23 (6 Dec ~14:30). NEON-048 MERGED (scheduler). Build `c2bsched`, stamp 1206-1430. Shared clip helper
   done. Briefs NEON-050/051/052 on main: John starts all 3 now on the Mac (Neon), Scout QA-002 per push.**
   048: fenced, clean merge onto 047/049; QA-002 READY (JS 1.2–2.2 ms headless with 3 stand-in one-offs → phone
