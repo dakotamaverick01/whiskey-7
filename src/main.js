@@ -34,6 +34,14 @@ const kept = SCENE_MODULES
   .filter(([m]) => !Object.entries(SKIPPABLE).some(([k, v]) => v === m && OFF.has(k)));
 const modules = kept.map(([m]) => m.create(ctx));
 const names = kept.map(([, n]) => n);
+// Optional test modules (Crew plan C1): loaded only when their flag is in the address, so helpers can build them
+// without touching this file, and a missing file never breaks the ride. ?animlab = Clip lab, &crowd=N = crowd test.
+const OPTIONAL = [['animlab', 'anim-lab', './scene/anim-lab.js'], ['crowd', 'crowd-test', './scene/crowd-test.js']];
+for (const [flag, name, file] of OPTIONAL) {
+  if (!new URLSearchParams(location.search).has(flag)) continue;
+  import(file).then((m) => { modules.push(m.create(ctx)); names.push(name); })
+    .catch((e) => console.warn(`[w7] optional module ${name} not loaded:`, e.message));
+}
 // ?cam=x,z,yaw,pitch in the address puts you somewhere specific (used for review screenshots).
 const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 const start = cam?.length >= 3 ? { x: cam[0], z: cam[1], yaw: cam[2], pitch: cam[3] || 0 } : cabin.START;

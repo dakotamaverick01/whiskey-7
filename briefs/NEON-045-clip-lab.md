@@ -47,7 +47,7 @@ must work with whatever exists and switch to the real files automatically when t
 - `review/NEON-045/*`
 
 ## Read first (don't change)
-- `src/main.js` (Claude will register your modules; tell him the order you need, after `stick`), `src/scene/stick.js`
+- `src/main.js` (the `OPTIONAL` list that loads your two modules; don't change it), `src/scene/stick.js`
   (seats, the `?newman` hook), `src/scene/trooper-glb.js` (loader, Draco path, tones), `src/scene/shadows.js`.
 
 ## Budget (phone)
@@ -55,9 +55,10 @@ Lab: +1–2 draws. Crowd: ≤ +19 main draws and ≤ +19 shadow draws vs the old
 the desktop readout (the phone is the judge later). Each `.js` file under 15 KB. No changes to `src/core/`.
 
 ## Look at it
-`node tools/serve.mjs`, 844×390. Because Claude registers modules, test by temporarily adding your module to
-`SCENE_MODULES` locally and **revert `src/main.js` before committing** (check.mjs will fail otherwise). Save to
-`review/NEON-045/`:
+`node tools/serve.mjs`, 844×390. **No registering needed:** `src/main.js` already loads `src/scene/anim-lab.js`
+when the address has `animlab`, and `src/scene/crowd-test.js` when it has `crowd`, each after all other modules
+(`export function create(ctx)` as usual; `create` may start async loading and return `{ update }` at once). Put the
+lab's UI in `anim-lab-ui.js`, imported by `anim-lab.js`. Save to `review/NEON-045/`:
 1. `lab-side.jpg`: `/?animlab&cam=side` (test rig or real rig in the seat, lit like the men around him)
 2. `lab-front.jpg`: `/?animlab&cam=front`
 3. `lab-overlay.jpg`: the overlay open on the clip picker
@@ -71,4 +72,4 @@ the desktop readout (the phone is the judge later). Each `.js` file under 15 KB.
 - `&seq=` crossfades with no snap and applies `endOffset` (check with any two clips, or note what you couldn't test).
 - Crowd: 19 men animate out of step; readout shows men draws ≤ 38 and the JS ms.
 - `node tools/check.mjs NEON-045` prints PASS, `review/NEON-045/SELF-CHECK.md` + the six trailer shots (with
-  `&crowd=19` added) saved, branch pushed, ≤ 5 lines of notes incl. the module order for Claude.
+  `&crowd=19` added) saved, branch pushed, ≤ 5 lines of notes.

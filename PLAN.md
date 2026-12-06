@@ -1,6 +1,6 @@
 # Whiskey 7 — Plan
 
-**Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR (John's hub. **One** card: what to test right now (db doc `focus/current`: id, title, link, lookFor list) and **one** note box, saved to `feedback/<focus id>`. Below it: quick links and the helper-job list (`jobs`). Claude reads `feedback/` at the start of each session, sets a new `focus/current` when the thing to test changes, and keeps `jobs` current whenever a brief is written, sent or merged. Each job doc has **`state`**: `pushed` (finished, waiting for Claude), `running`, `todo` (not pushed yet) or `done`, plus `who` = the model to use and a `status` line naming which chat reviews it. The page groups jobs by state. **Both chats must set `state` on every job write.**)
+**Live link:** https://dakotamaverick01.github.io/whiskey-7/ · **Review page:** https://claude.ai/artifact/Pc5h9NwVJH5R9fZH3Ra3NR (John's hub. **One** card: what to test right now (db doc `focus/current`: id, title, link, lookFor list) and **one** note box, saved to `feedback/<focus id>`. Below it: quick links and the helper-job list (`jobs`). Claude reads `feedback/` at the start of each session, sets a new `focus/current` when the thing to test changes, and keeps `jobs` current whenever a brief is written, sent or merged. Each job doc has **`state`**: `pushed` (finished, waiting for Claude), `running`, `todo` (start now), `waiting` (don't start yet) or `done` (page shows the last 3; delete older ones), **`say`** = the exact line John pastes, plus `who` = the model to use and a `status` line naming which chat reviews it. The page groups jobs by state. **Both chats must set `state` on every job write.**)
 **Finish line:** a public link that runs smoothly on John's iPhone: about 5 minutes riding in
 Whiskey 7's cabin with the stick, from the Channel crossing through the flak to the green
 light, ending as you go out the door. **Visual bar (from 5 Dec): it should look like a AAA game trailer**,
@@ -16,6 +16,11 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   (it names the mocap clips to use). NEON-032/027 dropped, 026 moved to C4. Contract: `tools/blender/README.md`
   "Rig and clips". **Next (strategy):** "Scout pushed SCOUT-003" → Claude reviews, then John starts 044;
   "Neon pushed 043/045" → review (Scout QA-002 first).
+  **Built (Claude, 19:50):** `src/main.js` `OPTIONAL` list loads `scene/anim-lab.js` only with `?animlab` and
+  `scene/crowd-test.js` only with `crowd`; a missing file just logs a warning (headless: ride clean). **NEON-042 baked
+  light parked** (lighting parked, John agreed). **Review page cleaned:** old jobs deleted (history = helper log
+  below), focus card = "start 3 jobs" (`crew-c1-start`, nothing to test on the phone). Job docs now have a `say`
+  field (the exact line to paste, shown with Copy) and a new state `waiting`; the page shows only the last 3 done.
 - **LIGHTING PARKED (John 19:15, after r33): "pretty good shape, ambience in a good place".** No more lighting passes
   unless John reopens it. **Biggest quality gap now = the men: no animation, they snap from seated to standing.**
   Note for strategy: the tier-4 plan (baked poses + morph fidgets, NEON-032/027) still swaps poses instantly; a real
@@ -558,7 +563,7 @@ otherwise one-tap Copy as today. Claude reads `perf/` at the start of every perf
   phone shows 60 avg / ≥ 50 low in every part, or a clean 30 where it can't.
 - **P2 After NEON-015e merges:** (E part 1 = NEON-040, merged 5 Dec s16) E + F as one Neon pack (lighting.js, shadows.js, beams.js), look must match the
   trailer shots; pile-up rules added to 028/029 reviews. *Done when* warm bench total ≤ 12 ms in flak.
-- **P3 Baked cabin light** (G): **parked 5 Dec (usage)**. Was: only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
+- **P3 Baked cabin light** (G): **parked 5 Dec (usage); NEON-042 mock-up parked too (lighting parked, 19:50)**. Was: only if P2 leaves < 1.5 ms spare, or as a tier 3½ visual upgrade. Mock-up first.
 - **P4 Men** (tier 4): each men job gets a cost ticket in ms from `?bench` v2 (≤ 2 ms total), not just tris.
 - **Ship gate:** after 10 minutes of play, `?ridetest` holds the target in cruise, flak, red and green. **Met 5 Dec (r25c).**
 
