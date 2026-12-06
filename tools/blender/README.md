@@ -79,3 +79,41 @@ Print the triangle count per object at the end of the script.
 two aren't in your checkout yet, read them from main without changing your branch:
 `git fetch origin main`, then `git show origin/main:reference/kit-dossier.md`, and for a photo
 `git show origin/main:reference/kit-photos/<file> > /tmp/<file>`.
+
+## Rig and clips (Crew plan, from NEON-043/044/045)
+The men now move with a skeleton. This section is the contract that lets the rig job, the clip jobs and the game
+code work in parallel. Same rules as above (one command, no hidden state, paths as arguments).
+
+**The rig** (`assemble.py`, NEON-043) writes `assets/men/rig/trooper_<face>.glb`, `<face>` = `clean`, `full`, `streak`:
+- One armature named `w7_rig` with the Quaternius bone names unchanged (no bones renamed, added or removed, except
+  the optional prop bones below). **SLIM is applied into the rest pose** (pose → "apply as rest", mesh deformed to
+  match) and scales **width and depth only, never bone length**, so clips made on the unslimmed skeleton fit.
+- Two skinned meshes bound to that one armature: `man_near` (≤ 12k tris) and `man_far` (≈ 4k tris). Each is
+  **one mesh with one material** `w7_man`: colour per vertex (`COLOR_0` = palette colour, linear) and a second UV map
+  `w7_mat` whose U = (palette index + 0.5) / 16, palette index = row order of the table above (`w7_suit` = 0 …
+  `w7_white` = 9). The game reads tone and rim weight from that index. Keep the first UV map for later textures.
+- Rigid parts (helmet, reserve, canteen…) weighted 100% to their `w7_bone`; `SKIN` parts get the body's weights.
+  At most 4 bone weights per vertex (three.js limit), normalised.
+- **Origin = seat-top centre** (as `trooper_mock.glb` today): soles at −0.48 m, facing across the aisle (+Y in
+  Blender = away from the wall). Rest pose = the T/A pose as imported (slimmed); the game always plays a clip.
+- Optional prop bones (C2b): `prop_r` child of `hand_r`, `prop_l` child of `hand_l`; props are separate small
+  meshes the game attaches, never part of `man_near`.
+
+**Clips** (NEON-044 and later packs) write `assets/men/anims/<pack>.glb`: the armature only (no mesh), one glTF
+animation per clip, plus a line per clip in `assets/men/anims/clips.json`.
+- Names: `idle_<name>` (loops), `once_<name>` (one-offs that start and end in the pose of a named idle),
+  `move_<name>` (transitions such as `move_stand_up`), `react_<name>`.
+- 30 fps. Keys **rotation for every animated bone; location on `pelvis` only; never scale** (scale would undo SLIM).
+- Loops: first frame = last frame. One-offs: start and end within 3° of the idle they come from (`from` field).
+- **Root motion:** the armature object never moves. If a clip ends somewhere else (stand up → aisle), the pelvis
+  moves inside the clip and `clips.json` records `endOffset` [x, z] in metres and `endYaw` in radians (game axes:
+  x across the aisle, z along the cabin), so the game can move the man there when the clip ends.
+- `clips.json` entry: `{ "name", "file", "loop": bool, "seconds", "from": idle name or null,
+  "endOffset": [x, z], "endYaw", "source": "UAL1:<clip>" | "UAL2:<clip>" | "scripted", "notes" }`.
+- Real measures: seat top 0.46–0.48 m above the floor, hips 0.80 m from the centre line, seats 0.62 m apart, anchor
+  cable 1.74 m above the floor on the centre line, the stick lines up at x ≈ −0.04 facing aft.
+- **Every clip passes `tools/blender/anim_check.py`** (built in NEON-044) on the dressed, slimmed man: loop seam,
+  foot/seat contact drift ≤ 1 cm in seated clips, kit overlap at 8 sampled frames (the assembler's checks), no
+  scale keys, a `clips.json` line, and an 8-frame contact strip `review/<JOB>/<clip>-strip.jpg`.
+- Mocap sources (Quaternius Universal Animation Library 1/2, CC0) go under `tools/blender/sources/quaternius-anim/`,
+  credited in `assets/CREDITS.md`. Never Mixamo.
