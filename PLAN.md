@@ -7,6 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **SEARCHLIGHT SETTLED (r29, 18:20): John on `?sldebug`: "the wash lights are the alien scan; the rest are in pretty
+  good shape."** Fix (Claude, r30, stamp 1205-1820): close-pass **wash off by default** (`SL.wash` in
+  `src/core/sldebug.js`; `?slwash=1` = old look; the panel still toggles it). This also drops the cone's close-pass
+  brightening (same `w` value). Spot, shafts, glass, cones unchanged. Possible later polish John mentioned: timing /
+  direction tweaks, not started (finish-first rule). Card **r30-no-wash**: plain ride, confirm the scan is gone.
 - **`?sldebug` switch panel BUILT (r29, perf chat, stamp 1205-1807).** r28: no note → good sweep is back (r20 look).
   Panel (top of screen): **Spot** (borrowed jump spot, `lighting.js`), **Shafts** (searchlight window shafts,
   `beams.js`), **Glass** (panes tint white, `lighting.js`), **Cones** (outside cones + source/cloud glows,
@@ -35,7 +40,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   `index.html` so every `src/` file loads as `?v=<stamp>` (import map), and every link Claude gives John carries
   `&v=<stamp>` → his phone fetches the new version as soon as GitHub Pages has deployed (~1–2 min after push).
   **Rule (all chats): run `stamp.mjs` before every push John will test, put the printed stamp in the card links.**
-  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1807**.
+  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1820**.
 - **PERF SHIP GATE MET (r25c, 5 Dec ~17:10).** `[build r25c hold]` warm: `cruise 57/56 · flak 37/29 · red 30/29 ·
   green 30/29`, pr 1.5, 30 lock on once at 151 s and never off, John: "perfectly smooth the whole time". Target met
   as John defined it (60 in cruise, clean locked 30 from flak on). **From now on every new pass keeps this:** a cost

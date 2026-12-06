@@ -11,7 +11,8 @@
 
 export const SL_DEBUG = /[?&]sldebug/.test(location.search);
 export const SL = {
-  spot: true, shafts: true, glass: true, cones: true, wash: true,
+  spot: true, shafts: true, glass: true, cones: true,
+  wash: /[?&]slwash=1/.test(location.search),   // r29: John found the wash IS the alien scan → off (?slwash=1 = old)
   fireCabin: false, fireOutside: false,   // set by the panel, cleared by the owner module
   cabinNow: 0, outsideNow: 0,             // written by the owner modules, read by the panel
 };
@@ -57,7 +58,7 @@ export function initSlDebug(ctx) {
   const toggles = ROWS.map(([key, label, hint]) => {
     const b = btn(label, () => { SL[key] = !SL[key]; paint(b, SL[key]); });
     b.title = hint;
-    paint(b, true);
+    paint(b, SL[key]);
     return [key, b];
   });
 
@@ -77,7 +78,7 @@ export function initSlDebug(ctx) {
   const outDot = dot('OUTSIDE');
   const fireO = btn('Fire outside', () => { SL.fireOutside = true; });
   for (const b of [fireC, fireO]) b.style.background = 'rgba(60,80,120,.85)';
-  const allBtn = btn('All on', () => {
+  const allBtn = btn('All on (incl. wash)', () => {
     for (const [key, b] of toggles) { SL[key] = true; paint(b, true); }
   });
   allBtn.style.background = 'rgba(80,80,80,.85)';
