@@ -11,6 +11,7 @@ import {
 import { createMenReadout, showTestRigBadge } from './anim-lab-ui.js';
 import { createCrewLayer } from './crew-layer.js';
 import { createSchedule } from './crew-schedule.js';
+import { createCrewStick } from './crew-stick.js';
 
 const NEAR_COUNT = 6;
 const LOD_INTERVAL = 0.5;
@@ -83,7 +84,7 @@ export function create(ctx) {
   ctx.plane.add(group);
 
   const layer = createCrewLayer(ctx);
-  let schedule = null;
+  let schedule = null, crewStick = null;
   const men = [];
   const order = [];
   const tmpMat = new THREE.Matrix4();
@@ -218,32 +219,18 @@ export function create(ctx) {
     }
 
     schedule = createSchedule(ctx, men, entries, rand);
+    crewStick = createCrewStick(ctx, men, entries);
     updateLod();
     ready = true;
     const nearN = Math.min(NEAR_COUNT, men.length);
     readout.set(`crew ${men.length} · near ${nearN} · js 0.00 ms · oneoffs ${schedule.activeCount}/${schedule.foundCount}`);
   })();
 
-  function syncStandUpVisibility() {
-    const mesh = ctx.stick?.mesh;
-    if (!mesh) return;
-    if (mesh.visible) mesh.visible = false;
-    for (let i = 0; i < men.length; i++) {
-      const m = men[i];
-      if (!m.holder.visible) continue;
-      mesh.getMatrixAt(m.seatIndex, tmpMat);
-      const e = tmpMat.elements;
-      if (e[0] === 0 && e[5] === 0 && e[10] === 0) m.holder.visible = false;
-    }
-  }
-
   return {
     update(dt) {
       if (ctx.stick?.mesh && ctx.stick.mesh.visible) ctx.stick.mesh.visible = false;
       updateRimColor(rimUniforms, ctx, dt, story);
       if (!ready || !men.length) return;
-
-      syncStandUpVisibility();
 
       lodTimer += dt;
       if (lodTimer >= LOD_INTERVAL) {
@@ -272,6 +259,7 @@ export function create(ctx) {
           }
         }
       }
+      crewStick?.update(dt);
       jsSum += performance.now() - t0;
       jsFrames++;
       jsTime += dt;
