@@ -7,6 +7,15 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Session 22 review desk (6 Dec ~12:15). NEON-046 MERGED (`?crew`, C2a code). Build `c2acrew`, stamp 1206-1215.**
+  19 skinned men in their cast seats with cast faces, seeded idle (only `idle_nervous`/test clip exist until 044b),
+  near/far switch, breath/sway/flinch/look-up. Measured headless: +30 draws in cruise (budget +38), men JS 0.3–0.7 ms
+  (≤ 1.0), ride without `?crew` unchanged, no page errors; probe (`?debug`, `__w7.crew`): all 19 flinch after a bump
+  for ~1.5 s, heads up 2–5 s after red then down; men hide when `stick-moves` stands them (C3 replaces the stand-ins).
+  Seen, not 046's: thin bright lines on face edges (rim light on the rig, same in `crowd=19`) → C4 list.
+  **John to test:** `?story&t=130&crew&ridetest&v=1206-1215` on the warm phone (ship gate: 60 cruise, clean 30 locked).
+  **Still running:** NEON-044b (not pushed at 12:15), SCOUT-004. Next: "Neon pushed 044b" → QA-002 if pushed,
+  `clip_probe.mjs`, merge or fix brief; after merge: shared retarget helper, then 3 clip-pack briefs.
 - **C1 review desk (session 21, 6 Dec ~00:15). NEON-044 NOT merged → fix round NEON-044b (same branch).**
   Clip shapes are good (anticipation, reduced lean, reach), but **pelvis location is wrong in every clip**, measured
   in the real Clip lab with the new **`tools/clip_probe.mjs`** (fixed 30 fps clock, lab's own hand-off rules; on main
@@ -665,6 +674,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-046 crew runtime (`?crew`) | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; Neon had no node, check.mjs re-run by Claude = PASS; jump light read from lamp colours since `ctx.lighting` doesn't expose it; face-edge rim lines are the rig's, same in `crowd=19` → C4) | merged 6 Dec (C2a code); +30 draws cruise, 0.3–0.7 ms JS headless; probe: all 19 flinch on a bump, look up ~2–5 s after red, back down |
 | NEON-044 first clips + anim_check | Neon | 1 | none (Claude built `tools/clip_probe.mjs` to measure in game) | 6 Dec: not merged; pelvis wrong in every clip (float 77 cm, pop 75 cm) → 044b |
 | NEON-025 assembler + mock-up man | Neon | 1 so far | none | 5 Dec: not merged; floating kit, unreadable in cabin → 025b |
 | NEON-040 light diet (perf) | Neon | 1 | **Yes, small:** placards back to receiving shadows (glowed at red). Neon's receiver cut was cautious but correctly reasoned. | merged 5 Dec (performance) |
