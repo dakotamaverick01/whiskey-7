@@ -7,6 +7,18 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **`?sldebug` switch panel BUILT (r29, perf chat, stamp 1205-1807).** r28: no note → good sweep is back (r20 look).
+  Panel (top of screen): **Spot** (borrowed jump spot, `lighting.js`), **Shafts** (searchlight window shafts,
+  `beams.js`), **Glass** (panes tint white, `lighting.js`), **Cones** (outside cones + source/cloud glows,
+  `flak-beams.js`), **Wash** (close-pass glow at windows + cone brightening, `flak-beams.js`); green = on, red = off,
+  **All on** resets. Live dots: **● CABIN** = cabin sweep running, **● OUTSIDE** = an outside cone is swung onto the
+  plane. **Fire cabin / Fire outside** start one now (Fire cabin overrides a flak flash). Code: `src/core/sldebug.js`
+  (flags `SL`, read each frame by the owners; no cost without `?sldebug`). Free-roam link (`?look=c&sldebug`) turns the
+  flak on so outside passes never stop; story link only has look C from 135–200 s. **Headless note:** the cabin sweep
+  and the outside close pass run on two independent random timers (sweep ~every 20 s, close pass every 7.5–13.5 s), so
+  they overlap or alternate at random: that alone could explain "two lightings that alternate". Claude's lean (not
+  proven): alien scan = outside close pass (Cones/Wash). Card **r29-sldebug**: John names the switch that kills the
+  scan. Then: one-line fix by Claude (or a Neon `b` brief if the effect needs reworking).
 - **Searchlight NOT settled (r27, 17:47): shafts off → "alien scan still there, good lighting gone".** With r26 B
   (spot off → scan only), switching off *either* the spot or the shafts kills the sweep, and the scan survives both.
   So the **scan is something else**: candidates = glass panes brightening (`lighting.js` glass lerp), the outside
@@ -23,7 +35,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   `index.html` so every `src/` file loads as `?v=<stamp>` (import map), and every link Claude gives John carries
   `&v=<stamp>` → his phone fetches the new version as soon as GitHub Pages has deployed (~1–2 min after push).
   **Rule (all chats): run `stamp.mjs` before every push John will test, put the printed stamp in the card links.**
-  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1716**.
+  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1807**.
 - **PERF SHIP GATE MET (r25c, 5 Dec ~17:10).** `[build r25c hold]` warm: `cruise 57/56 · flak 37/29 · red 30/29 ·
   green 30/29`, pr 1.5, 30 lock on once at 151 s and never off, John: "perfectly smooth the whole time". Target met
   as John defined it (60 in cruise, clean locked 30 from flak on). **From now on every new pass keeps this:** a cost

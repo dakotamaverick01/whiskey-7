@@ -2,6 +2,7 @@
 // One InstancedMesh (1 draw call), additive, no depth writes, aligned to ctx.lighting.moon every frame.
 import * as THREE from 'three';
 import { DOOR, WIN, windowList, wallX } from './cabin-shape.js';
+import { SL } from '../core/sldebug.js';
 
 function makeHazeTexture() {
   const size = 256;
@@ -222,7 +223,7 @@ export function create(ctx) {
       uniforms.uStrength.value = Math.min(0.74, calm + flare);
 
       const sl = ctx.lighting?.searchlight;
-      const slOn = SL_BEAMS && !!(sl && sl.active && sl.strength > 0.01);
+      const slOn = SL_BEAMS && SL.shafts && !!(sl && sl.active && sl.strength > 0.01);
       if (slOn) {
         slDirL.set(-sl.side, 0.18, 0.06).normalize();
         basisFromDir(slDirL, slRot);

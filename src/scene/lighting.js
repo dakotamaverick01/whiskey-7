@@ -1,13 +1,13 @@
-// src/scene/lighting.js — written by Neon (NEON-001); completed by Claude (Neon's reply was cut off).
+// src/scene/lighting.js — Neon (NEON-001), completed by Claude.
 import * as THREE from 'three';
 import { LOOKS, getInitialLookId, createLookSwitcher } from './looks.js';
 import { createCabinLamps } from './lighting-lamps.js';
+import { SL } from '../core/sldebug.js';
 
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
 const JUMP_LIGHT_OFFSET = new THREE.Vector3(0.15, -0.02, 0.0);
-// Low starboard moon (~7.5 deg elevation, angled slightly fore-to-aft so rays enter the starboard
-// windows and throw sharp window patches + beams across the cabin onto the port men's shoulders/chests).
+// Low starboard moon (~7.5 deg): window patches + beams across onto the port men.
 const MOON_REST_POS = new THREE.Vector3(6.8, 1.75, -1.8);
 const MOON_REST_TARGET = new THREE.Vector3(0, 0.85, 0);
 const JUMP_SPOT_TARGET = new THREE.Vector3(0.0, 0.04, -4.4);
@@ -71,7 +71,7 @@ export function create(ctx) {
   ).add(JUMP_LIGHT_OFFSET);
   const doorPos = cabin?.doorPos ? cabin.doorPos.clone() : DEFAULT_DOOR_POS.clone();
 
-  // Persistent light rig (reconfigured per preset to avoid shader recompiles)
+  // Persistent light rig (reconfigured per preset, no recompiles)
   const hemi = new THREE.HemisphereLight(0x3e567d, 0x06080d, 0.36);
   const moon = new THREE.DirectionalLight(0xaec9f0, 1.35);
   moon.castShadow = true;
@@ -173,7 +173,7 @@ export function create(ctx) {
     }
     jumpSpot.castShadow = jumpLight !== 'off';
 
-    // At green the red overhead lamps lose their red but stay on, dim and cold (dark, not black). Claude, 015d review.
+    // At green the overhead lamps stay on, dim and cold (dark, not black).
     const greenOff = jumpLight === 'green';
     lampSpec.color = greenOff ? 0x6a7c96 : cur.lamp.getHex();
     lampSpec.bulb = greenOff ? 0x2a3038 : cur.bulb.getHex();
@@ -268,8 +268,8 @@ export function create(ctx) {
     }
   }
 
-  function triggerFlash(cfg) {
-    const isFlak = Math.random() < cfg.flakChance;
+  function triggerFlash(cfg, forceSl) {
+    const isFlak = !forceSl && Math.random() < cfg.flakChance;
     const spec = isFlak ? cfg.flak : cfg.searchlight;
 
     flash.active = true;
@@ -315,6 +315,10 @@ export function create(ctx) {
 
   function updateBlackoutFlash(dt) {
     const cfg = activeLook.flash;
+    if (SL.fireCabin && (!cfg || flash.type !== 'searchlight' || !flash.active)) {
+      if (cfg) { restorePresetBase(); triggerFlash(cfg, true); }
+      SL.fireCabin = false;
+    }
     if (!flash.active) {
       if (!cfg) return;
       if ((flash.nextIn -= dt) <= 0) triggerFlash(cfg);
@@ -326,7 +330,7 @@ export function create(ctx) {
     if (p >= 1) {
       if (flash.type === 'searchlight') {
         searchlight.active = false;
-        searchlight.strength = 0;
+        searchlight.strength = SL.cabinNow = 0;
         restoreJumpSpot();
         showLamps();
       }
@@ -345,7 +349,8 @@ export function create(ctx) {
       searchlight.side = flash.side;
       searchlight.z = z;
       searchlight.strength = str;
-      if (jumpLight === 'off' && !NO_SLSPOT) {   // ?slspot=0: test without the borrowed spot (r25c)
+      SL.cabinNow = str;
+      if (jumpLight === 'off' && !NO_SLSPOT && SL.spot) {   // ?slspot=0 / ?sldebug Spot
         jumpSpot.position.set(flash.side * 0.92, 1.18, z);
         jumpSpot.target.position.set(-flash.side * 1.15, 1.46, z + (flash.endZ > flash.startZ ? 0.12 : -0.12));
         jumpSpot.color.copy(SEARCH_COLOR);
@@ -355,8 +360,8 @@ export function create(ctx) {
         jumpSpot.decay = 1.6;
         jumpSpot.intensity = 3.2 * str;
         jumpSpot.castShadow = false;
-      }
-      if (mats.glass?.color) mats.glass.color.lerpColors(cur.glass, flashGlassColor, env * 0.55);
+      } else if (jumpLight === 'off') jumpSpot.intensity = 0;
+      if (mats.glass?.color) mats.glass.color.lerpColors(cur.glass, flashGlassColor, SL.glass ? env * 0.55 : 0);
       return;
     }
 
