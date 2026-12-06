@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { DOOR, WIN, windowList, wallX } from './cabin-shape.js';
 import { SL } from '../core/sldebug.js';
+import { searchShaftDir, SHAFT_LEN } from './light-dirs.js';
 
 function makeHazeTexture() {
   const size = 256;
@@ -225,7 +226,7 @@ export function create(ctx) {
       const sl = ctx.lighting?.searchlight;
       const slOn = SL_BEAMS && SL.shafts && !!(sl && sl.active && sl.strength > 0.01);
       if (slOn) {
-        slDirL.set(-sl.side, 0.18, 0.06).normalize();
+        searchShaftDir(slDirL, sl.side, sl.dir || 1);
         basisFromDir(slDirL, slRot);
       }
 
@@ -238,7 +239,7 @@ export function create(ctx) {
         if (hit > 0.01) {
           searches[i] = hit;
           fades[i] = Math.min(1.15, hit * Math.max(0.85, op.gain));
-          scale.makeScale(op.w * 0.92, op.h * 0.92, 2.15);
+          scale.makeScale(op.w * 0.92, op.h * 0.92, SHAFT_LEN);
           mat4.copy(slRot).multiply(scale);
           mat4.setPosition(op.pos);
           mesh.setMatrixAt(i, mat4);

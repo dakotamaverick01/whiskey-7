@@ -3,16 +3,13 @@ import * as THREE from 'three';
 import { LOOKS, getInitialLookId, createLookSwitcher } from './looks.js';
 import { createCabinLamps } from './lighting-lamps.js';
 import { SL } from '../core/sldebug.js';
+import { MOON_REST_POS, MOON_REST_TARGET, MOON_PATCH_GAIN, MOON_SHADOW_HALF_H, searchSpot } from './light-dirs.js';
 
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
 const JUMP_LIGHT_OFFSET = new THREE.Vector3(0.15, -0.02, 0.0);
-// Low starboard moon (~7.5 deg): window patches + beams across onto the port men.
-const MOON_REST_POS = new THREE.Vector3(6.8, 1.75, -1.8);
-const MOON_REST_TARGET = new THREE.Vector3(0, 0.85, 0);
 const JUMP_SPOT_TARGET = new THREE.Vector3(0.0, 0.04, -4.4);
 const SEARCH_COLOR = new THREE.Color(0x9ec4ff);
-const MOON_PATCH_GAIN = 1.75;
 const JUMP_SPOT_GAIN = 52;
 const BLEND_DURATION = 12;
 
@@ -79,7 +76,7 @@ export function create(ctx) {
   moon.shadow.radius = 2.5;
   const wb = cabin?.walkBounds;
   const halfLen = wb ? Math.max(Math.abs(wb.minZ), Math.abs(wb.maxZ)) + 2.4 : 6.8;
-  Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: 1.5, bottom: -1.5, near: 0.5, far: 14 });
+  Object.assign(moon.shadow.camera, { left: -halfLen, right: halfLen, top: MOON_SHADOW_HALF_H, bottom: -MOON_SHADOW_HALF_H, near: 0.5, far: 14 });
   moon.shadow.bias = -0.0003;
   moon.shadow.normalBias = 0.004;
 
@@ -151,7 +148,7 @@ export function create(ctx) {
   };
 
   const moonGoalPos = MOON_REST_POS.clone();
-  const searchlight = { active: false, side: -1, z: 0, strength: 0 };
+  const searchlight = { active: false, side: -1, z: 0, strength: 0, dir: 1 };
 
   function restoreJumpSpot() {
     jumpSpot.position.copy(jumpSpotPos);
@@ -349,10 +346,10 @@ export function create(ctx) {
       searchlight.side = flash.side;
       searchlight.z = z;
       searchlight.strength = str;
+      searchlight.dir = flash.endZ > flash.startZ ? 1 : -1;
       SL.cabinNow = str;
       if (jumpLight === 'off' && !NO_SLSPOT && SL.spot) {   // ?slspot=0 / ?sldebug Spot
-        jumpSpot.position.set(flash.side * 0.92, 1.18, z);
-        jumpSpot.target.position.set(-flash.side * 1.15, 1.46, z + (flash.endZ > flash.startZ ? 0.12 : -0.12));
+        searchSpot(jumpSpot, flash.side, z, searchlight.dir);
         jumpSpot.color.copy(SEARCH_COLOR);
         jumpSpot.angle = Math.PI / 14;
         jumpSpot.penumbra = 0.20;
