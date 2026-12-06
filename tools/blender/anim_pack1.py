@@ -31,7 +31,7 @@ COMPARE_JPG = os.path.join(REPO_ROOT, "review/NEON-044/retarget-compare.jpg")
 
 FPS = 30
 PELVIS_SCALE = 0.9491 / 0.9167  # ~1.0353
-SEAT_Z_OFFSET = -0.471          # trooper_streak.glb origin is seat-top (soles at -0.471..-0.48)
+FLOOR_Z = -0.480                # trooper_streak.glb origin is seat-top; soles at -0.480 m
 
 # Drop finger tracks where the hand shape doesn't change to keep pack1.glb compact
 FINGER_PREFIXES = ("index_", "middle_", "ring_", "pinky_", "thumb_")
@@ -96,6 +96,7 @@ def sample_ual_clip(ual_path, clip_name, times_sec, rest_relative=True):
         if b.parent is None:
             walk(b)
 
+    rest_pelvis = arm.data.bones["pelvis"].head_local.copy()
     samples = []
     for t in times_sec:
         u = (t / clip_dur) if clip_dur > 0 else 0.0
@@ -113,21 +114,35 @@ def sample_ual_clip(ual_path, clip_name, times_sec, rest_relative=True):
             else:
                 rots[bn] = pb.matrix_basis.to_quaternion().copy()
         samples.append((rots, pelvis_pos))
-    return bone_order, samples
+    return bone_order, rest_pelvis, samples
 
 
-def apply_armature_space_pose(dst_arm, bone_order, target_world_rots, pelvis_world_pos, skip_fingers=True):
-    """Set dst_arm pose so each bone's armature-space orientation matches target_world_rots."""
+def set_pelvis_armature_pos(arm, target_arm_pos):
+    """Set pelvis pose.location so pelvis.head lands at target_arm_pos in armature space."""
+    pb = arm.pose.bones["pelvis"]
+    delta_arm = target_arm_pos - pb.bone.head_local
+    pb.location = pb.bone.matrix_local.to_3x3().inverted() @ delta_arm
+
+
+def apply_armature_space_pose(dst_arm, bone_order, target_world_rots, pelvis_arm_pos, skip_fingers=True):
+    """Set dst_arm pose so each bone's armature-space orientation matches target_world_rots.
+    Leaves `root` unrotated/unkeyed; converts pelvis_arm_pos into pelvis bone-local space.
+    """
     for bn in bone_order:
+        if bn == "root":
+            continue
         if skip_fingers and is_finger_bone(bn):
             continue
         pb = dst_arm.pose.bones.get(bn)
         if pb is None or bn not in target_world_rots:
             continue
         target_w = target_world_rots[bn].to_matrix()
-        if pb.parent is None:
+        if pb.parent is None or pb.parent.name == "root":
             parent_w = mathutils.Matrix.Identity(3)
-            rest_rel = pb.bone.matrix_local.to_3x3()
+            rest_rel = (
+                pb.parent.bone.matrix_local.to_3x3().inverted() @ pb.bone.matrix_local.to_3x3()
+                if pb.parent else pb.bone.matrix_local.to_3x3()
+            )
         else:
             p_rot = target_world_rots.get(pb.parent.name)
             parent_w = p_rot.to_matrix() if p_rot is not None else pb.parent.matrix.to_3x3()
@@ -136,31 +151,23 @@ def apply_armature_space_pose(dst_arm, bone_order, target_world_rots, pelvis_wor
         basis_mat = rest_rel.inverted() @ local_mat
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion = basis_mat.to_quaternion()
-        if bn == "pelvis" and pelvis_world_pos is not None:
-            rest_head = pb.bone.head_local
-            pb.location = (
-                pelvis_world_pos.x - rest_head.x,
-                pelvis_world_pos.y - rest_head.y,
-                pelvis_world_pos.z - rest_head.z,
-            )
+        if bn == "pelvis" and pelvis_arm_pos is not None:
+            set_pelvis_armature_pos(dst_arm, pelvis_arm_pos)
     bpy.context.view_layer.update()
 
 
-def apply_raw_basis_pose(dst_arm, bone_order, raw_quats, pelvis_world_pos):
+def apply_raw_basis_pose(dst_arm, bone_order, raw_quats, pelvis_arm_pos):
     """Apply raw UAL local basis quaternions directly (for retarget-compare.jpg)."""
     for bn in bone_order:
+        if bn == "root":
+            continue
         pb = dst_arm.pose.bones.get(bn)
         if pb is None or bn not in raw_quats:
             continue
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion = raw_quats[bn]
-        if bn == "pelvis" and pelvis_world_pos is not None:
-            rest_head = pb.bone.head_local
-            pb.location = (
-                pelvis_world_pos.x - rest_head.x,
-                pelvis_world_pos.y - rest_head.y,
-                pelvis_world_pos.z - rest_head.z,
-            )
+        if bn == "pelvis" and pelvis_arm_pos is not None:
+            set_pelvis_armature_pos(dst_arm, pelvis_arm_pos)
     bpy.context.view_layer.update()
 
 
@@ -183,7 +190,7 @@ def apply_fidget_dict(arm, fidget_name, weight):
         add_bone_delta(arm, bn, rx, ry, rz, order, weight)
 
 
-def render_retarget_compare(bone_order, raw_sample, rel_sample, out_jpg):
+def render_retarget_compare(bone_order, ual_rest_pelvis, raw_sample, rel_sample, out_jpg):
     """Render raw copy (left) vs rest-relative copy (right) on trooper_streak.glb."""
     os.makedirs(os.path.dirname(out_jpg), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -217,10 +224,11 @@ def render_retarget_compare(bone_order, raw_sample, rel_sample, out_jpg):
     cam_obj.location = (3.0, 0.15, 0.25)
     cam_obj.rotation_euler = (mathutils.Vector((0.0, 0.12, 0.22)) - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
 
+    w7_rest_pelvis = arm.data.bones["pelvis"].head_local.copy()
     panels = []
     with tempfile.TemporaryDirectory() as tmpdir:
         for idx, (mode, (rots, ppos)) in enumerate([("raw", raw_sample), ("rel", rel_sample)]):
-            w_pos = mathutils.Vector((ppos.x, ppos.y, ppos.z * PELVIS_SCALE + SEAT_Z_OFFSET))
+            w_pos = w7_rest_pelvis + (ppos - ual_rest_pelvis) * PELVIS_SCALE
             if mode == "raw":
                 apply_raw_basis_pose(arm, bone_order, rots, w_pos)
             else:
@@ -257,7 +265,7 @@ def create_action_from_frames(arm, name, frames_data):
     all_bones = list(frames_data[0][1].keys())
     active_bones = []
     for bn in all_bones:
-        if is_finger_bone(bn):
+        if bn == "root" or is_finger_bone(bn):
             continue
         q0 = frames_data[0][1][bn]
         if any(q.rotation_difference(q0).angle > 1e-4 for _, rots, _ in frames_data for q in [rots[bn]]) or q0.angle > 1e-3:
@@ -292,26 +300,31 @@ def blend_poses(arm, pose_a, pose_b, alpha):
             pb.location = loc_a.lerp(loc_b, alpha)
 
 
-def make_seated_pose(arm, bone_order, ual_rot, ual_ppos):
+def make_seated_pose(arm, bone_order, ual_rot, ual_ppos, ual_rest_pelvis, w7_rest_pelvis, sit_y_shift):
     """Apply UAL Sitting_Idle_Loop frame and adjust for W7 seat & 40kg kit clearance."""
-    # Seat top is at z=0 in trooper_streak.glb; pelvis sits ~0.07m above seat top
-    ppos = mathutils.Vector((ual_ppos.x, ual_ppos.y - 0.02, ual_ppos.z * PELVIS_SCALE + SEAT_Z_OFFSET + 0.015))
+    dp = (ual_ppos - ual_rest_pelvis) * PELVIS_SCALE
+    ppos = mathutils.Vector((
+        w7_rest_pelvis.x + dp.x,
+        w7_rest_pelvis.y + dp.y + sit_y_shift,
+        w7_rest_pelvis.z + dp.z - 0.015,
+    ))
     apply_armature_space_pose(arm, bone_order, ual_rot, ppos)
     # Slight forward perch & knee splay so reserve clears thighs and pack clears wall
     add_bone_delta(arm, "pelvis", -3.0, 0.0, 0.0)
     add_bone_delta(arm, "spine_01", 3.0, 0.0, 0.0)
     add_bone_delta(arm, "spine_02", 3.0, 0.0, 0.0)
-    add_bone_delta(arm, "thigh_l", 0.0, 0.0, -7.0)
-    add_bone_delta(arm, "thigh_r", 0.0, 0.0, 7.0)
+    add_bone_delta(arm, "thigh_l", 3.5, 0.0, -7.0)
+    add_bone_delta(arm, "calf_l", -3.5, 0.0, 0.0)
+    add_bone_delta(arm, "thigh_r", 3.5, 0.0, 7.0)
+    add_bone_delta(arm, "calf_r", -3.5, 0.0, 0.0)
     # Keep hands comfortably in lap / clear of reserve
     add_bone_delta(arm, "upperarm_l", 4.0, 0.0, -4.0, order="ZXY")
     add_bone_delta(arm, "upperarm_r", 4.0, 0.0, 4.0, order="ZXY")
 
 
-def make_standing_hooked_pose(arm, bone_order, ual_rot, ual_ppos, right_arm_hooked=True):
-    """Apply UAL Idle_Loop frame and pose arms for hooked-up stance."""
-    ppos = mathutils.Vector((0.0, ual_ppos.y, ual_ppos.z * PELVIS_SCALE + SEAT_Z_OFFSET + 0.035))
-    apply_armature_space_pose(arm, bone_order, ual_rot, ppos)
+def make_standing_pose_base(arm, bone_order, ual_rot, stand_arm_pos, right_arm_hooked=True):
+    """Apply standing pose at stand_arm_pos (origin X/Y, floor-calibrated Z)."""
+    apply_armature_space_pose(arm, bone_order, ual_rot, stand_arm_pos)
     # Slight braced knee flex
     add_bone_delta(arm, "thigh_l", -6.0, 0.0, -3.0)
     add_bone_delta(arm, "calf_l", 10.0, 0.0, 1.0)
@@ -343,37 +356,42 @@ def make_standing_hooked_pose(arm, bone_order, ual_rot, ual_ppos, right_arm_hook
 
 def main():
     # 1. Sample UAL clips
-    _, raw_sit_idle = sample_ual_clip(UAL1_PATH, "Sitting_Idle_Loop", [0.0], rest_relative=False)
-    bone_order, rel_sit_idle_0 = sample_ual_clip(UAL1_PATH, "Sitting_Idle_Loop", [0.0], rest_relative=True)
+    _, ual_rest_pelvis, raw_sit_idle = sample_ual_clip(UAL1_PATH, "Sitting_Idle_Loop", [0.0], rest_relative=False)
+    bone_order, _, rel_sit_idle_0 = sample_ual_clip(UAL1_PATH, "Sitting_Idle_Loop", [0.0], rest_relative=True)
 
     # Render retarget comparison (raw vs rest-relative)
-    render_retarget_compare(bone_order, raw_sit_idle[0], rel_sit_idle_0[0], COMPARE_JPG)
+    render_retarget_compare(bone_order, ual_rest_pelvis, raw_sit_idle[0], rel_sit_idle_0[0], COMPARE_JPG)
 
     # Sample full clips
     n_idle = 270  # 9.0 s @ 30 fps
     t_idle = [(i / n_idle) * 1.67 for i in range(n_idle + 1)]
-    _, sit_idle_samples = sample_ual_clip(UAL1_PATH, "Sitting_Idle_Loop", t_idle, rest_relative=True)
+    _, _, sit_idle_samples = sample_ual_clip(UAL1_PATH, "Sitting_Idle_Loop", t_idle, rest_relative=True)
 
     n_stand = 75  # 2.5 s @ 30 fps
     t_stand = [(i / n_stand) * 1.03 for i in range(n_stand + 1)]
-    _, sit_exit_samples = sample_ual_clip(UAL1_PATH, "Sitting_Exit", t_stand, rest_relative=True)
+    _, _, sit_exit_samples = sample_ual_clip(UAL1_PATH, "Sitting_Exit", t_stand, rest_relative=True)
 
     n_hook = 54   # 1.8 s @ 30 fps
-    t_hook = [(i / n_hook) * 2.50 for i in range(n_hook + 1)]
-    _, yes_samples = sample_ual_clip(UAL2_PATH, "Yes", t_hook, rest_relative=True)
 
     n_hooked_idle = 150  # 5.0 s @ 30 fps
     t_hooked_idle = [(i / n_hooked_idle) * 2.50 for i in range(n_hooked_idle + 1)]
-    _, idle_loop_samples = sample_ual_clip(UAL1_PATH, "Idle_Loop", t_hooked_idle, rest_relative=True)
+    _, _, idle_loop_samples = sample_ual_clip(UAL1_PATH, "Idle_Loop", t_hooked_idle, rest_relative=True)
 
     # 2. Load target rig (trooper_streak.glb) and build actions
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=RIG_PATH)
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    w7_rest_pelvis = arm.data.bones["pelvis"].head_local.copy()
     # Remove meshes before exporting anim-only GLB later
     for o in list(bpy.data.objects):
         if o is not arm:
             bpy.data.objects.remove(o, do_unlink=True)
+
+    # Shift UAL seated Y onto W7 seat-top origin (y = 0)
+    sit_y_shift = -w7_rest_pelvis.y - (sit_idle_samples[0][1].y - ual_rest_pelvis.y) * PELVIS_SCALE
+    # Standing pelvis Z from UAL Idle_Loop delta + 0.018 m floor/knee-flex calibration
+    stand_dp0 = (idle_loop_samples[0][1] - ual_rest_pelvis) * PELVIS_SCALE
+    stand_arm_pos = mathutils.Vector((0.0, 0.0, w7_rest_pelvis.z + stand_dp0.z + 0.018))
 
     # --- Clip 1: idle_nervous (9.0 s, 270 frames, loop) ---
     idle_frames = []
@@ -383,47 +401,46 @@ def main():
         u = 0.5 - 0.5 * math.cos(2.0 * math.pi * (i / n_idle) * 5.0)
         idx = int(round(u * n_idle))
         ual_rot, ual_ppos = sit_idle_samples[idx]
-        make_seated_pose(arm, bone_order, ual_rot, ual_ppos)
+        make_seated_pose(arm, bone_order, ual_rot, ual_ppos, ual_rest_pelvis, w7_rest_pelvis, sit_y_shift)
 
-        # Breathing (2 slow cycles over 9s)
+        # Breathing in chest (2 slow cycles over 9s)
         br = 0.5 - 0.5 * math.cos(2.0 * math.pi * t / 4.5)
-        apply_fidget_dict(arm, "breathe", 0.55 * br)
+        apply_fidget_dict(arm, "breathe", 0.90 * br)
 
-        # Broken-rhythm knee bounces (kept subtle so foot head drift <= 1 cm)
+        # Broken-rhythm knee bounces: knee rises 2-3 cm on the heel, toes planted
         kb_l = (
-            bell(t, 0.4, 0.85, 0.15) * 0.12
-            + bell(t, 0.9, 1.30, 0.15) * 0.11
-            + bell(t, 3.1, 3.55, 0.15) * 0.13
-            + bell(t, 6.2, 6.65, 0.15) * 0.12
-            + bell(t, 6.7, 7.10, 0.15) * 0.10
+            bell(t, 0.4, 0.80, 0.14) * 0.45
+            + bell(t, 0.85, 1.22, 0.14) * 0.42
+            + bell(t, 3.1, 3.50, 0.14) * 0.48
+            + bell(t, 6.2, 6.60, 0.14) * 0.45
+            + bell(t, 6.65, 7.05, 0.14) * 0.38
         )
         kb_r = (
-            bell(t, 1.8, 2.25, 0.15) * 0.11
-            + bell(t, 4.4, 4.85, 0.15) * 0.13
-            + bell(t, 4.9, 5.30, 0.15) * 0.10
-            + bell(t, 7.6, 8.05, 0.15) * 0.12
+            bell(t, 1.8, 2.20, 0.14) * 0.42
+            + bell(t, 4.4, 4.80, 0.14) * 0.48
+            + bell(t, 4.85, 5.25, 0.14) * 0.38
+            + bell(t, 7.6, 8.00, 0.14) * 0.45
         )
-        # Compensate calf slightly so foot stays planted within 1 cm
         if kb_l > 0:
-            add_bone_delta(arm, "thigh_l", -7.0 * kb_l, 0.0, -1.5 * kb_l)
-            add_bone_delta(arm, "calf_l", 7.5 * kb_l, 0.0, 0.0)
-            add_bone_delta(arm, "foot_l", 6.0 * kb_l, 0.0, 0.0)
+            add_bone_delta(arm, "thigh_l", -6.0 * kb_l, 0.0, -1.2 * kb_l)
+            add_bone_delta(arm, "calf_l", 3.5 * kb_l, 0.0, 0.0)
+            add_bone_delta(arm, "foot_l", 16.0 * kb_l, 0.0, 0.0)
         if kb_r > 0:
-            add_bone_delta(arm, "thigh_r", -7.0 * kb_r, 0.0, 1.5 * kb_r)
-            add_bone_delta(arm, "calf_r", 7.5 * kb_r, 0.0, 0.0)
-            add_bone_delta(arm, "foot_r", 6.0 * kb_r, 0.0, 0.0)
+            add_bone_delta(arm, "thigh_r", -6.0 * kb_r, 0.0, 1.2 * kb_r)
+            add_bone_delta(arm, "calf_r", 3.5 * kb_r, 0.0, 0.0)
+            add_bone_delta(arm, "foot_r", 16.0 * kb_r, 0.0, 0.0)
 
-        # Two quick glances: left (toward door) and right (across aisle)
-        gl_l = bell(t, 1.0, 2.5, 0.35)
-        gl_r = bell(t, 5.2, 6.9, 0.35)
-        apply_fidget_dict(arm, "head_left", 0.9 * gl_l)
-        apply_fidget_dict(arm, "head_right", 0.9 * gl_r)
+        # Two quick glances (>= 25 deg head turn): left (toward door) and right (across aisle)
+        gl_l = bell(t, 1.0, 2.5, 0.32)
+        gl_r = bell(t, 5.2, 6.9, 0.32)
+        apply_fidget_dict(arm, "head_left", 1.0 * gl_l)
+        apply_fidget_dict(arm, "head_right", 1.0 * gl_r)
 
-        # Right hand to reserve strap and back (kept slightly outward so hand clears reserve)
-        hs = bell(t, 2.2, 4.3, 0.5)
-        apply_fidget_dict(arm, "hand_to_strap", 0.55 * hs)
+        # Right hand lands on reserve strap and stays a moment
+        hs = bell(t, 2.1, 4.5, 0.50)
+        apply_fidget_dict(arm, "hand_to_strap", 0.90 * hs)
         if hs > 0:
-            add_bone_delta(arm, "upperarm_r", 0.0, 0.0, 6.0 * hs, order="ZXY")
+            add_bone_delta(arm, "upperarm_r", 0.0, 0.0, 4.0 * hs, order="ZXY")
 
         rots, ploc = capture_pose(arm)
         idle_frames.append((i, rots, ploc))
@@ -433,35 +450,33 @@ def main():
     idle_start_pose = (idle_frames[0][1], idle_frames[0][2])
 
     # --- Precompute standing_hooked start pose (used at end of move_hook_up & in idle_hooked) ---
-    make_standing_hooked_pose(arm, bone_order, idle_loop_samples[0][0], idle_loop_samples[0][1], right_arm_hooked=True)
+    make_standing_pose_base(arm, bone_order, idle_loop_samples[0][0], stand_arm_pos, right_arm_hooked=True)
     hooked_start_pose = capture_pose(arm)
 
     # Precompute standing unhooked pose (end of move_stand_up / start of move_hook_up)
-    apply_armature_space_pose(
-        arm, bone_order, idle_loop_samples[0][0],
-        mathutils.Vector((0.0, idle_loop_samples[0][1].y, idle_loop_samples[0][1].z * PELVIS_SCALE + SEAT_Z_OFFSET + 0.035))
-    )
-    add_bone_delta(arm, "thigh_l", -6.0, 0.0, -3.0)
-    add_bone_delta(arm, "calf_l", 10.0, 0.0, 1.0)
-    add_bone_delta(arm, "foot_l", -4.0, 0.0, 0.0)
-    add_bone_delta(arm, "thigh_r", -6.0, 0.0, 3.0)
-    add_bone_delta(arm, "calf_r", 10.0, 0.0, -1.0)
-    add_bone_delta(arm, "foot_r", -4.0, 0.0, 0.0)
+    make_standing_pose_base(arm, bone_order, idle_loop_samples[0][0], stand_arm_pos, right_arm_hooked=False)
     stand_unhooked_pose = capture_pose(arm)
 
     # --- Clip 2: move_stand_up (2.5 s, 75 frames, from: idle_nervous) ---
-    # Ends 0.45 m into aisle (-Y in Blender, which is forward), turned -90 deg around Z to face aft.
+    # Ends 0.45 m into aisle (-Y in Blender, which is forward -> endOffset [0.45, 0]),
+    # turned +90 deg around Z (+pi/2) to face aft (toward the jump door).
     END_OFFSET_Y = -0.45
-    END_YAW_RAD = -math.pi / 2.0
+    END_YAW_RAD = math.pi / 2.0
     stand_frames = []
+    # Compute UAL exit total Y change so we can smoothly add the remainder to hit END_OFFSET_Y
+    ual_exit_y0 = (sit_exit_samples[0][1].y - ual_rest_pelvis.y) * PELVIS_SCALE
+    ual_exit_y1 = (sit_exit_samples[-1][1].y - ual_rest_pelvis.y) * PELVIS_SCALE
+    ual_exit_dy = ual_exit_y1 - ual_exit_y0
+    extra_y = END_OFFSET_Y - ual_exit_dy
     for i in range(n_stand + 1):
         u = i / n_stand
         ual_rot, ual_ppos = sit_exit_samples[i]
-        # Advance pelvis forward into aisle and lift from seat to standing
+        dp = (ual_ppos - ual_rest_pelvis) * PELVIS_SCALE
+        # Advance pelvis from seated (0, 0, sit_z) to (0, END_OFFSET_Y, stand_z)
         ppos = mathutils.Vector((
-            ual_ppos.x,
-            ual_ppos.y + END_OFFSET_Y * smoothstep((u - 0.35) / 0.65),
-            ual_ppos.z * PELVIS_SCALE + SEAT_Z_OFFSET,
+            (w7_rest_pelvis.x + dp.x) * (1.0 - smoothstep((u - 0.70) / 0.30)),
+            w7_rest_pelvis.y + dp.y + sit_y_shift + extra_y * smoothstep((u - 0.25) / 0.75),
+            w7_rest_pelvis.z + dp.z - 0.015 + 0.033 * smoothstep((u - 0.35) / 0.65),
         ))
         apply_armature_space_pose(arm, bone_order, ual_rot, ppos)
         # Reduce forward lean in mid-stand so chest reserve clears thighs and gasmask
@@ -484,7 +499,7 @@ def main():
             cur = capture_pose(arm)
             blend_poses(arm, idle_start_pose, cur, smoothstep(u / 0.15))
 
-        # Turn pelvis/body -90 deg around WORLD Z to face aft in final 35% of clip
+        # Turn pelvis/body +90 deg around WORLD Z to face aft in final 35% of clip
         turn_k = smoothstep((u - 0.62) / 0.38)
         if turn_k > 0.0:
             pb_p = arm.pose.bones["pelvis"]
@@ -493,7 +508,7 @@ def main():
             rot_local = rest_p.inverted() @ rot_world_z @ rest_p
             pb_p.rotation_quaternion = rot_local @ pb_p.rotation_quaternion
 
-        # Blend end (0.78..1.0) into rotated stand_unhooked_pose
+        # Blend end (0.78..1.0) into rotated stand_unhooked_pose at stand_arm_pos + (0, END_OFFSET_Y, 0)
         if u > 0.78:
             cur = capture_pose(arm)
             pb_p = arm.pose.bones["pelvis"]
@@ -501,20 +516,16 @@ def main():
             rot_z_full = rest_p.inverted() @ mathutils.Quaternion((0.0, 0.0, 1.0), END_YAW_RAD) @ rest_p
             end_rots = dict(stand_unhooked_pose[0])
             end_rots["pelvis"] = rot_z_full @ end_rots["pelvis"]
-            end_loc = mathutils.Vector((
-                stand_unhooked_pose[1].x,
-                stand_unhooked_pose[1].y + END_OFFSET_Y,
-                stand_unhooked_pose[1].z,
-            ))
+            end_arm_pos = stand_arm_pos + mathutils.Vector((0.0, END_OFFSET_Y, 0.0))
+            end_loc = pb_p.bone.matrix_local.to_3x3().inverted() @ (end_arm_pos - pb_p.bone.head_local)
             blend_poses(arm, cur, (end_rots, end_loc), smoothstep((u - 0.78) / 0.22))
 
         rots, ploc = capture_pose(arm)
         stand_frames.append((i, rots, ploc))
 
     # --- Clip 3: move_hook_up (1.8 s, 54 frames) ---
-    # Standing: right arm reaches up to anchor cable (1.74 m above floor = 1.26 m above seat origin),
+    # Standing at origin: right arm reaches up to anchor cable (1.74 m above floor = 1.26 m above seat origin),
     # clips on, then comes down to shoulder height holding static line (standing_hooked).
-    # Build overhead reach target pose using armature-space bone aiming (+Y along bone)
     blend_poses(arm, stand_unhooked_pose, stand_unhooked_pose, 1.0)
     arm.pose.bones["clavicle_r"].rotation_quaternion = mathutils.Euler((math.radians(8), 0, math.radians(-30)), "XYZ").to_quaternion()
     bpy.context.view_layer.update()
@@ -543,18 +554,18 @@ def main():
     bpy.context.view_layer.update()
     mid_reach_pose = capture_pose(arm)
 
-    # Overhead reach target pose (hand_r at ~1.74 m above floor, forward of helmet)
+    # Overhead reach target pose (hand_r at ~1.74 m above -0.48 m floor = z ~ 1.26 m)
     blend_poses(arm, stand_unhooked_pose, stand_unhooked_pose, 1.0)
-    arm.pose.bones["clavicle_r"].rotation_quaternion = mathutils.Euler((math.radians(8), 0, math.radians(-28)), "XYZ").to_quaternion()
+    arm.pose.bones["clavicle_r"].rotation_quaternion = mathutils.Euler((math.radians(6), 0, math.radians(-24)), "XYZ").to_quaternion()
     bpy.context.view_layer.update()
-    aim_bone_armature("upperarm_r", (-0.36, -0.78, 0.51))
-    aim_bone_armature("lowerarm_r", (-0.18, -0.62, 0.76))
+    aim_bone_armature("upperarm_r", (-0.42, -0.78, 0.46))
+    aim_bone_armature("lowerarm_r", (-0.22, -0.74, 0.64))
     arm.pose.bones["hand_r"].rotation_quaternion = mathutils.Euler((math.radians(-10), 0, 0), "XYZ").to_quaternion()
     add_bone_delta(arm, "neck_01", -2.0, 0.0, 0.0)
     for bn in ("clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"):
         arm.pose.bones[bn].rotation_quaternion = hooked_start_pose[0][bn]
     bpy.context.view_layer.update()
-    reach_z_above_floor = (arm.matrix_world @ arm.pose.bones["hand_r"].head).z - SEAT_Z_OFFSET
+    reach_z_above_floor = (arm.matrix_world @ arm.pose.bones["hand_r"].head).z - FLOOR_Z
     print(f"move_hook_up peak hand_r height above floor: {reach_z_above_floor:.3f} m")
     overhead_pose = capture_pose(arm)
 
@@ -578,19 +589,25 @@ def main():
         hook_frames.append((i, rots, ploc))
 
     # --- Clip 4: idle_hooked (5.0 s, 150 frames, loop) ---
+    # Feet stay planted (<= 1 cm); weight shifts come from hips, knees, and spine.
     hooked_frames = []
     for i in range(n_hooked_idle + 1):
         t = i / FPS
-        u = 0.5 - 0.5 * math.cos(2.0 * math.pi * (i / n_hooked_idle) * 2.0)
-        idx = int(round(u * n_hooked_idle))
-        ual_rot, ual_ppos = idle_loop_samples[idx]
-        make_standing_hooked_pose(arm, bone_order, ual_rot, ual_ppos, right_arm_hooked=True)
+        make_standing_pose_base(arm, bone_order, idle_loop_samples[0][0], stand_arm_pos, right_arm_hooked=True)
 
-        # Gentle plane sway & weight shift
+        # Gentle plane sway & weight shift in hips/knees/spine without sliding feet
         sway = math.sin(2.0 * math.pi * t / 5.0)
-        add_bone_delta(arm, "pelvis", 0.0, 2.5 * sway, 1.5 * sway)
-        add_bone_delta(arm, "spine_01", 0.0, -1.5 * sway, -1.0 * sway)
-        arm.pose.bones["pelvis"].location.x += 0.018 * sway
+        dip = 0.5 - 0.5 * math.cos(4.0 * math.pi * t / 5.0)
+        add_bone_delta(arm, "pelvis", 1.2 * dip, 1.5 * sway, 1.2 * sway)
+        add_bone_delta(arm, "spine_01", -0.8 * dip, -1.2 * sway, -1.0 * sway)
+        add_bone_delta(arm, "spine_02", 0.0, -0.8 * sway, -0.6 * sway)
+        # Subtle knee flex absorb so feet stay planted
+        add_bone_delta(arm, "thigh_l", -1.5 * dip, 0.0, 0.0)
+        add_bone_delta(arm, "calf_l", 2.5 * dip, 0.0, 0.0)
+        add_bone_delta(arm, "foot_l", -1.0 * dip, 0.0, 0.0)
+        add_bone_delta(arm, "thigh_r", -1.5 * dip, 0.0, 0.0)
+        add_bone_delta(arm, "calf_r", 2.5 * dip, 0.0, 0.0)
+        add_bone_delta(arm, "foot_r", -1.0 * dip, 0.0, 0.0)
 
         # Free (left) hand touches/adjusts reserve once around t=1.6..3.4
         res_t = bell(t, 1.6, 3.4, 0.45)
