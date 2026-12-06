@@ -7,6 +7,10 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **C1 review desk (session 20, 5 Dec ~22:00).** **SCOUT-003 merged** (report only): free UAL packs = 43 clips each,
+  best stand-up `Sitting_Exit`, idle `Sitting_Idle_Loop` (near frozen), bone names match but rest angles/proportions
+  differ; no CMU/Mixamo. **NEON-044 brief updated** with those findings (retarget from rest, pelvis ×1.035, download
+  steps) → **044 can start now.** Next: NEON-043 (pushed, Scout QA-002 pushed) → review; then 045, then 044.
 - **CREW PLAN DECIDED (strategy chat, session 19, 5 Dec ~19:45). See "Crew plan" below (replaces the tier-4 plan).**
   Men become skinned meshes (dressed body on a skeleton) moved by clips: Quaternius Universal Animation Library
   (CC0, same skeleton) as the mocap base, Neon-scripted cabin moves, code layer for sway/flinch/look-up. Stage **C1
@@ -258,8 +262,9 @@ Moving between poses needs a skeleton.
   **additive layers** (a small movement added on top of whatever is playing, e.g. a glance on top of an idle).
   Clips come from three places:
   1. **Mocap base (motion capture = real people recorded):** Quaternius **Universal Animation Library 1 + 2**,
-     CC0, built for the *same* Universal Base Characters skeleton, so no retargeting (copying motion between
-     different skeletons). 120 + 130 clips incl. sitting, idles, walks. Scout confirms what's usable (SCOUT-003).
+     CC0, built for the *same* Universal Base Characters skeleton (same bone names). **SCOUT-003: the free packs
+     have 43 clips each** (not 120/130), proportions and rest angles differ (copy changes from rest, pelvis ×1.035).
+     Usable: sit idle, sit→stand, stand idle, reach, flinch. No nervous/sleep/pray clips: those are scripted layers.
   2. **Scripted in Blender by Neon:** cabin-specific moves no library has (hands on reserve straps, prayer, chocolate
      bite, hook-up reach to a 1.74 m cable), built as keyframes from our pose library (`w7_poses.py`) or as layers on
      a mocap base.
@@ -683,6 +688,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | NEON-015 shadows + beams | Neon | 2 (015, 015b) | none; Claude diagnosed for 015c | 015b merged 5 Dec as foundation; patches on men + beams still missing → 015c (last round) |
 | NEON-015c window light + beams | Neon | 1 | none | merged 5 Dec; beams yes, window shapes no (line closed) |
+| SCOUT-003 animation sources | Claude (John ran it as Scout's brief) | 1 | none; branch predated the cast commit, only the report taken | merged 5 Dec (crew C1); clear, evidence-backed; key finding: 43 clips/pack, rest angles differ → NEON-044 brief updated |
 | QA-001 full ride | Scout | 1 | Claude kept 6 shots, triaged faults | merged 5 Dec; useful; 2 of 11 were false |
 | SCOUT-001 kit dossier | Scout | 1 | Claude: removed 1 modern photo labelled 1944, fixed jump-suit fabric (poplin, not HBT), marked helmet stencil unverified | merged 5 Dec; solid, on time |
 | NEON-020 Blender proof | Neon | 1 | none | merged 5 Dec (strategy chat); pipeline works end to end; used the *superhero* male base, hands float |

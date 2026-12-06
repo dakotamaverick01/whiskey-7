@@ -9,10 +9,28 @@ The mock-up John approves before we build the stick: one man who sits nervously,
 under 40 kg of kit, and hooks his static line to the cable, all smooth, no snaps, moving like a real person. Pack of
 3 clips (+ one short hold loop) and the checker every later clip pack will use.
 
+## What SCOUT-003 found (merged; this overrides anything above or below that disagrees)
+- Free Standard packs have **43 clips each**, not 120/130. There's no nervous, sleeping, praying or turn clip. So
+  `idle_nervous` = `Sitting_Idle_Loop` (UAL1, nearly frozen) **plus our own layers**; that's expected, not a failure.
+- Base clips to use: `Sitting_Idle_Loop` (UAL1), `Sitting_Exit` (UAL1, 1.03 s: slow it to 2.0–2.8 s and **reduce the
+  forward lean** so the chest reserve doesn't hit the thighs), `Idle_Loop` (UAL1, the stand it ends in), hook-up from
+  `Interact` (UAL1) or `Yes` (UAL2) raised to the 1.74 m cable. Take the files **without** `_RM`.
+- Same 65 bone names and parents, but **different proportions and rest angles** (pelvis height 0.917 vs our 0.949;
+  rest differs up to 17° at `neck_01`, 14° `spine_03`, 12° clavicles). So:
+  1. Keep rotations + pelvis location only; drop all other location and every scale track.
+  2. Scale pelvis location by 0.949 / 0.917 ≈ 1.035.
+  3. **Copy each bone's change from the UAL rest pose, not its raw angle**, so our neck and shoulders don't tilt 12–17°
+     wrong. Render a strip of the raw copy next to the rest-relative copy for one frame of `Sitting_Idle_Loop`, save it
+     as `review/NEON-044/retarget-compare.jpg`, and say which one you used.
+- **No CMU, no Mixamo** (AGENTS.md rule 6: CC0/CC-BY only).
+
 ## Your task
-1. **Sources:** download the Quaternius Universal Animation Library Standard GLBs from the links in
-   `reference/animation-sources.md` into `tools/blender/sources/quaternius-anim/` (only the GLB(s) you use + the
-   licence file; each file ≤ 25 MB), one credit line per pack in `assets/CREDITS.md`.
+1. **Sources:** itch.io gives only short-lived links: open https://quaternius.itch.io/universal-animation-library
+   (and `-2` if you use `Yes`), "Download Now" → "No thanks, just take me to the downloads" → the Standard zip. Take
+   `Unreal-Godot/UAL1_Standard.glb` (and `UAL2_Standard.glb` only if used), check the SHA-256 against
+   `reference/animation-sources.md`, and put them in `tools/blender/sources/quaternius-anim/` with the licence renamed
+   `License_UAL1.txt` / `License_UAL2.txt`. One credit line per pack in `assets/CREDITS.md`. **If you can't download,
+   stop and say so in your notes** (John drops the zip into the repo folder); don't substitute another source.
 2. **`tools/blender/anim_pack1.py`** writes `assets/men/anims/pack1.glb` + its lines in `assets/men/anims/clips.json`:
    - `idle_nervous` (loop, 8–10 s): seated, weight on the seat, back against the pack. Knees bounce in a broken
      rhythm (not a metronome), right hand goes to the reserve strap and back, two quick glances (one to the door, one
