@@ -4,6 +4,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { createLabUI, createMenReadout } from './anim-lab-ui.js';
 
+import { MAT_RIM, RIM_LOOKS, makeTrooperSkinMaterial, updateRimColor } from './trooper-rim.js';
+export { MAT_RIM, RIM_LOOKS, makeTrooperSkinMaterial, updateRimColor };
+
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const FALLBACK_RIG = 'tools/blender/sources/quaternius/Superhero_Male_FullBody.gltf';
 const CLIPS_JSON = 'assets/men/anims/clips.json';
@@ -11,8 +14,6 @@ const VALID_FACES = new Set(['clean', 'full', 'streak']);
 const XFADE = 0.35;
 
 const MAT_TONE = [[.46,.5,.52],[.58,.62,.66],[.76,.82,.84],[1.35,1.48,1.48],[.5,.58,.58],[.58,.64,.7],[.16,.2,.22],[2.2,2.3,2.3],[.55,.62,.68],[.38,.38,.38]];
-const MAT_RIM = [.3,.68,.48,.96,.74,.14,.01,1.2,.25,.48];
-const RIM_LOOKS = { a: new THREE.Color(0xe8b272), b: new THREE.Color(0xe83820), c: new THREE.Color(0x8ab4ea) };
 
 function makeLoader() {
   const draco = new DRACOLoader();
@@ -20,35 +21,6 @@ function makeLoader() {
   const loader = new GLTFLoader();
   loader.setDRACOLoader(draco);
   return { loader, dispose: () => draco.dispose() };
-}
-
-export function makeTrooperSkinMaterial(ctx) {
-  const rimUniforms = {
-    uRimColor: { value: (RIM_LOOKS[ctx.lighting?.look] || RIM_LOOKS.a).clone() },
-    uRimStrength: { value: 0.19 },
-  };
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uRimColor = rimUniforms.uRimColor;
-    shader.uniforms.uRimStrength = rimUniforms.uRimStrength;
-    shader.vertexShader = 'attribute float aRimWeight;\nvarying float vRimWeight;\nvarying float vObjNy;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRimWeight = aRimWeight;\n  vObjNy = objectNormal.y;');
-    shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRimStrength;\nvarying float vRimWeight;\nvarying float vObjNy;\n' +
-      shader.fragmentShader.replace('#include <opaque_fragment>', `
-        float w7NdV = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-        float w7Fres = pow(1.0 - w7NdV, 3.5);
-        float w7Up = 0.52 + 0.48 * smoothstep(-0.35, 0.45, vObjNy);
-        outgoingLight += uRimColor * (w7Fres * w7Up * max(0.0, vRimWeight - 0.02) * uRimStrength);
-        #include <opaque_fragment>`);
-  };
-  material.customProgramCacheKey = () => 'w7-trooper-skin-v1';
-  return { material, rimUniforms };
-}
-
-export function updateRimColor(rimUniforms, ctx, dt, story = false) {
-  const target = RIM_LOOKS[ctx.lighting?.look] || RIM_LOOKS.a;
-  if (!ctx.started || dt <= 0) rimUniforms.uRimColor.value.copy(target);
-  else rimUniforms.uRimColor.value.lerp(target, 1 - Math.exp(-dt * (story ? 0.45 : 4.0)));
 }
 
 function applyPalette(geo, isTestRig) {
