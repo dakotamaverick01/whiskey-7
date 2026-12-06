@@ -14,7 +14,11 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   for ~1.5 s, heads up 2–5 s after red then down; men hide when `stick-moves` stands them (C3 replaces the stand-ins).
   Seen, not 046's: thin bright lines on face edges (rim light on the rig, same in `crowd=19`) → C4 list.
   **John to test:** `?story&t=130&crew&ridetest&v=1206-1215` on the warm phone (ship gate: 60 cruise, clean 30 locked).
-  **Still running:** NEON-044b (not pushed at 12:15), SCOUT-004. Next: "Neon pushed 044b" → QA-002 if pushed,
+  **12:30: SCOUT-004 merged** (`reference/motion-notes.md`, used by the clip-pack briefs). QA-002 for 046: READY.
+  **NEON-044b trouble (seen on John's screen):** that chat runs on **Gemini 4 Hydrogen**, not Neon, and the Mac has
+  **no Node**, so it stopped at clip_probe/check.mjs and asked; it's installing Node with Homebrew (John approved).
+  Its own claims: pelvis fixed in armature space, root unkeyed, stand-up turns +90° to face aft, hand_r 1.786 m.
+  Claude verifies all of it here with `clip_probe.mjs` regardless. Rule: Neon briefs = pick Gemini 4 Neon. Next: "Neon pushed 044b" → QA-002 if pushed,
   `clip_probe.mjs`, merge or fix brief; after merge: shared retarget helper, then 3 clip-pack briefs.
 - **C1 review desk (session 21, 6 Dec ~00:15). NEON-044 NOT merged → fix round NEON-044b (same branch).**
   Clip shapes are good (anticipation, reduced lean, reach), but **pelvis location is wrong in every clip**, measured
@@ -674,6 +678,8 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| SCOUT-004 motion notes | Scout | 1 | none (report only; all 19 behaviours, 14 base clips all real UAL names, real sources) | merged 6 Dec 12:30; `reference/motion-notes.md` feeds the C2b clip-pack briefs |
+| QA-002 for NEON-046 | Scout | 1 | none | pushed after the merge; READY, agrees with Claude; adds: placeholder head-turn clip shows a raised arm until clips land |
 | NEON-046 crew runtime (`?crew`) | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; Neon had no node, check.mjs re-run by Claude = PASS; jump light read from lamp colours since `ctx.lighting` doesn't expose it; face-edge rim lines are the rig's, same in `crowd=19` → C4) | merged 6 Dec (C2a code); +30 draws cruise, 0.3–0.7 ms JS headless; probe: all 19 flinch on a bump, look up ~2–5 s after red, back down |
 | NEON-044 first clips + anim_check | Neon | 1 | none (Claude built `tools/clip_probe.mjs` to measure in game) | 6 Dec: not merged; pelvis wrong in every clip (float 77 cm, pop 75 cm) → 044b |
 | NEON-025 assembler + mock-up man | Neon | 1 so far | none | 5 Dec: not merged; floating kit, unreadable in cabin → 025b |
