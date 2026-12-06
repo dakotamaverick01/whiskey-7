@@ -12,6 +12,7 @@ import { initSlDebug } from './core/sldebug.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
+import * as staticLines from './scene/static-lines.js';
 import * as shadows from './scene/shadows.js';
 import * as beams from './scene/beams.js';
 import * as outside from './scene/outside.js';
@@ -22,13 +23,13 @@ import * as sound from './scene/sound.js';
 import * as director from './scene/director.js';
 
 // Scene modules, in the order they are created. Add new parts here.
-const SCENE_MODULES = [cabin, lighting, stick, shadows, beams, outside, outsideLand, flak, motion, sound, director];
+const SCENE_MODULES = [cabin, lighting, stick, staticLines, shadows, beams, outside, outsideLand, flak, motion, sound, director];
 // Phone fps tests: ?off=beams,flak,shadows skips those parts (nothing else reads them).
 const OFF = new Set((new URLSearchParams(location.search).get('off') || '').split(','));
 const SKIPPABLE = { beams, flak, shadows };
 
 const ctx = createRenderer(document.getElementById('app'));
-const MODULE_NAMES = ['cabin', 'lighting', 'stick', 'shadows', 'beams', 'outside', 'outside-land', 'flak', 'motion', 'sound', 'director'];
+const MODULE_NAMES = ['cabin', 'lighting', 'stick', 'static-lines', 'shadows', 'beams', 'outside', 'outside-land', 'flak', 'motion', 'sound', 'director'];
 const kept = SCENE_MODULES
   .map((m, i) => [m, MODULE_NAMES[i]])
   .filter(([m]) => !Object.entries(SKIPPABLE).some(([k, v]) => v === m && OFF.has(k)));
@@ -36,7 +37,7 @@ const modules = kept.map(([m]) => m.create(ctx));
 const names = kept.map(([, n]) => n);
 // Optional test modules (Crew plan C1): loaded only when their flag is in the address, so helpers can build them
 // without touching this file, and a missing file never breaks the ride. ?animlab = Clip lab, &crowd=N = crowd test.
-const OPTIONAL = [['animlab', 'anim-lab', './scene/anim-lab.js'], ['crowd', 'crowd-test', './scene/crowd-test.js'], ['crew', 'crew', './scene/crew.js']];
+const OPTIONAL = [['animlab', 'anim-lab', './scene/anim-lab.js'], ['crowd', 'crowd-test', './scene/crowd-test.js'], ['crew', 'crew', './scene/crew.js'], ['props', 'crew-props', './scene/crew-props.js']];
 for (const [flag, name, file] of OPTIONAL) {
   if (!new URLSearchParams(location.search).has(flag)) continue;
   import(file).then((m) => { modules.push(m.create(ctx)); names.push(name); })
