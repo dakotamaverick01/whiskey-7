@@ -27,24 +27,29 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 import w7_poses  # noqa: E402
+import rig_export  # noqa: E402
 
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 DEFAULT_SRC = os.path.join(SCRIPT_DIR, "sources", "quaternius", "Superhero_Male_FullBody.gltf")
 DEFAULT_PARTS = os.path.join(REPO_ROOT, "assets", "men", "parts")
 DEFAULT_OUT = os.path.join(REPO_ROOT, "assets", "men", "trooper_mock.glb")
+DEFAULT_RIG_DIR = os.path.join(REPO_ROOT, "assets", "men", "rig")
 DEFAULT_REVIEW = os.path.join(REPO_ROOT, "review", "NEON-025b")
+DEFAULT_RIG_REVIEW = os.path.join(REPO_ROOT, "review", "NEON-043")
+ALL_FACE_BODIES = ("body_clean.glb", "body_full.glb", "body_streak.glb")
 
 TRI_BUDGET = 18000
 
 # Pose-bone slimming table: {bone_name: (sx, sy, sz)}.
-# Bone local Y is length; X and Z are cross-section thickness (except clavicles where Y is shoulder width).
+# Bone local Y is ALWAYS bone length; X and Z are cross-section width and depth.
+# Never scale bone length (sy = 1.00 everywhere) so clips made on the unslimmed skeleton fit.
 # Applied with inherit_scale='NONE' on all bones so height (~1.78 m), head and hands stay natural.
 SLIM = {
     "spine_02": (0.94, 1.00, 0.96),
     "spine_03": (0.90, 1.00, 0.94),
     "neck_01": (0.90, 1.00, 0.90),
-    "clavicle_l": (0.94, 0.88, 0.94),
-    "clavicle_r": (0.94, 0.88, 0.94),
+    "clavicle_l": (0.94, 1.00, 0.94),
+    "clavicle_r": (0.94, 1.00, 0.94),
     "upperarm_l": (0.85, 1.00, 0.85),
     "upperarm_r": (0.85, 1.00, 0.85),
     "lowerarm_l": (0.85, 1.00, 0.85),
@@ -77,8 +82,10 @@ def parse_args():
     ap.add_argument("--parts", default=DEFAULT_PARTS, help="Parts directory.")
     ap.add_argument("--body", default="body_streak.glb", help="Body GLB filename in parts dir.")
     ap.add_argument("--pose", default="seated_b", help="Export pose name from w7_poses.py.")
-    ap.add_argument("--out", default=DEFAULT_OUT, help="Output GLB path.")
-    ap.add_argument("--review", default=DEFAULT_REVIEW, help="Output review JPG folder.")
+    ap.add_argument("--out", default=None, help="Output GLB path (or directory with --rig --all-faces).")
+    ap.add_argument("--review", default=None, help="Output review JPG folder.")
+    ap.add_argument("--rig", action="store_true", help="Export skinned rig GLB (w7_rig + man_near + man_far).")
+    ap.add_argument("--all-faces", action="store_true", help="With --rig, build clean, full and streak in one run.")
     ap.add_argument("--no-render", action="store_true", help="Skip preview renders.")
     return ap.parse_args(args)
 
@@ -535,16 +542,20 @@ def bake_merge_and_export(arm, ref_body, part_objs, out_glb):
     return man, tris
 
 
-def main():
-    t0 = time.time()
-    args = parse_args()
+def _face_name_from_body(body_filename):
+    stem = os.path.splitext(os.path.basename(body_filename))[0]
+    if stem.startswith("body_"):
+        return stem[len("body_") :]
+    return stem
 
+
+def _assemble_one(args, body_file):
     arm, ref_body = import_base_rig(args.src)
     ref_body.hide_render = True
     ref_body.hide_viewport = True
 
     part_files = [
-        args.body,
+        body_file,
         "helmet.glb",
         "chutes.glb",
         "harness.glb",
@@ -558,7 +569,7 @@ def main():
     palette_mats = build_palette_materials()
     unify_materials(part_objs, palette_mats)
 
-    print("\n--- Part triangle counts ---")
+    print(f"\n--- Part triangle counts ({body_file}) ---")
     total_tris = 0
     for o in part_objs:
         t = sum(max(0, len(p.vertices) - 2) for p in o.data.polygons)
@@ -567,6 +578,47 @@ def main():
     print(f"  {'TOTAL':39s} tris={total_tris:5d}")
 
     skin_objs, rigid_objs = bind_parts(arm, ref_body, part_objs)
+    return arm, ref_body, part_objs, skin_objs, rigid_objs
+
+
+def main():
+    t0 = time.time()
+    args = parse_args()
+
+    if args.rig:
+        review_dir = args.review or DEFAULT_RIG_REVIEW
+        bodies = list(ALL_FACE_BODIES) if args.all_faces else [args.body]
+        for idx, body_file in enumerate(bodies):
+            face = _face_name_from_body(body_file)
+            if args.out and not args.all_faces:
+                out_glb = args.out
+            else:
+                out_dir = args.out if (args.out and args.all_faces) else DEFAULT_RIG_DIR
+                out_glb = os.path.join(out_dir, f"trooper_{face}.glb")
+            arm, ref_body, part_objs, skin_objs, rigid_objs = _assemble_one(args, body_file)
+            # Render the studio review shots once (on body_streak if --all-faces, else on the single face).
+            render_this = (not args.no_render) and (not args.all_faces or face == "streak")
+            rig_export.build_and_export_rig(
+                arm=arm,
+                ref_body=ref_body,
+                part_objs=part_objs,
+                skin_objs=skin_objs,
+                rigid_objs=rigid_objs,
+                slim_table=SLIM,
+                palette_dict=PALETTE,
+                hex_to_rgba_fn=hex_to_rgba,
+                out_glb=out_glb,
+                review_dir=review_dir,
+                setup_studio_fn=setup_studio,
+                render_view_fn=render_view,
+                do_render=render_this,
+            )
+        print(f"\nAll rig exports done in {time.time() - t0:.2f}s")
+        return
+
+    out_glb = args.out or DEFAULT_OUT
+    review_dir = args.review or DEFAULT_REVIEW
+    arm, ref_body, part_objs, skin_objs, rigid_objs = _assemble_one(args, args.body)
     body_objs = [o for o in skin_objs if o.name in ("BodySkin", "M1942_JumpSuit", "Corcoran_Boots")]
 
     # 1. Rest pose + SLIM: main pack thickness, overlap & gap checks + 3 renders.
@@ -584,9 +636,9 @@ def main():
     cam = None
     if not args.no_render:
         cam = setup_studio()
-        render_view(cam, (1.65, -2.90, 1.12), (0.0, 0.0, 0.92), os.path.join(args.review, "rest-front34.jpg"))
-        render_view(cam, (3.15, -0.08, 1.05), (0.0, 0.0, 0.92), os.path.join(args.review, "rest-side.jpg"))
-        render_view(cam, (0.60, 3.15, 1.08), (0.0, 0.0, 0.92), os.path.join(args.review, "rest-back.jpg"))
+        render_view(cam, (1.65, -2.90, 1.12), (0.0, 0.0, 0.92), os.path.join(review_dir, "rest-front34.jpg"))
+        render_view(cam, (3.15, -0.08, 1.05), (0.0, 0.0, 0.92), os.path.join(review_dir, "rest-side.jpg"))
+        render_view(cam, (0.60, 3.15, 1.08), (0.0, 0.0, 0.92), os.path.join(review_dir, "rest-back.jpg"))
 
     # 2. Seated A + SLIM: overlap & gap checks + seated side & front 3/4 renders.
     w7_poses.apply_pose(arm, "seated_a", weight=1.0)
@@ -607,8 +659,8 @@ def main():
         seat_obj.scale = (0.56, 0.44, 0.04)
         seat_obj.data.materials.append(seat_mat)
 
-        render_view(cam, (2.25, -0.35, seat_z + 0.30), (0.0, -0.10, seat_z + 0.20), os.path.join(args.review, "seated-side.jpg"))
-        render_view(cam, (1.55, -2.05, seat_z + 0.45), (0.0, -0.10, seat_z + 0.22), os.path.join(args.review, "seated-front34.jpg"))
+        render_view(cam, (2.25, -0.35, seat_z + 0.30), (0.0, -0.10, seat_z + 0.20), os.path.join(review_dir, "seated-side.jpg"))
+        render_view(cam, (1.55, -2.05, seat_z + 0.45), (0.0, -0.10, seat_z + 0.22), os.path.join(review_dir, "seated-front34.jpg"))
         bpy.data.objects.remove(seat_obj, do_unlink=True)
         bpy.data.materials.remove(seat_mat)
 
@@ -619,7 +671,7 @@ def main():
         check_overlaps(f"{args.pose} + SLIM", body_objs, rigid_objs)
         check_gaps(f"{args.pose} + SLIM", body_objs, rigid_objs)
 
-    bake_merge_and_export(arm, ref_body, part_objs, args.out)
+    bake_merge_and_export(arm, ref_body, part_objs, out_glb)
     print(f"Done in {time.time() - t0:.2f}s")
 
 
