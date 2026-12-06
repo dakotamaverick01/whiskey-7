@@ -337,6 +337,36 @@ Claude's review, John's warm `?ridetest` decides (bump `BUILD`). Over budget →
   shuffle, door turn and exit, jumpmaster in the door; root motion handed to `stick-moves.js`. *Done when* there is
   no snap anywhere and red/green stay a clean locked 30.
 - **C4 — Finish.** NEON-026 surfaces/face camo, jiggle on loose kit, John's polish list. Then ship.
+### Cast: who does what (draft 5 Dec 19:55, John to edit; feeds the C2 schedule)
+Seats run front (nearest you, you're the 20th man) to back (door). **Port = the door side.** Men near the front are
+the ones you see up close, so the strongest characters sit there. Behaviour sources: `reference/kit-dossier.md`
+("What nervous men did": men perched on the seat edge, forearms on the reserve, dozed slumped on the reserve from the
+pills, re-checked straps, prayed with rosaries, some were airsick). Faces spread evenly: clean / full / streak.
+**Everyone:** flinches at heavy flak bumps (sleepers wake at the first big one and stay awake), looks up at the red
+light, breathes and sways with the plane, nobody in step.
+| Seat | Main loop (idle) | His own one-offs | Face | Notes |
+| --- | --- | --- | --- | --- |
+| Port 1 | Nervous: knees bouncing, chewing gum | glances at the door, checks a buckle | streak | nearest you on the door side |
+| Port 2 | Praying: head down, rosary in his hands | crosses himself at the red light | clean | |
+| Port 3 | Eating: D-ration chocolate, bites, chews | leans over to say a word to Port 4 | full | chocolate bar prop |
+| Port 4 | Stoic: still, slow breathing | nods back to Port 3, adjusts his helmet | full | |
+| Port 5 | Asleep: slumped forward on his reserve | jolts awake at the first big flak burst | streak | the pills (dossier) |
+| Port 6 | Fidgeter: shifts, tugs his chin strap and harness | wipes his face | clean | |
+| Port 7 | Staring across at the windows (the flak) | glances back down at his boots | full | |
+| Port 8 | Nervous, queasy: hands on reserve, head low, swallowing | wipes his mouth | streak | airsick, shown subtly (no vomit) |
+| Port 9 | Stoic: the calm one | checks a buckle, looks at the jump lights | full | first trooper out |
+| Jumpmaster | Watches the door and the jump lights, looks down the stick | checks his watch, a word to Port 9 | streak | port seat by the door |
+| Starboard 1 | Fidgeter: pats pockets, checks his rifle case | glances at you | full | nearest you on the far side |
+| Starboard 2 | Stoic, chewing gum | a word with Starboard 3 | clean | talking pair |
+| Starboard 3 | Nervous: hand going to his reserve strap | nods back to Starboard 2 | streak | talking pair |
+| Starboard 4 | Praying: hands clasped on his reserve, head bowed | | full | |
+| Starboard 5 | Asleep: head back against the wall, mouth open | jolts awake at the first big flak burst | clean | the other sleep pose: keep whichever reads better |
+| Starboard 6 | Eating: chocolate, slower than Port 3 | offers a piece to Starboard 7 | streak | chocolate bar prop |
+| Starboard 7 | Fidgeter: helmet adjusts, shifts weight | wipes his face, takes the offered piece | full | |
+| Starboard 8 | Staring across at the windows | | clean | |
+| Starboard 9 | Nervous: knees bouncing | looks at the jump lights | full | |
+Counts: nervous 4 · fidgeter 3 · stoic 3 · praying 2 · eating 2 · asleep 2 · window 2 · jumpmaster 1. That's 8 loops
+and ~14 one-offs; the C2b clip packs are sized from this table.
 Scope guard: anything new goes to *Parked*; no new behaviours mid-stage.
 
 ## Status — updated 5 Dec 2026 (session 12)
