@@ -13,8 +13,8 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   **Claude's call, apply after NEON-053 merges (053 reads these as source of truth; don't move them under it):**
   `director.js` STAND UP 208→204, STAND IN THE DOOR 256→248 (16 s door hold); sound-off step 1.2→0.65 s;
   `stick-moves.js` PITCH 0.40→0.43, EXIT_EVERY 0.85→0.95. Jumpmaster: keep him in the door 248–264, decide exit
-  order after seeing 053. John can veto any of these. **Sound:** John opening a separate sound-planning chat
-  (sound was parked; planning only, building waits for the current crew stage).
+  order after seeing 053. John can veto any of these. **Sound:** planned 6 Dec (session 25), see *Parked*;
+  nothing starts until C4 is done.
 - **Session 24 (6 Dec ~14:45). PLANE-JOB BRIEFS ON MAIN. John on a plane, Mac shut → NEON-050/051/052 set to `waiting`.**
   Review page jobs: **NEON-053** C3 runtime (`crew-stick.js`, ≤ 4-line hook in `crew.js`, 1-line `man.c3` guard in
   `crew-schedule.js`; men rise from their own seats door-first, hook up, code shuffle, door; replaces hide-and-rebuild)
@@ -786,7 +786,35 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | Stand-in stick | Claude | – | – | done 4 Dec (pulled forward, not delegated) |
 
 ## Parked
-- Sound upgrade (a trailer is half sound): parked 5 Dec, John said visuals only for now.
+- **Sound plan (agreed 6 Dec, session 25; starts only after C4, nothing before, not even Scout).**
+  Bar: AAA trailer, phone-first, headphones-first mix with a "best with headphones" note at boarding,
+  checked on the iPhone speaker every stage (add 100–400 Hz engine content; today's 51 Hz drone is
+  inaudible on the speaker). Ends as you go out the door (the canopy stays with the stage 7 item below).
+  - **Picks:** hybrid sources (CC0 / CC-BY recordings for beds and one-shots, code layers for what
+    reacts: door distance, swerves, flak variety). Voices from an **AI voice service with invented
+    voices only** (no cloned or sound-alike real people); John generates them from a line sheet Claude
+    writes. The service's terms must allow public hosting of the files. Credit every file in
+    `assets/CREDITS.md`.
+  - **Sources:** Freesound (CC0 filter, free login needed), OpenGameArt CC0. Not Sonniss, Pixabay, BBC
+    or YouTube (their terms bar raw files in a public repo).
+  - **Phone budget / ship gate:** ≤ 4 MB audio download, ≤ 40 MB decoded, ≤ 12 overlapping sounds, no
+    3D (HRTF) panning, ≤ 2 fps lost in flak vs `&nosound`, plays on the silent switch, resumes after
+    lock or a call, all timing on the audio clock (not `setTimeout`).
+  - **Beats:** cold-open engine swell → cruise bed (engines beating, rattles, door roar by distance,
+    small human sounds) → cloud gusts and engine surges → flak (far: late low thuds; near: crack plus
+    shrapnel pings, shouts) → jumpmaster commands with ducking → stand up and hook-up foley → sound-off
+    #20 (you) toward the door → GO: boots, static lines slapping the hull, roar → silence on the end card.
+  - **Stages (each Neon job touches sound files only):**
+    - S0 Scout: SCOUT-A what it sounded like (accounts, exact commands, any bell); SCOUT-B CC0 shortlist
+      per sound (link, licence, length, loops cleanly?); SCOUT-C AI voice services' terms compared.
+    - S1 Neon: split `sound.js` into core / bed / fx, file loader with budgets, resume fix, `?soundlab`
+      (a button per sound plus a memory readout), the new cruise bed. *Done when* John approves cruise
+      on headphones and speaker.
+    - S2 Neon: near/far flak and hull hits, synced to the visible bursts.
+    - S3 John + Neon: AI voices (jumpmaster, sound-off), men's foley hooked to crew events.
+    - S4 Neon: door, exit, cold-open swell, final mix, ship gate.
+  - **Phone check each stage (~5 min):** headphones, speaker, silent switch on, lock/unlock, one flak
+    ride with the fps readout.
 - A cinematic camera mode (`?trailer`, cuts and dolly shots) for a real trailer video. Scope growth: decide after the Visual upgrade.
 - Parachute descent over Sainte-Mère-Église (possible stage 7 after shipping).
 - Tilt-the-phone-to-look option.
