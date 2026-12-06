@@ -1,9 +1,14 @@
 # NEON-055 — Stick variety in code: nineteen men, nineteen bodies (no more flagellants)
 
 **Model:** Gemini 4 Neon · **Branch:** `neon/055-stick-variety` (new, from the **latest** `main`) · Follow `AGENTS.md`.
-Code only, **no Blender** (remote is fine). **Waiting:** don't start until Claude sets this job to `todo`. It waits for
-John's answer to "which motion looked in unison" (review page note `feedback/c2b-sched`); Claude may trim the task
-list below to match. If `node` isn't available, say so in your notes and push anyway.
+Code only, **no Blender** (remote is fine). If `node` isn't available, say so in your notes and push anyway.
+
+## John's answer (`feedback/c2b-sched`, session 26) — this outranks anything below
+"They bob their heads and cringe **as the explosion goes off, not in response to it**. The look is great. They're
+**almost too active** … fidgety and moving too fast. Think about what this would have looked like. **Some would have
+been completely still**, some tapping their feet, smoking cigs, sleeping. Big picture they're all too fidgety. How do
+we make them look smooth for that AAA look?" So this pass is as much about **less** as about different:
+calmer, slower, fewer moves, with a few men who barely move at all.
 **Two pushes allowed**: push 1 = parts 1–2, push 2 = parts 3–5 and fixes.
 
 ## Goal
@@ -20,6 +25,13 @@ the same 0.42 s flinch for the same bump, and a look-up whose only variety is `f
 strongest suspect: every man follows the same plane roll with a 0.05–0.25 s lag, which reads as a chorus line.
 
 ## Your task
+0. **Calm everything down first (new, from John's note):** a per-man `energy` profile, seeded, Cast as a hint:
+   **~1 in 3 men `still`** (breath only, no sway beyond what the plane forces, no micro-life, one-offs off),
+   ~1 in 3 `calm`, the rest `restless` (at most 5 men in the whole stick). Scale all code-layer amplitudes by it
+   (still 0.3, calm 0.6, restless 1.0) and cut today's overall amplitudes by about a third. In `crew.js`, change the
+   **one line** that sets the idle `timeScale` (now `0.9 + rand() * 0.2`) to `0.72 + rand() * 0.16`. In
+   `crew-schedule.js`, change **only the constants** `WAIT_MIN` 20→40, `WAIT_MAX` 60→110, `MAX_ACTIVE` 3→2, and skip
+   one-offs for `still` men (read `man.layer.energy`; one line). Nothing else in those two files.
 1. **Per-man body profile** in `initMan` (seeded, stored on `man.layer`): `breathGain` 0.6–1.5, `swayGain` 0.4–1.4
    with a `brace` flag on ~1 in 3 men (braced men resist: less spine lean, a small counter-lean of the head and a
    brief catch with the shoulders after a hard roll), `swayLag` widened to 0.05–0.45 s, `flinchGain` 0.5–1.4.
@@ -27,8 +39,9 @@ strongest suspect: every man follows the same plane roll with a 0.05–0.25 s la
 2. **Sway that isn't one curve:** add per-man low-frequency noise (2–3 summed sines, seeded phases, 0.1–0.4 Hz,
    small) on top of the plane-follow, and let each man's head settle a moment after his torso (neck/head follow the
    spine with their own lag). Port and starboard keep leaning the right way.
-3. **Flinches with character:** per bump, per man: delay 0.03–0.35 s (door end and the men nearest the burst first is
-   fine), amplitude × `flinchGain` × a per-bump random 0.7–1.2, and one of 3 shapes chosen seeded per man:
+3. **Flinches with character, AFTER the burst:** today the cringe lands on the same frame as the burst; a person
+   reacts to the flash and bang, so per bump, per man: delay **0.18–0.45 s** (door end and the men nearest the burst
+   first is fine; `still` men react late and small, some not at all to small bumps), amplitude × `flinchGain` × a per-bump random 0.7–1.2, and one of 3 shapes chosen seeded per man:
    *duck* (head down, shoulders up: today's), *brace* (hands/elbows in, spine stiff, head turns away a little),
    *grab* (one clavicle/arm up as if catching the strap). Sleepers skip flinches until the wake trigger
    (`man.idle` stops being `idle_sleep*`).
@@ -43,6 +56,8 @@ strongest suspect: every man follows the same plane roll with a 0.05–0.25 s la
 
 ## Allowed files
 - `src/scene/crew-layer.js`
+- `src/scene/crew.js` (the one idle `timeScale` line only)
+- `src/scene/crew-schedule.js` (the three constants and the one `still` skip line only)
 - `review/NEON-055/*`
 
 ## Read first (don't change)
@@ -58,13 +73,14 @@ browser and put both numbers in your notes). No allocations per frame (reuse tem
 ## Look at it
 `node tools/serve.mjs`, browser 844×390. Save to `review/NEON-055/`, `*-before.jpg` (main) and `*-after.jpg`:
 1. `cruise-1/2/3`: `/?story&t=60&crew&cam=0.1,-1.6,1.9,-0.12`, three frames 0.4 s apart (sway: nobody leaning alike)
-2. `flinch-1/2/3`: `/?story&t=140&crew&cam=0.1,-1.6,1.9,-0.12`, three frames 0.15 s apart right after a big jolt
+2. `flinch-1/2/3`: `/?story&t=140&crew&cam=0.1,-1.6,1.9,-0.12`, frames at the burst and +0.2, +0.4 s (cringe comes after it)
    (different shapes and timings visible)
 3. `ripple-1/2/3`: `/?story&t=199&crew&cam=0.1,-1.6,1.9,-0.12`, at +1.5, +2.5, +3.5 s (heads lifting from the
    door end forward, a few looking at the door)
 4. A 6–8 s recording of shot 1 if your tools allow (the unison test is motion, not stills).
 
 ## Done when
+- Side by side with `*-before`, the stick reads **calmer**: about a third of the men barely move, nobody fidgets fast.
 - In the cruise frames no two men share a lean; in the flinch frames at least the three shapes are visible; the
   look-up visibly travels down the stick.
 - No man jitters or pops (all changes eased); port/starboard lean still correct; JS within budget; no page errors.

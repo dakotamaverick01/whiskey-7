@@ -7,6 +7,23 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Session 26 review desk (6 Dec ~16:20). NEON-053 MERGED + SCOUT-005 timings applied. Build `c3stick`, stamp
+  1206-1620.** QA-002 053: READY. check PASS, allowed files only, `crew.js` hook = the 4 lines asked. Measured with a
+  per-frame pelvis probe (`?debug`, `__w7.crew.men`): nobody vanishes (only hides are door exits), rise ripples
+  door-first, hand height 1.72–1.86 (cable 1.74), 0 page errors, men JS median 0.8–1.0 ms (max 1.1–1.95 SwiftShader →
+  phone decides). **Merged despite 3 defects** (far better than main's vanish-and-rebuild, and the timings had to go in
+  under the fix): (1) **glide**: after the stand clip the man slides 0.8–1.0 m to his slot in ~0.3 s, feet still
+  (men 7/8/17/18); (2) hand 0.33–0.47 m **port of the cable**; (3) on the new timings opposite-bench pairs overlap
+  0.15–0.26 m for 0.1–0.4 s entering the aisle. → **NEON-053b** (`crew-stick.js` only: speed-capped walk with steps,
+  spacing guard 0.32 m, right-arm correction to the cable) `todo`. Timings now: STAND UP 204, DOOR 248, sound-off
+  0.65 s, PITCH 0.43, EXIT_EVERY 0.95. Jumpmaster stays first out (as before), decide after 053b.
+  **`feedback/c2b-sched` answered:** flinch lands *with* the burst (should react after), men "almost too active",
+  "fidgety and moving too fast", want ~some completely still, some tapping feet/smoking/sleeping → **NEON-055 trimmed**
+  (new part 0: per-man energy still/calm/restless, amplitudes −⅓, idle speed 0.72–0.88, one-offs rarer 40–110 s,
+  max 2 at once; flinch delay 0.18–0.45 s) and set `todo` (`crew-layer.js` + 1 line `crew.js` + constants in
+  `crew-schedule.js`; no file overlap with 053b). **NEON-054** pushed (`8a45e47`), no QA-002 yet → review next.
+  Focus card: red light to the door on the phone. **Headless note:** `cam=` doesn't hold in story mode after STAND
+  UP (camera is #20); judge C3 by the probe, not stills.
 - **15:05 SCOUT-005 MERGED** (`reference/red-light-pacing.md`, check PASS, 13 sources). Solid: real beats, taught vs
   5–6 June, 4 screen versions, re-timed 64 s. Caveats: one exit-rate source is Reddit (backed by AMC Museum); hook
   "no safety pin until 1947" unverified (doesn't change visuals); sound-off runs from #20 (you) toward the door.
