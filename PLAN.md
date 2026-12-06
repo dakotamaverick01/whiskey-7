@@ -7,6 +7,22 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Session 23 (6 Dec ~14:30). NEON-048 MERGED (scheduler). Build `c2bsched`, stamp 1206-1430. Shared clip helper
+  done. Briefs NEON-050/051/052 on main: John starts all 3 now on the Mac (Neon), Scout QA-002 per push.**
+  048: fenced, clean merge onto 047/049; QA-002 READY (JS 1.2–2.2 ms headless with 3 stand-in one-offs → phone
+  readout decides). Claude repair: old idle now stopped after the wake switch (QA note 2). `man.idle` write harmless.
+  **Helper:** `tools/blender/w7_clips.py` (retarget, poses, `export_pack`, `write_clip_entries`, `seated_neutral`,
+  `check_pose_ends`); each pack writes `<pack>.clips.json`, `clips_index.py` rebuilds `clips.json` (also the fix for
+  a merge conflict on it). pack1 rebuild **byte-identical** before/after. **Claude can now run Blender here:**
+  `pip install bpy` (5.3) + uncompressed rig via `W7_RIG` (recipe in `tools/blender/README.md`).
+  **Contract:** every seated idle loops through, and every seated one-off starts/ends in, the seated neutral
+  (= `idle_nervous` frame 0); anim_check can't see a `from` idle in another pack, so packs print `check_pose_ends`.
+  **Merge to-dos (Claude):** CAST → Port 2 `idle_pray_rosary`, Starboard 5 `idle_sleep_back`; one-off names →
+  `_l/_r` twins (port men: aft = their right): Port 3 `once_lean_word_r`, Starboard 2 `_l`, Port 4 `once_nod_reply_l`,
+  Starboard 3 `_r`, Port 9 `once_look_lights_r`, Starboard 9 `_l`. Packs are big (5+3 / 7 / 16 clips): two pushes allowed.
+  **John's c1 note:** men "move in unison like the Monty Python flagellants" (one shared idle); focus card asks which
+  motion looked shared (idle, plane sway, flinch). Starts already randomised (time + speed ±10%), flinch staggered.
+  Next: "Neon pushed 050/051/052" → QA-002 if pushed, `clip_probe`, merge (run `clips_index.py`), CAST edits.
 - **13:45: NEON-047 (props, `?crew&props`) + NEON-049 (static lines, in the normal ride, `?nolines` = off) MERGED.
   Build `c3lines`, stamp 1206-1345.** Both +1 draw, no shadows, check PASS, main.js merged cleanly. Props on Port 2
   (rosary), Port 3 + Starboard 6 (chocolate), Starboard 2 (cigarette, ember = small bloom dot). Lines appear in turn
@@ -697,6 +713,8 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | NEON-047 props + NEON-049 static lines | Neon (remote) | 1 each | none | merged 6 Dec 13:45; clean, first time |
 | SCOUT-004 motion notes | Scout | 1 | none (report only; all 19 behaviours, 14 base clips all real UAL names, real sources) | merged 6 Dec 12:30; `reference/motion-notes.md` feeds the C2b clip-pack briefs |
 | QA-002 for NEON-046 | Scout | 1 | none | pushed after the merge; READY, agrees with Claude; adds: placeholder head-turn clip shows a raised arm until clips land |
+| NEON-048 crew schedule | Neon (remote) | 1 | 1 tiny Claude repair (stop faded idle) | merged 6 Dec 14:30; clean, in its files |
+| QA-002 for NEON-048 | Scout | 1 (cut short by cap) | none | pushed before review; READY; caught the unstopped idle, readout oddity |
 | NEON-046 crew runtime (`?crew`) | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; Neon had no node, check.mjs re-run by Claude = PASS; jump light read from lamp colours since `ctx.lighting` doesn't expose it; face-edge rim lines are the rig's, same in `crowd=19` → C4) | merged 6 Dec (C2a code); +30 draws cruise, 0.3–0.7 ms JS headless; probe: all 19 flinch on a bump, look up ~2–5 s after red, back down |
 | NEON-044 first clips + anim_check | Neon | 1 | none (Claude built `tools/clip_probe.mjs` to measure in game) | 6 Dec: not merged; pelvis wrong in every clip (float 77 cm, pop 75 cm) → 044b |
 | NEON-025 assembler + mock-up man | Neon | 1 so far | none | 5 Dec: not merged; floating kit, unreadable in cabin → 025b |
