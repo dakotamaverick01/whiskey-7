@@ -10,6 +10,7 @@ import {
 } from './anim-lab.js';
 import { createMenReadout, showTestRigBadge } from './anim-lab-ui.js';
 import { createCrewLayer } from './crew-layer.js';
+import { createSchedule } from './crew-schedule.js';
 
 const NEAR_COUNT = 6;
 const LOD_INTERVAL = 0.5;
@@ -17,25 +18,25 @@ const SHADOW_LAYER = 1;
 
 // Cast table (PLAN.md "Cast"): C2b edits only this table to plug in new idle clips.
 export const CAST = [
-  { seat: 'Port 1', face: 'streak', idle: 'idle_nervous' },
-  { seat: 'Port 2', face: 'clean', idle: 'idle_pray' },
-  { seat: 'Port 3', face: 'full', idle: 'idle_eat' },
-  { seat: 'Port 4', face: 'full', idle: 'idle_stoic' },
-  { seat: 'Port 5', face: 'streak', idle: 'idle_sleep' },
-  { seat: 'Port 6', face: 'clean', idle: 'idle_fidget' },
-  { seat: 'Port 7', face: 'full', idle: 'idle_window' },
-  { seat: 'Port 8', face: 'streak', idle: 'idle_nervous' },
-  { seat: 'Port 9', face: 'full', idle: 'idle_stoic' },
-  { seat: 'Jumpmaster', face: 'streak', idle: 'idle_jumpmaster' },
-  { seat: 'Starboard 1', face: 'full', idle: 'idle_fidget' },
-  { seat: 'Starboard 2', face: 'clean', idle: 'idle_stoic' },
-  { seat: 'Starboard 3', face: 'streak', idle: 'idle_nervous' },
-  { seat: 'Starboard 4', face: 'full', idle: 'idle_pray' },
-  { seat: 'Starboard 5', face: 'clean', idle: 'idle_sleep' },
-  { seat: 'Starboard 6', face: 'streak', idle: 'idle_eat' },
-  { seat: 'Starboard 7', face: 'full', idle: 'idle_fidget' },
-  { seat: 'Starboard 8', face: 'clean', idle: 'idle_window' },
-  { seat: 'Starboard 9', face: 'full', idle: 'idle_nervous' },
+  { seat: 'Port 1', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_glance_door', 'once_check_buckle'] },
+  { seat: 'Port 2', face: 'clean', idle: 'idle_pray', oneOffs: ['once_cross_self'] },
+  { seat: 'Port 3', face: 'full', idle: 'idle_eat', oneOffs: ['once_lean_word'] },
+  { seat: 'Port 4', face: 'full', idle: 'idle_stoic', oneOffs: ['once_nod_reply', 'once_helmet_adjust'] },
+  { seat: 'Port 5', face: 'streak', idle: 'idle_sleep', oneOffs: ['once_wake_jolt'] },
+  { seat: 'Port 6', face: 'clean', idle: 'idle_fidget', oneOffs: ['once_wipe_face', 'once_tug_strap'] },
+  { seat: 'Port 7', face: 'full', idle: 'idle_window', oneOffs: ['once_look_boots'] },
+  { seat: 'Port 8', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_wipe_mouth'] },
+  { seat: 'Port 9', face: 'full', idle: 'idle_stoic', oneOffs: ['once_check_buckle', 'once_look_lights'] },
+  { seat: 'Jumpmaster', face: 'streak', idle: 'idle_jumpmaster', oneOffs: ['once_check_watch'] },
+  { seat: 'Starboard 1', face: 'full', idle: 'idle_fidget', oneOffs: ['once_pat_pockets', 'once_glance_you'] },
+  { seat: 'Starboard 2', face: 'clean', idle: 'idle_stoic', oneOffs: ['once_lean_word'] },
+  { seat: 'Starboard 3', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_nod_reply'] },
+  { seat: 'Starboard 4', face: 'full', idle: 'idle_pray', oneOffs: [] },
+  { seat: 'Starboard 5', face: 'clean', idle: 'idle_sleep', oneOffs: ['once_wake_jolt'] },
+  { seat: 'Starboard 6', face: 'streak', idle: 'idle_eat', oneOffs: [] },
+  { seat: 'Starboard 7', face: 'full', idle: 'idle_fidget', oneOffs: ['once_wipe_face', 'once_helmet_adjust'] },
+  { seat: 'Starboard 8', face: 'clean', idle: 'idle_window', oneOffs: [] },
+  { seat: 'Starboard 9', face: 'full', idle: 'idle_nervous', oneOffs: ['once_look_lights'] },
 ];
 
 function seeded(seed) {
@@ -82,6 +83,7 @@ export function create(ctx) {
   ctx.plane.add(group);
 
   const layer = createCrewLayer(ctx);
+  let schedule = null;
   const men = [];
   const order = [];
   const tmpMat = new THREE.Matrix4();
@@ -195,6 +197,7 @@ export function create(ctx) {
         seatIndex,
         face: cast.face,
         idle: cast.idle,
+        oneOffs: cast.oneOffs || [],
         side: seat.side,
         holder,
         root: cloned,
@@ -202,6 +205,7 @@ export function create(ctx) {
         farMesh,
         mixer,
         action,
+        idleTimeScale: action.timeScale,
         isNear: false,
         farDt: 0,
         distSq: 0,
@@ -213,10 +217,11 @@ export function create(ctx) {
       order.push(men.length - 1);
     }
 
+    schedule = createSchedule(ctx, men, entries, rand);
     updateLod();
     ready = true;
     const nearN = Math.min(NEAR_COUNT, men.length);
-    readout.set(`crew ${men.length} · near ${nearN} · js 0.00 ms`);
+    readout.set(`crew ${men.length} · near ${nearN} · js 0.00 ms · oneoffs ${schedule.activeCount}/${schedule.foundCount}`);
   })();
 
   function syncStandUpVisibility() {
@@ -247,6 +252,7 @@ export function create(ctx) {
       }
 
       const t0 = performance.now();
+      schedule.update(dt);
       layer.stepTimers(men, dt);
       parity = !parity;
       for (let i = 0; i < men.length; i++) {
@@ -272,7 +278,7 @@ export function create(ctx) {
       if (jsTime >= 1.0) {
         const avg = jsSum / Math.max(1, jsFrames);
         const nearN = Math.min(NEAR_COUNT, men.filter((m) => m.holder.visible).length);
-        readout.set(`crew ${men.length} · near ${nearN} · js ${avg.toFixed(2)} ms`);
+        readout.set(`crew ${men.length} · near ${nearN} · js ${avg.toFixed(2)} ms · oneoffs ${schedule.activeCount}/${schedule.foundCount}`);
         jsSum = 0; jsFrames = 0; jsTime = 0;
       }
     },
