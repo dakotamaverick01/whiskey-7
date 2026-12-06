@@ -7,6 +7,14 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **15:05 SCOUT-005 MERGED** (`reference/red-light-pacing.md`, check PASS, 13 sources). Solid: real beats, taught vs
+  5–6 June, 4 screen versions, re-timed 64 s. Caveats: one exit-rate source is Reddit (backed by AMC Museum); hook
+  "no safety pin until 1947" unverified (doesn't change visuals); sound-off runs from #20 (you) toward the door.
+  **Claude's call, apply after NEON-053 merges (053 reads these as source of truth; don't move them under it):**
+  `director.js` STAND UP 208→204, STAND IN THE DOOR 256→248 (16 s door hold); sound-off step 1.2→0.65 s;
+  `stick-moves.js` PITCH 0.40→0.43, EXIT_EVERY 0.85→0.95. Jumpmaster: keep him in the door 248–264, decide exit
+  order after seeing 053. John can veto any of these. **Sound:** John opening a separate sound-planning chat
+  (sound was parked; planning only, building waits for the current crew stage).
 - **Session 24 (6 Dec ~14:45). PLANE-JOB BRIEFS ON MAIN. John on a plane, Mac shut → NEON-050/051/052 set to `waiting`.**
   Review page jobs: **NEON-053** C3 runtime (`crew-stick.js`, ≤ 4-line hook in `crew.js`, 1-line `man.c3` guard in
   `crew-schedule.js`; men rise from their own seats door-first, hook up, code shuffle, door; replaces hide-and-rebuild)
