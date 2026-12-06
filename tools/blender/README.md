@@ -100,7 +100,15 @@ code work in parallel. Same rules as above (one command, no hidden state, paths 
   meshes the game attaches, never part of `man_near`.
 
 **Clips** (NEON-044 and later packs) write `assets/men/anims/<pack>.glb`: the armature only (no mesh), one glTF
-animation per clip, plus a line per clip in `assets/men/anims/clips.json`.
+animation per clip, plus its own clip list `assets/men/anims/<pack>.clips.json`. **Never edit `clips.json`
+by hand:** it is rebuilt from every `*.clips.json` (`python3 tools/blender/clips_index.py`, no Blender needed; also the
+fix when `clips.json` shows a merge conflict).
+- **Shared code: `tools/blender/w7_clips.py`** (from session 23). Every pack script imports it for UAL sampling,
+  retarget, bone deltas/fidgets, seated/standing base poses, `export_pack()` and `write_clip_entries()`. Don't copy
+  its functions into a pack; if you need a change there, say so in your notes (Claude owns it).
+- **Seated neutral:** every seated idle loops through it at frame 0 and every seated one-off starts and ends in it
+  (`seated_neutral()` = `idle_nervous` frame 0). Each pack prints `check_pose_ends()` (≤ 3°) for its clips, because
+  `anim_check.py` can't see a `from` idle in another pack file.
 - Names: `idle_<name>` (loops), `once_<name>` (one-offs that start and end in the pose of a named idle),
   `move_<name>` (transitions such as `move_stand_up`), `react_<name>`.
 - 30 fps. Keys **rotation for every animated bone; location on `pelvis` only; never scale** (scale would undo SLIM).
@@ -117,3 +125,6 @@ animation per clip, plus a line per clip in `assets/men/anims/clips.json`.
   scale keys, a `clips.json` line, and an 8-frame contact strip `review/<JOB>/<clip>-strip.jpg`.
 - Mocap sources (Quaternius Universal Animation Library 1/2, CC0) go under `tools/blender/sources/quaternius-anim/`,
   credited in `assets/CREDITS.md`. Never Mixamo.
+- **Claude's Linux check (no Blender app):** `pip install bpy` (Blender 5.3, Python 3.13) runs the pack scripts, but
+  that build has no Draco, so set `W7_RIG` to an uncompressed copy of the rig (gltf-transform + draco3dgltf).
+  Its GLB bytes differ slightly from the Mac's Blender; compare a build against another build from the same machine.
