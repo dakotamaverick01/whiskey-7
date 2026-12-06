@@ -11,7 +11,9 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   best stand-up `Sitting_Exit`, idle `Sitting_Idle_Loop` (near frozen), bone names match but rest angles/proportions
   differ; no CMU/Mixamo. **NEON-044 brief updated** with those findings (retarget from rest, pelvis ×1.035, download
   steps) → **044 can start now.** **NEON-043 merged** (rig files `assets/men/rig/trooper_*.glb`, contract met; shoulders may read a touch wider, judge in
-  lab). Next: "Neon pushed NEON-045" → QA-002 → review; then 044 (its checker now has a real rig).
+  lab). **NEON-045 merged** (`?animlab` lab, `&crowd=19`; 19 men 38 draws / 0.36 ms headless). Stamp **1205-2236**, ridetest
+  BUILD `c1crowd`. **Card c1-crowd:** John runs `?story&t=130&ridetest&crowd=19&v=1205-2236` warm (gate: cruise ≥ 57,
+  clean locked 30 from flak; compare with r25c). Next: "Neon pushed NEON-044" → QA-002 → review in the lab.
 - **CREW PLAN DECIDED (strategy chat, session 19, 5 Dec ~19:45). See "Crew plan" below (replaces the tier-4 plan).**
   Men become skinned meshes (dressed body on a skeleton) moved by clips: Quaternius Universal Animation Library
   (CC0, same skeleton) as the mocap base, Neon-scripted cabin moves, code layer for sway/flinch/look-up. Stage **C1
@@ -689,6 +691,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | NEON-015 shadows + beams | Neon | 2 (015, 015b) | none; Claude diagnosed for 015c | 015b merged 5 Dec as foundation; patches on men + beams still missing → 015c (last round) |
 | NEON-015c window light + beams | Neon | 1 | none | merged 5 Dec; beams yes, window shapes no (line closed) |
+| NEON-045 Clip lab + crowd test | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; lab hides the old man in its seat via `ctx.stick.mesh` = harmless contract stretch; `endOffset` untested until 044; anim-lab.js 15.2 KB, split before growing) | merged 5 Dec (crew C1); 19 men = 38 draws, 0.36 ms JS headless |
 | NEON-043 skinned rig | Neon | 1 | none (Scout QA-002 READY, rebuilt live; helmet gap 2.02/2.0 cm from Draco accepted; clavicle slim dropped to keep bone lengths, judge shoulders in lab) | merged 5 Dec (crew C1); clean, contract met first time |
 | SCOUT-003 animation sources | Claude (John ran it as Scout's brief) | 1 | none; branch predated the cast commit, only the report taken | merged 5 Dec (crew C1); clear, evidence-backed; key finding: 43 clips/pack, rest angles differ → NEON-044 brief updated |
 | QA-001 full ride | Scout | 1 | Claude kept 6 shots, triaged faults | merged 5 Dec; useful; 2 of 11 were false |
