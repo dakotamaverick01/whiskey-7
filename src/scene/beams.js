@@ -1,5 +1,5 @@
 // Volumetric moonlight & flak shafts through cabin windows and the open jump door (NEON-015).
-// One InstancedMesh (1 draw call), additive, no depth writes, aligned to ctx.lighting.moon every frame.
+// One InstancedMesh (1 draw call; 2 instances per opening: moon + searchlight, r33), additive, no depth writes, aligned to ctx.lighting.moon every frame.
 import * as THREE from 'three';
 import { DOOR, WIN, windowList, wallX } from './cabin-shape.js';
 import { SL } from '../core/sldebug.js';
@@ -75,10 +75,12 @@ export function create(ctx) {
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
 
-  const fades = new Float32Array(openings.length);
+  // r33: instances 0..N-1 = moon shafts, N..2N-1 = searchlight shafts, so a sweep never steals a window's moon shaft.
+  const N = openings.length;
+  const fades = new Float32Array(N * 2);
   const fadeAttr = new THREE.InstancedBufferAttribute(fades, 1);
   geo.setAttribute('aFade', fadeAttr);
-  const searches = new Float32Array(openings.length);
+  const searches = new Float32Array(N * 2);
   const searchAttr = new THREE.InstancedBufferAttribute(searches, 1);
   geo.setAttribute('aSearch', searchAttr);
 
@@ -160,7 +162,7 @@ export function create(ctx) {
     `,
   });
 
-  const mesh = new THREE.InstancedMesh(geo, mat, openings.length);
+  const mesh = new THREE.InstancedMesh(geo, mat, N * 2);
   mesh.name = 'lightBeams';
   mesh.frustumCulled = false;
   mesh.renderOrder = 2;
@@ -230,22 +232,28 @@ export function create(ctx) {
         basisFromDir(slDirL, slRot);
       }
 
-      for (let i = 0; i < openings.length; i++) {
+      for (let i = 0; i < N; i++) {
         const op = openings[i];
         const hit = slOn && op.side === sl.side
           ? THREE.MathUtils.smoothstep(Math.abs(op.pos.z - sl.z), 0.95, 0.0) * sl.strength
           : 0;
 
+        // Searchlight shaft (its own instance, on top of the moon shaft).
+        const j = N + i;
         if (hit > 0.01) {
-          searches[i] = hit;
-          fades[i] = Math.min(1.15, hit * Math.max(0.85, op.gain));
+          searches[j] = hit;
+          fades[j] = Math.min(1.15, hit * Math.max(0.85, op.gain));
           scale.makeScale(op.w * 0.92, op.h * 0.92, SHAFT_LEN);
           mat4.copy(slRot).multiply(scale);
           mat4.setPosition(op.pos);
-          mesh.setMatrixAt(i, mat4);
-          continue;
+          mesh.setMatrixAt(j, mat4);
+        } else {
+          searches[j] = 0;
+          fades[j] = 0;
+          mesh.setMatrixAt(j, hidden);
         }
 
+        // Moon shaft: always follows the moon, whatever the searchlight does.
         searches[i] = 0;
         const inward = sDirL.x * (-op.side);
         const fade = THREE.MathUtils.smoothstep(inward, 0.02, 0.45) * op.gain;

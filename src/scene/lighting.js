@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LOOKS, getInitialLookId, createLookSwitcher } from './looks.js';
 import { createCabinLamps } from './lighting-lamps.js';
 import { SL } from '../core/sldebug.js';
-import { MOON_REST_POS, MOON_REST_TARGET, MOON_PATCH_GAIN, MOON_SHADOW_HALF_H, searchSpot } from './light-dirs.js';
+import { MOON_REST_POS, MOON_REST_TARGET, MOON_PATCH_GAIN, MOON_SHADOW_HALF_H, searchSpot, OLD_FLAK } from './light-dirs.js';
 
 const DEFAULT_JUMP_LIGHT_POS = new THREE.Vector3(-1.0, 1.75, 2.3);
 const DEFAULT_DOOR_POS = new THREE.Vector3(-1.15, 1.0, 2.6);
@@ -364,7 +364,7 @@ export function create(ctx) {
 
     const k = evalFlashEnvelope(p) * flash.strength;
     const c = Math.min(1, k);
-    moonGoalPos.set(6 * flash.side, flash.posY, z * 0.4);
+    if (OLD_FLAK) moonGoalPos.set(6 * flash.side, flash.posY, z * 0.4);   // r33: moon stays put (A)
     moon.target.position.copy(MOON_REST_TARGET);
     moon.color.lerpColors(cur.moon, flashMoonColor, c);
     moon.intensity = cur.moonInt * MOON_PATCH_GAIN + spec.moonBoost * k;
