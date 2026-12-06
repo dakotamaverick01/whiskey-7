@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 
 export const OLD_LIGHT = /[?&]oldlight/.test(location.search);
+// r32: John: the steep sweep "comes in from 11 o'clock looking forward and gets clipped weirdly by the plane" →
+// sweep back to the r30 angle; the steep one stays behind ?slangle=1. The moon change stays.
+const OLD_SWEEP = OLD_LIGHT || !/[?&]slangle=1/.test(location.search);
 
 // Moon: was ~7.5° (almost level, straight in) at 1.75× → now ~20° from above and ~35% dimmer (soft, not a lamp).
 // beams.js scales its moon shafts with moon.intensity, so the haze shafts soften with it.
@@ -15,7 +18,7 @@ export const MOON_SHADOW_HALF_H = OLD_LIGHT ? 1.5 : 1.65;   // steeper light →
 // Cabin searchlight sweep (beam from a ground projector far below): enters a low window, travels up and a little
 // along the sweep, lands on the opposite upper wall / ceiling. side = window side (±1), dir = sweep direction (±1).
 export function searchSpot(spot, side, z, dir) {
-  if (OLD_LIGHT) {
+  if (OLD_SWEEP) {
     spot.position.set(side * 0.92, 1.18, z);
     spot.target.position.set(-side * 1.15, 1.46, z + dir * 0.12);
     return;
@@ -26,6 +29,6 @@ export function searchSpot(spot, side, z, dir) {
 
 // Direction the searchlight window shafts travel (cabin space). Old: nearly level (+0.18 up).
 export function searchShaftDir(out, side, dir) {
-  return OLD_LIGHT ? out.set(-side, 0.18, 0.06).normalize() : out.set(-side, 0.62, dir * 0.28).normalize();
+  return OLD_SWEEP ? out.set(-side, 0.18, 0.06).normalize() : out.set(-side, 0.62, dir * 0.28).normalize();
 }
-export const SHAFT_LEN = OLD_LIGHT ? 2.15 : 1.55;   // steeper shafts would poke through the ceiling at full length
+export const SHAFT_LEN = OLD_SWEEP ? 2.15 : 1.55;   // steeper shafts would poke through the ceiling at full length
