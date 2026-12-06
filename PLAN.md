@@ -13,7 +13,10 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   steps) → **044 can start now.** **NEON-043 merged** (rig files `assets/men/rig/trooper_*.glb`, contract met; shoulders may read a touch wider, judge in
   lab). **NEON-045 merged** (`?animlab` lab, `&crowd=19`; 19 men 38 draws / 0.36 ms headless). Stamp **1205-2236**, ridetest
   BUILD `c1crowd`. **Card c1-crowd:** John runs `?story&t=130&ridetest&crowd=19&v=1205-2236` warm (gate: cruise ≥ 57,
-  clean locked 30 from flak; compare with r25c). Next: "Neon pushed NEON-044" → QA-002 → review in the lab.
+  clean locked 30 from flak; compare with r25c). **Result 23:03: PASS** `[build c1crowd hold] cruise 58/53 · flak 37/29
+  30lock · red 30/29 · green 30/29 · lock on 151 s, never off` (r25c cruise 57/56: low −3, watch it; stand-ins move the
+  head only, re-run with real clips in C2a). C1 perf gate met; motion approval in the lab still to come.
+  Next: "Neon pushed NEON-044" → QA-002 → review in the lab → card for John.
 - **CREW PLAN DECIDED (strategy chat, session 19, 5 Dec ~19:45). See "Crew plan" below (replaces the tier-4 plan).**
   Men become skinned meshes (dressed body on a skeleton) moved by clips: Quaternius Universal Animation Library
   (CC0, same skeleton) as the mocap base, Neon-scripted cabin moves, code layer for sway/flinch/look-up. Stage **C1
