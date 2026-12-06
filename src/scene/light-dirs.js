@@ -32,3 +32,7 @@ export function searchShaftDir(out, side, dir) {
   return OLD_SWEEP ? out.set(-side, 0.18, 0.06).normalize() : out.set(-side, 0.62, dir * 0.28).normalize();
 }
 export const SHAFT_LEN = OLD_SWEEP ? 2.15 : 1.55;   // steeper shafts would poke through the ceiling at full length
+
+// r33 (John 19:02, choice A): flak flashes no longer move the moon (its patches slid away every flash).
+// Flak = colour/brightness bump on moon + hemi + door fill only. ?oldflak = r32 behaviour.
+export const OLD_FLAK = OLD_LIGHT || /[?&]oldflak/.test(location.search);

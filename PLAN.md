@@ -7,16 +7,15 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **NEXT (John 19:02): "moonlight goes away when other lights come through those windows, comes back when they're
-  gone; moonlight should be consistent."** Two causes found (not fixed yet, do in a fresh chat):
-  1. `beams.js`: one shaft instance per window; when the searchlight `hit > 0.01` that instance is turned into a
-     searchlight shaft (`continue`), so the moon shaft on that window vanishes for the sweep. **Fix (no decision
-     needed):** 2× instances (first N = moon, second N = searchlight), same draw call, no new light.
-  2. `lighting.js` flak flashes **borrow the moon light**: `moonGoalPos.set(6*side, posY, z*0.4)` + orange colour +
-     boost, then it eases back (3.2/s), so the moon patches slide away every flak flash (every 4–8 s, 70% of flashes).
-     **John's decision pending:** A (rec.) moon stays fixed; flak = colour/brightness bump on the moon + hemi + door
-     fill (no movement), zero cost, flashes lose their side direction · B separate flak light (≈ +1 light, risks the
-     60/30 gate, needs `?ridetest`) · C leave flak as is, fix only part 1.
+- **r33 (perf chat, stamp 1205-1915): moonlight made consistent (John 19:02: "moonlight goes away when other lights
+  come through those windows").** Both causes fixed, no new lights, same draw calls:
+  1. `beams.js`: 2 instances per opening (first N = moon shafts, second N = searchlight shafts, still 1 draw call), so a
+     sweep lays its shaft *on top of* the moon shaft instead of replacing it.
+  2. John chose **A**: flak flashes **no longer move the moon** (`lighting.js` skips `moonGoalPos.set`); flak is now only a
+     colour/brightness bump on moon + hemi + door fill. Flashes lose their side direction. `?oldflak` = r32 behaviour
+     (flag in `light-dirs.js`; lighting.js is at 15.3 KB, near the limit).
+  Headless: no page errors, draws/tris unchanged. Card **r33-steady-moon**: ride from 140 s, moon patches stay put
+  through flak and searchlight; compare `&oldflak`. r32 card got no note (sweep/moon judgement still open, folded in).
 - **r32 (stamp 1205-1900): searchlight sweep angle REVERTED to r30.** John on r31: the steep sweep "comes in from like the
   11 o'clock position looking forward and gets clipped weirdly by the plane". Sweep spot + shafts back to the r30
   angle (steep version behind `?slangle=1`, not planned). **Moon change from r31 kept** (higher, ≈ −35%; John didn't
@@ -61,7 +60,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   `index.html` so every `src/` file loads as `?v=<stamp>` (import map), and every link Claude gives John carries
   `&v=<stamp>` → his phone fetches the new version as soon as GitHub Pages has deployed (~1–2 min after push).
   **Rule (all chats): run `stamp.mjs` before every push John will test, put the printed stamp in the card links.**
-  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1900**.
+  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1915**.
 - **PERF SHIP GATE MET (r25c, 5 Dec ~17:10).** `[build r25c hold]` warm: `cruise 57/56 · flak 37/29 · red 30/29 ·
   green 30/29`, pr 1.5, 30 lock on once at 151 s and never off, John: "perfectly smooth the whole time". Target met
   as John defined it (60 in cruise, clean locked 30 from flak on). **From now on every new pass keeps this:** a cost
