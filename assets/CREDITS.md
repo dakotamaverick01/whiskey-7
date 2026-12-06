@@ -12,6 +12,8 @@ Every external texture or 3D model stored in `assets/` is listed here with its s
 | --- | --- | --- | --- | --- |
 | `tools/blender/sources/quaternius/Superhero_Male_FullBody.gltf` (+ `.bin`) | https://quaternius.com/packs/universalbasecharacters.html (https://quaternius.itch.io/universal-base-characters) | Quaternius | Creative Commons Zero v1.0 Universal (CC0 1.0 Public Domain Dedication) | Standard free pack base male mesh + rig (`License_Standard.txt` committed alongside). Only male body included in free Standard pack. |
 | `assets/men/parts/body_clean.glb`, `body_streak.glb`, `body_full.glb` | https://quaternius.com/packs/universalbasecharacters.html | Quaternius (base head/hands) + Whiskey 7 (original M1942 jump suit & Corcoran jump boots) | CC0 1.0 Public Domain Dedication | Built from `Superhero_Male_FullBody.gltf` via `tools/blender/body.py`: hidden body faces removed, procedural M1942 jump suit + Corcoran boots + 3 vertex-colour face treatments, Draco-compressed, `w7_bone = SKIN`. |
+| `tools/blender/sources/quaternius-anim/UAL1_Standard.glb` | https://quaternius.itch.io/universal-animation-library | Quaternius | Creative Commons Zero v1.0 Universal (CC0 1.0 Public Domain Dedication) | Standard free pack (`License_UAL1.txt`). Base mocap clips (`Sitting_Idle_Loop`, `Sitting_Exit`, `Idle_Loop`) retargeted into `assets/men/anims/pack1.glb`. |
+| `tools/blender/sources/quaternius-anim/UAL2_Standard.glb` | https://quaternius.itch.io/universal-animation-library-2 | Quaternius | Creative Commons Zero v1.0 Universal (CC0 1.0 Public Domain Dedication) | Standard free pack (`License_UAL2.txt`). Reference clip (`Yes`) for `move_hook_up` in `assets/men/anims/pack1.glb`. |
 
 ## Textures (tier 3)
 

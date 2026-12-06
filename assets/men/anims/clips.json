@@ -1,0 +1,58 @@
+[
+  {
+    "name": "idle_nervous",
+    "file": "pack1.glb",
+    "loop": true,
+    "seconds": 9.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Seated nervous idle: broken-rhythm knee bounces, glances to door and aisle, hand to reserve strap, breathing."
+  },
+  {
+    "name": "move_stand_up",
+    "file": "pack1.glb",
+    "loop": false,
+    "seconds": 2.5,
+    "from": "idle_nervous",
+    "endOffset": [
+      0.45,
+      0.0
+    ],
+    "endYaw": 1.5708,
+    "source": "UAL1:Sitting_Exit",
+    "notes": "Anticipation lean, slow heavy stand-up with reduced forward lean for reserve clearance, balance stagger, step 0.45 m into aisle and turn aft."
+  },
+  {
+    "name": "move_hook_up",
+    "file": "pack1.glb",
+    "loop": false,
+    "seconds": 1.8,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL2:Yes",
+    "notes": "Right arm reaches up to 1.74 m overhead anchor cable, short clip-on motion, returns to shoulder height holding static line."
+  },
+  {
+    "name": "idle_hooked",
+    "file": "pack1.glb",
+    "loop": true,
+    "seconds": 5.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Idle_Loop",
+    "notes": "Standing hooked up: gentle turbulence sway, weight shifts, free left hand touches chest reserve."
+  }
+]

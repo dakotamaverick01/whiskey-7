@@ -120,7 +120,8 @@ export function create(ctx) {
   function pickIdleClip(entries, idleName, rand) {
     const exact = entries.find((e) => e.name === idleName);
     if (exact) return exact.clip;
-    const idles = entries.filter((e) => e.name.startsWith('idle_'));
+    // Seated idles only: idle_hooked (and any later idle_stand*) are standing clips (Claude, 044b merge).
+    const idles = entries.filter((e) => e.name.startsWith('idle_') && !/^idle_(hooked|stand)/.test(e.name));
     if (idles.length) return idles[Math.floor(rand() * idles.length)].clip;
     return entries[0].clip;
   }

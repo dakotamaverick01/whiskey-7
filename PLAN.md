@@ -7,6 +7,15 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **12:40: NEON-044b MERGED (C1 clips). Build `c1clips`, stamp 1206-1240.** Pushed as WIP by the Hydrogen chat before
+  John's flight (no Node on the Mac; Claude ran the checks). `clip_probe`: pelvis fixed (was 77 cm float / 75 cm pop),
+  all 3 switches PASS, stand-up ends facing aft (+90°), floor PASS on stand_up/hook_up/hooked. **Leftovers (fold into the
+  packs, each pack regenerates its clips):** idle_nervous boots 2.3 cm into the floor (limit 2); idle_hooked left foot
+  slides 4.7 cm, almost frozen (head 0.6 cm); hook-up hand peaks 1.82 m (target 1.74 ± 0.05). Claude repair:
+  `crew.js` fallback skips standing idles (`idle_hooked`). `?crew` now = 19 men on the real nervous idle.
+  **Next:** write props / crew schedule / static-line briefs (John picked all 3; code-only so remote Neon sessions can do
+  them without Blender). Then, in a **new chat**: shared retarget helper out of `anim_pack1.py` + 3 clip-pack briefs
+  (need Blender = John's Mac, after his flight).
 - **Session 22 review desk (6 Dec ~12:15). NEON-046 MERGED (`?crew`, C2a code). Build `c2acrew`, stamp 1206-1215.**
   19 skinned men in their cast seats with cast faces, seeded idle (only `idle_nervous`/test clip exist until 044b),
   near/far switch, breath/sway/flinch/look-up. Measured headless: +30 draws in cruise (budget +38), men JS 0.3–0.7 ms
@@ -678,6 +687,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-044b clip fixes | Neon (ran on Hydrogen by mistake) | 1 | Claude ran clip_probe/check (no Node on Mac); crew.js fallback fix | merged 6 Dec 12:40; core bug fixed, 3 small leftovers to packs |
 | SCOUT-004 motion notes | Scout | 1 | none (report only; all 19 behaviours, 14 base clips all real UAL names, real sources) | merged 6 Dec 12:30; `reference/motion-notes.md` feeds the C2b clip-pack briefs |
 | QA-002 for NEON-046 | Scout | 1 | none | pushed after the merge; READY, agrees with Claude; adds: placeholder head-turn clip shows a raised arm until clips land |
 | NEON-046 crew runtime (`?crew`) | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; Neon had no node, check.mjs re-run by Claude = PASS; jump light read from lamp colours since `ctx.lighting` doesn't expose it; face-edge rim lines are the rig's, same in `crowd=19` → C4) | merged 6 Dec (C2a code); +30 draws cruise, 0.3–0.7 ms JS headless; probe: all 19 flinch on a bump, look up ~2–5 s after red, back down |
