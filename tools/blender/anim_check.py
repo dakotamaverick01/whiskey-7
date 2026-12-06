@@ -51,6 +51,7 @@ def parse_args():
         "clips_json": None,
         "job": "NEON-044",
         "out_dir": None,
+        "chain": None,
     }
     i = 0
     while i < len(args):
@@ -69,6 +70,9 @@ def parse_args():
             i += 2
         elif a == "--out-dir" and i + 1 < len(args):
             out["out_dir"] = args[i + 1]
+            i += 2
+        elif a == "--chain" and i + 1 < len(args):
+            out["chain"] = [s.strip() for s in args[i + 1].split(",") if s.strip()]
             i += 2
         else:
             raise SystemExit(f"Unknown argument: {a}")
@@ -387,6 +391,10 @@ def main():
 
     all_pass = True
     clip_results = {}
+    mesh_obj = bpy.data.objects.get("man_near") or next(
+        (o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render), None
+    )
+    depsgraph = bpy.context.evaluated_depsgraph_get()
 
     for name in sorted(actions.keys()):
         act = actions[name]
@@ -433,20 +441,22 @@ def main():
             else:
                 print(f"[{name}] start_pose: PASS (no 'from' idle specified)")
 
-        # 4. Foot and seat contact drift in seated clips (<= 1 cm)
+        # 4. Toe and seat contact drift in seated clips (<= 1 cm; toes planted during heel-lift knee bounce)
         pelvis_z0 = (arm.matrix_world @ arm.pose.bones["pelvis"].head).z
         is_seated = ("nervous" in name) or ("seated" in name) or (is_loop and pelvis_z0 < (floor_z + 0.70))
         if is_seated:
+            toe_l = "ball_l" if "ball_l" in arm.pose.bones else "foot_l"
+            toe_r = "ball_r" if "ball_r" in arm.pose.bones else "foot_r"
             frames = [f0 + (f1 - f0) * i / 7.0 for i in range(8)]
-            foot_l0 = (arm.matrix_world @ arm.pose.bones["foot_l"].head).copy()
-            foot_r0 = (arm.matrix_world @ arm.pose.bones["foot_r"].head).copy()
+            foot_l0 = (arm.matrix_world @ arm.pose.bones[toe_l].head).copy()
+            foot_r0 = (arm.matrix_world @ arm.pose.bones[toe_r].head).copy()
             max_foot_cm = 0.0
             max_seat_cm = 0.0
             for fr in frames:
                 bpy.context.scene.frame_set(int(round(fr)), subframe=fr - int(round(fr)))
                 bpy.context.view_layer.update()
-                fl = arm.matrix_world @ arm.pose.bones["foot_l"].head
-                fr_p = arm.matrix_world @ arm.pose.bones["foot_r"].head
+                fl = arm.matrix_world @ arm.pose.bones[toe_l].head
+                fr_p = arm.matrix_world @ arm.pose.bones[toe_r].head
                 pz = (arm.matrix_world @ arm.pose.bones["pelvis"].head).z
                 max_foot_cm = max(max_foot_cm, (fl - foot_l0).length * 100.0, (fr_p - foot_r0).length * 100.0)
                 max_seat_cm = max(max_seat_cm, abs(pz - pelvis_z0) * 100.0)
@@ -457,12 +467,70 @@ def main():
         else:
             print(f"[{name}] seated_contact: PASS (non-seated clip)")
 
+        # 4b. Floor contact check on re-imported pack action (lowest mesh point within +-2 cm of floor_z)
+        if mesh_obj is not None:
+            assign_action(arm, act)
+            n_floor = 16
+            floor_frames = [f0 + (f1 - f0) * i / (n_floor - 1) for i in range(n_floor)]
+            min_zs = []
+            for fr in floor_frames:
+                bpy.context.scene.frame_set(int(round(fr)), subframe=fr - int(round(fr)))
+                bpy.context.view_layer.update()
+                ev = mesh_obj.evaluated_get(depsgraph)
+                me = ev.to_mesh()
+                mz = min((ev.matrix_world @ v.co).z for v in me.vertices)
+                ev.to_mesh_clear()
+                min_zs.append(mz)
+            lo_cm = (min(min_zs) - floor_z) * 100.0
+            hi_cm = (max(min_zs) - floor_z) * 100.0
+            floor_ok = (lo_cm >= -2.0) and (hi_cm <= 2.0)
+            print(f"[{name}] floor: {'PASS' if floor_ok else 'FAIL'} ({lo_cm:+.2f} .. {hi_cm:+.2f} cm from floor, allowed +-2.0)")
+            if not floor_ok:
+                all_pass = False
+
         # 5. Render 8-frame contact strip
         strip_path = os.path.join(args["out_dir"], f"{name}-strip.jpg")
         render_contact_strip(arm, act, cam_obj, floor_z, strip_path)
         print(f"[{name}] strip: PASS ({os.path.relpath(strip_path, REPO_ROOT)})")
 
         clip_results[name] = (f0, f1)
+
+    # 5b. Chain continuity check (--chain a,b,c) on re-imported pack actions
+    if args["chain"]:
+        chain_bones = ("pelvis", "foot_l", "foot_r", "Head")
+        def sample_bone_pos(cname, frame_val):
+            assign_action(arm, actions[cname])
+            bpy.context.scene.frame_set(int(round(frame_val)), subframe=frame_val - int(round(frame_val)))
+            bpy.context.view_layer.update()
+            return {bn: (arm.matrix_world @ arm.pose.bones[bn].head).copy() for bn in chain_bones if bn in arm.pose.bones}
+
+        for a_name, b_name in zip(args["chain"], args["chain"][1:]):
+            if a_name not in actions or b_name not in actions:
+                print(f"[chain {a_name}->{b_name}] FAIL (missing clip)")
+                all_pass = False
+                continue
+            _, a_f1 = get_action_frame_range(actions[a_name])
+            b_f0, _ = get_action_frame_range(actions[b_name])
+            pa = sample_bone_pos(a_name, a_f1)
+            pb = sample_bone_pos(b_name, b_f0)
+            meta_a = clips_meta.get(a_name, {})
+            ox, oz = meta_a.get("endOffset", [0.0, 0.0])
+            eyaw = float(meta_a.get("endYaw", 0.0))
+            # Game holder endOffset [ox, oz] -> Blender (-oz, -ox, 0); endYaw around +Y -> Blender +Z
+            offset_bl = mathutils.Vector((-oz, -ox, 0.0))
+            rot_bl = mathutils.Matrix.Rotation(eyaw, 3, "Z")
+            diffs = {}
+            for bn in chain_bones:
+                if bn in pa and bn in pb:
+                    pb_in_a = offset_bl + (rot_bl @ pb[bn])
+                    diffs[bn] = (pa[bn] - pb_in_a).length * 100.0
+            worst_bn = max(diffs, key=diffs.get)
+            worst_cm = diffs[worst_bn]
+            chain_ok = worst_cm <= 2.0
+            detail = ", ".join(f"{k}={v:.2f}cm" for k, v in diffs.items())
+            print(f"[chain {a_name}->{b_name}] {'PASS' if chain_ok else 'FAIL'} (max={worst_cm:.2f}cm on {worst_bn}; {detail})")
+            if not chain_ok:
+                all_pass = False
 
     # 6. Kit overlap + gap checks on dressed, slimmed rig at 8 frames per clip
     if has_rig and has_parts:
