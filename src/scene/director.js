@@ -14,14 +14,14 @@ const SCRIPT = [
   [105, { motion: 1.8, caption: 'Cloud. The formation loosens.' }],
   [135, { look: 'c', motion: 2.6, flak: true, caption: 'Flak.' }],
   [200, { look: 'b', lamp: 'red', caption: 'Red light. Four minutes.' }],
-  [208, { command: 'STAND UP!', standUp: true }],
+  [204, { command: 'STAND UP!', standUp: true }],
   [216, { command: 'HOOK UP!' }],
   [218, { task: ['Hook up', 'Your static line snaps onto the anchor cable.'] }],
   [226, { command: 'CHECK EQUIPMENT!' }],
   [228, { task: ['Check the man in front', 'His static line runs clear over his shoulder. You slap his pack.'] }],
   [238, { command: 'SOUND OFF FOR EQUIPMENT CHECK!' }],
   [241, { soundOff: true }],
-  [256, { command: 'STAND IN THE DOOR!' }],
+  [248, { command: 'STAND IN THE DOOR!' }],
   [264, { lamp: 'green', command: 'GO!', motion: 2, flak: false, goToDoor: true }],
 ];
 const END_AFTER = 50;        // seconds after the green light before the scene ends anyway
@@ -76,7 +76,7 @@ export function create(ctx) {
     const calls = ['Nineteen OK!', 'Eighteen OK!', 'Seventeen OK!', '…', 'Three OK!', 'Two OK!', 'One OK!', 'Stick OK!'];
     offerTask('Sound off: "Twenty OK!"', null, (tapped) => {
       if (tapped) show(command, 'TWENTY OK!', 1.1);
-      calls.forEach((c, i) => later(1.2 + i * 1.2, () => show(command, c, 1.0)));
+      calls.forEach((c, i) => later(0.65 + i * 0.65, () => show(command, c, 1.0)));
     }, 4);
   }
 

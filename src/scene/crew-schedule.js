@@ -225,6 +225,7 @@ export function createSchedule(ctx, men, entries, rand) {
 
     for (let i = 0; i < states.length; i++) {
       const st = states[i];
+      if (st.man.c3) continue;
       if (!st.man.holder.visible) {
         if (st.phase !== 'idle') finishFadeBack(st);
         continue;
