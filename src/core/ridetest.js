@@ -3,7 +3,7 @@
 // night. When it's over it shows one line with a Copy button for the review page note box. Nothing to watch.
 // Use: ?story&t=130&ridetest  (flak → red → stand-up → green, about 2.7 minutes). Autores stays on, as in the ride.
 // Claude-owned (core). Headless runs only check that it works (e.g. &t=280); their fps numbers mean nothing.
-const BUILD = 'c1clips';   // bump on every performance change, so a cached old version shows in the line
+const BUILD = 'c3lines';   // bump on every performance change, so a cached old version shows in the line
 const PARTS = [[0, 'cruise'], [135, 'flak'], [200, 'red'], [264, 'green']];   // story times from director.js
 const END_AT = 290;
 

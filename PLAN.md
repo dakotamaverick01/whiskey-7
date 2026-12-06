@@ -7,6 +7,12 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **13:45: NEON-047 (props, `?crew&props`) + NEON-049 (static lines, in the normal ride, `?nolines` = off) MERGED.
+  Build `c3lines`, stamp 1206-1345.** Both +1 draw, no shadows, check PASS, main.js merged cleanly. Props on Port 2
+  (rosary), Port 3 + Starboard 6 (chocolate), Starboard 2 (cigarette, ember = small bloom dot). Lines appear in turn
+  from 216 s, slide with the stick, trail out of the door; hard to judge in red light headless → John on the phone.
+  Note: `static-lines.js` hard-codes the cable end (`CABLE_Z1 = 3.95`); fine unless the cabin changes.
+  **NEON-048 pushed, Scout QA-002 running** → review next (new chat). Then retarget helper + 3 clip-pack briefs.
 - **12:40: NEON-044b MERGED (C1 clips). Build `c1clips`, stamp 1206-1240.** Pushed as WIP by the Hydrogen chat before
   John's flight (no Node on the Mac; Claude ran the checks). `clip_probe`: pelvis fixed (was 77 cm float / 75 cm pop),
   all 3 switches PASS, stand-up ends facing aft (+90°), floor PASS on stand_up/hook_up/hooked. **Leftovers (fold into the
@@ -688,6 +694,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
 | NEON-044b clip fixes | Neon (ran on Hydrogen by mistake) | 1 | Claude ran clip_probe/check (no Node on Mac); crew.js fallback fix | merged 6 Dec 12:40; core bug fixed, 3 small leftovers to packs |
+| NEON-047 props + NEON-049 static lines | Neon (remote) | 1 each | none | merged 6 Dec 13:45; clean, first time |
 | SCOUT-004 motion notes | Scout | 1 | none (report only; all 19 behaviours, 14 base clips all real UAL names, real sources) | merged 6 Dec 12:30; `reference/motion-notes.md` feeds the C2b clip-pack briefs |
 | QA-002 for NEON-046 | Scout | 1 | none | pushed after the merge; READY, agrees with Claude; adds: placeholder head-turn clip shows a raised arm until clips land |
 | NEON-046 crew runtime (`?crew`) | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; Neon had no node, check.mjs re-run by Claude = PASS; jump light read from lamp colours since `ctx.lighting` doesn't expose it; face-edge rim lines are the rig's, same in `crowd=19` → C4) | merged 6 Dec (C2a code); +30 draws cruise, 0.3–0.7 ms JS headless; probe: all 19 flinch on a bump, look up ~2–5 s after red, back down |
