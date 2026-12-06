@@ -7,6 +7,15 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **CREW PLAN DECIDED (strategy chat, session 19, 5 Dec ~19:45). See "Crew plan" below (replaces the tier-4 plan).**
+  Men become skinned meshes (dressed body on a skeleton) moved by clips: Quaternius Universal Animation Library
+  (CC0, same skeleton) as the mocap base, Neon-scripted cabin moves, code layer for sway/flinch/look-up. Stage **C1
+  = one man moves** (seated idle → stand → hook up) in a **Clip lab** (`?animlab`) + a 19-man crowd stress test.
+  **Briefs on main:** SCOUT-003 (sources + licences), NEON-043 (skinned rig), NEON-045 (Clip lab + crowd test):
+  start all three now, in parallel. **NEON-044** (first 3 clips + `anim_check.py`): start once SCOUT-003 is merged
+  (it names the mocap clips to use). NEON-032/027 dropped, 026 moved to C4. Contract: `tools/blender/README.md`
+  "Rig and clips". **Next (strategy):** "Scout pushed SCOUT-003" → Claude reviews, then John starts 044;
+  "Neon pushed 043/045" → review (Scout QA-002 first).
 - **LIGHTING PARKED (John 19:15, after r33): "pretty good shape, ambience in a good place".** No more lighting passes
   unless John reopens it. **Biggest quality gap now = the men: no animation, they snap from seated to standing.**
   Note for strategy: the tier-4 plan (baked poses + morph fidgets, NEON-032/027) still swaps poses instantly; a real
@@ -226,30 +235,104 @@ That was the ceiling, not Neon's skill. More passes of shape and lamp tuning wou
 - Scout researches the next tier while Neon builds the current one.
 - Sound is out of scope here (John: visuals only), but parked as the other half of a trailer's punch.
 
-## Tier 4 plan: the real-model men (decided 5 Dec, session 10)
-**John's direction:** faces a **mix** (blackened, streaked, clean). The stick is **"subtle but nervous"**: nobody keeps
-perfectly still (knees bouncing, hands to straps, quick glances, shifting), each man on his own rhythm, plus 3–4
-distinct moments. Neon stays the workhorse, driving Blender from scripts on John's computer (NEON-020 proved it).
-**How it's built:** a CC0 base body (Quaternius, regular male) + kit modelled in Blender scripts, one part per job,
-fitted together by an assembler (contract: `tools/blender/README.md`). Kit is modelled by us, not downloaded:
-consistent style, CC0, no licence tangles.
-**How it runs on the phone:** each pose (seated a/b/c, standing hooked, shuffle) is baked into one mesh with the
-kit on, instanced (one draw call per pose and variant). Nervousness = **morph targets** (shape keys baked from the
-fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), each man on his own random rhythm.
-3 kit/face variants + per-man colour tints. Full detail ≤ 18k triangles per man near the camera, ≈ 6k further away.
-**Stages, each a visible jump:**
-- **4a parts:** 021 body/suit/faces/poses, 023 chutes/harness, 024 gear **merged 5 Dec**; 022 helmet to come. Base
-  body is Quaternius *Superhero* male (the only free one), slimmed by the assembler.
-- **4b assembler + swap** (NEON-025 = layout fixes + slim + ONE man behind `?newman`, the mock-up gate; then
-  NEON-025b): parts → three dressed variants, poses, morphs, far versions → the game. First
-  output is one dressed man in the cabin for John to approve (mock-up gate), then all 18. Old men stay behind
-  `?oldmen2`. This is the big trailer-shot change.
-- **4c surfaces on the men** (NEON-026): cloth, webbing, leather, helmet net textures (tier 3 picks), flag armband,
-  82nd patches, face camouflage detail (**021's "full" face must read as burnt-cork/greasepaint: blotchy dark grey-
-  black, irregular edges; not a darker skin tone. "Streak" needs to show at cabin distance.**)
-- **4d moments** (NEON-027): 3–4 distinct men (asleep head back, praying head down, checking a buckle, staring out
-  the window), timed with the story; the standing and shuffle motion polished.
-- Research and testing by Scout alongside (SCOUT-001 kit dossier now; QA after each stage).
+## Crew plan: the stick comes alive (decided 5 Dec, session 19; replaces the tier-4 plan)
+**Goal:** 18 men + the jumpmaster that move like a AAA trailer crowd at cabin distance. While waiting, each man has
+his own behaviour on his own rhythm (nervous, fidgeting, praying, eating, sleeping, gear checks, window, a word or a
+look with a neighbour); they flinch at flak and look up at the red light; then stand, hook up, check, shuffle and go
+out **without a single snap**. Same ride, same scope, ship gate kept.
+
+**Why the old tier-4 plan can't get there:** it baked each pose into a fixed mesh and faked fidgets with morphs
+(in-between shapes). Morphs can only wiggle around one pose, so standing up would still be an instant swap.
+Moving between poses needs a skeleton.
+
+### 1. How the movement is made (recommended: A)
+- **A. Skeleton animation, mocap base + scripted layers + code on top.** *(recommended)* Each man is a
+  **skinned mesh**: the dressed body is glued to a skeleton (the Quaternius bones we already use), and an
+  **animation clip** (a recording of how each bone turns over a few seconds) moves it. three.js's **AnimationMixer**
+  plays clips, **crossfades** (blends one clip into the next over ~0.3 s, which is what kills the snap) and stacks
+  **additive layers** (a small movement added on top of whatever is playing, e.g. a glance on top of an idle).
+  Clips come from three places:
+  1. **Mocap base (motion capture = real people recorded):** Quaternius **Universal Animation Library 1 + 2**,
+     CC0, built for the *same* Universal Base Characters skeleton, so no retargeting (copying motion between
+     different skeletons). 120 + 130 clips incl. sitting, idles, walks. Scout confirms what's usable (SCOUT-003).
+  2. **Scripted in Blender by Neon:** cabin-specific moves no library has (hands on reserve straps, prayer, chocolate
+     bite, hook-up reach to a 1.74 m cable), built as keyframes from our pose library (`w7_poses.py`) or as layers on
+     a mocap base.
+  3. **Code (cheap and alive):** breathing and plane sway from `ctx.motion` on spine/neck, flinch on each flak
+     `bump()`, heads turning to the red light (look-at), per-man speed and time offsets so no two men match.
+- B. Morphs only (the old plan): cheapest, but transitions still snap. Fails the brief.
+- C. Mixamo: big library, but its terms forbid passing on the raw animation files, and our public repo would contain them.
+  Not worth the risk with a CC0 library on the same skeleton (Scout double-checks).
+- **Blunt risk:** keyframes typed by an AI from Python look stiff. Rule: **mocap base wherever a clip exists**;
+  scripted clips are short layers and holds, and the code layer (breath, sway, noise) keeps holds from freezing.
+
+### 2. Quality bar at cabin distance (what AAA means here)
+| Matters most (spend here) | Cheap fakes that pass | Not doing (scope) |
+| --- | --- | --- |
+| Silhouette in motion: weight, anticipation before standing, follow-through | Plane sway + breathing in code on every man | Facial animation, eyes, lip sync |
+| Heads: where each man looks is the strongest "alive" cue | Look-at in code (red light, neighbour, window) | Cloth simulation |
+| Hands landing on things (straps, knees, reserve, cable) | 3 hand shapes (relaxed, grip, fist) inside clips | Finger acting |
+| Feet planted, no sliding; nothing passes through kit | Gum = small jaw/head rhythm, no mouth model | Per-man unique clips |
+| Never two men in sync | Random speed ±10%, offsets, mirrored clips | Physics ragdoll at the door |
+| Secondary motion on loose kit (chin strap, static line) | Static line = one dynamic line mesh; jiggle later (C4) | Sound (still parked) |
+Faces stay as approved in `?newman` (mix of blackened/streaked/clean); camo detail is NEON-026 in C4.
+
+### 3. Phone cost (budget; ship gate r25c must hold: 60 in cruise, clean locked 30 from flak on)
+| Item | Budget | Estimate / note |
+| --- | --- | --- |
+| Draw calls | +19 main, +19 moon shadow, +19 jump shadow (red→green only) | ~60 today → ≤ 120 worst (guide 250). Each man = 1 mesh, 1 material (vertex colours, as `?newman`) |
+| Detail levels | near ≤ 12k tris (6 nearest the camera, re-picked every 0.5 s), far ≈ 4k | both share one skeleton; shadows always drawn from the far mesh |
+| GPU, men total | ≤ 2.0 ms cruise · ≤ 3.0 ms red/green | skinning ~0.1M vertices/frame: small on iPhone 17; fragment cost ≈ today's men |
+| CPU (JS), men total | ≤ 1.0 ms | 19 mixers × 2–3 clips × ~65 bones; far men animate at half rate |
+| Download | ≤ 3 MB for all men files | 3 face variants × near/far + clip files |
+**Per-stage test:** C1 ends with a **crowd stress test** (`?ridetest&crowd=19`: 19 copies of the moving mock-up man
+replace the old men) *before* we build the real stick. Every later stage: cost ticket in the brief, headless numbers in
+Claude's review, John's warm `?ridetest` decides (bump `BUILD`). Over budget → fix brief, never merge.
+
+### 4. Workflow (Neon builds, Scout researches and pre-reviews, Claude plans, reviews, owns the core)
+- **Contract first** (`tools/blender/README.md`, section "Rig and clips"): one rig file, clips in separate files,
+  bone names, origin, root-motion sidecar, checks. Because clips live apart from the man, **several Neon agents author
+  clip packs in parallel** with no shared files.
+- **Fenced jobs:** one owner per file; each clip pack = 2–3 clips + its own script + its own output. 3–5 Neon agents
+  and 1–2 Scout jobs at once, as John prefers.
+- **Self-checks in Blender, automated** (`anim_check.py`, built in NEON-044, run on every clip): loop seam (first =
+  last frame), feet and seat contact drift ≤ 1 cm, kit overlap on the **dressed, slimmed** man at sampled frames
+  (reuses the assembler's checks), no scale keys, sidecar written. Plus an 8-frame contact strip JPG per clip.
+- **Mock-ups reach John only in the game light:** the **Clip lab** (`?animlab`, NEON-045): one man in a real seat in
+  the real cabin light, clip picker, loop, slow-motion, A/B compare. Review card = one link + what to look for.
+- **Gates:** Neon self-check → Scout QA-002 pre-review (must push, or Claude doesn't wait) → Claude reviews strip +
+  check output + lab headless → merge → John on the phone. Claude re-runs Blender only when the rig changes.
+- **Lessons built in:** 025 (parts fine alone, broken together → checks on the assembled man; Blender studio renders
+  lied about the cabin look → judge in game light); 025b (fix rounds on the same branch, Claude prepares it with
+  latest main); QA-002 for 025b never pushed (don't wait on Scout); 041 (describe what the code does, show before and
+  after side by side); 021 (one allowed file per bullet); Carbon too costly (Neon default); stop rule (a pass with no
+  visible change ends that line).
+
+### 5. Keep or redo from tier 4
+| Work | Verdict |
+| --- | --- |
+| NEON-021/022b/023/024 parts, palette, budgets, `?newman` look (tones, rim weights, one-draw merge) | **Keep** |
+| `assemble.py` (slim, overlap/gap checks) | **Keep, extend**: export skinned near + far instead of one baked pose (NEON-043). SLIM gets applied *into* the rest pose, widths only, so clips can't undo it |
+| `w7_poses.py` poses + fidgets | **Keep** as keyframe material for scripted clips |
+| `stick.js` / `stick-moves.js` (instanced swap, timings) | **Redo in C2/C3**: per-man state machine driving clips; timings and exit order kept |
+| NEON-032 (all 18 baked + morph fidgets) | **Dropped**, replaced by C2a |
+| NEON-027 moments | **Folded** into the C2b clip packs |
+| NEON-026 surfaces/face camo | **Keep, moved to C4** (textures must go in one atlas to stay one draw per man) |
+
+### 6. Stages (each a visible jump; ~2–3 short Claude sessions each, Neon does the labour)
+- **C1 — One man moves (mock-up gate).** SCOUT-003 sources + licences · NEON-043 skinned rig · NEON-045 Clip lab +
+  crowd test · then NEON-044 first clips (seated nervous idle loop, stand up, hook up) + `anim_check.py`.
+  *Done when* John approves the motion in the lab on his phone and `?ridetest&crowd=19` keeps cruise ≥ 57.
+- **C2a — The whole stick breathes.** All 19 skinned men in the ride (old men behind `?oldmen3`), near/far switch,
+  3 idle loops spread over the stick, code layer: sway, breath, flinch at bumps, look up at the red light.
+- **C2b — Personalities.** Clip packs in parallel: idles (nervous, fidgeter, stoic · praying, sleeping, window) and
+  one-offs (glance, buckle check, helmet adjust, wipe face, shift, lean-and-word + nod reply, chocolate bite with
+  prop), plus a per-man schedule in code (each man: one idle + his own one-offs on his own timer).
+- **C3 — Red light to the door.** Stand up, hook up (static lines appear and ride the cable), check equipment,
+  shuffle, door turn and exit, jumpmaster in the door; root motion handed to `stick-moves.js`. *Done when* there is
+  no snap anywhere and red/green stay a clean locked 30.
+- **C4 — Finish.** NEON-026 surfaces/face camo, jiggle on loose kit, John's polish list. Then ship.
+Scope guard: anything new goes to *Parked*; no new behaviours mid-stage.
 
 ## Status — updated 5 Dec 2026 (session 12)
 - **Session 12 (review desk): NEON-015d merged** (+ Claude repair: green-light blackout). Earlier: no new pushes. r13 beam notes → NEON-015e (015d was already running). iPhone ~31 fps in
@@ -383,6 +466,7 @@ fidget poses) driven per man in code (`InstancedMesh.setMorphAt`, three r169), e
 | 5 Dec | AA fire: three types (20 mm streams that pass us, 37 mm strings, small arms near DZ) (NEON-029). |
 | 5 Dec | **Performance:** steady 60 on a warm phone, clean locked 30 fallback; measure first (`?bench` v2), then cut. See Performance plan. |
 | 5 Dec | ~~fps cost ticket:~~ (replaced by the ms cost ticket in Performance plan) no pass may lower John's `?bench` flak number; men ≤ 12k near (~6 nearest) / ≈ 4k far. Auto-resolution stays as safety net. |
+| 5 Dec | **Crew plan:** skinned men + clips (UAL CC0 mocap base, Neon-scripted layers, code reactions); one-man mock-up in a Clip lab first; stages C1–C4. Morph-only fidgets dropped. |
 | 4 Dec | Story skeleton (`director.js`, `?story`) built overnight as the backbone for stages 5–6; content still to come. |
 
 ## Stages
