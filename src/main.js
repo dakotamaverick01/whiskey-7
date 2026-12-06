@@ -36,7 +36,7 @@ const modules = kept.map(([m]) => m.create(ctx));
 const names = kept.map(([, n]) => n);
 // Optional test modules (Crew plan C1): loaded only when their flag is in the address, so helpers can build them
 // without touching this file, and a missing file never breaks the ride. ?animlab = Clip lab, &crowd=N = crowd test.
-const OPTIONAL = [['animlab', 'anim-lab', './scene/anim-lab.js'], ['crowd', 'crowd-test', './scene/crowd-test.js'], ['crew', 'crew', './scene/crew.js']];
+const OPTIONAL = [['animlab', 'anim-lab', './scene/anim-lab.js'], ['crowd', 'crowd-test', './scene/crowd-test.js'], ['crew', 'crew', './scene/crew.js'], ['props', 'crew-props', './scene/crew-props.js']];
 for (const [flag, name, file] of OPTIONAL) {
   if (!new URLSearchParams(location.search).has(flag)) continue;
   import(file).then((m) => { modules.push(m.create(ctx)); names.push(name); })
