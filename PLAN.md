@@ -7,11 +7,21 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **C1 review desk (session 20, 5 Dec ~22:00).** **SCOUT-003 merged** (report only): free UAL packs = 43 clips each,
-  best stand-up `Sitting_Exit`, idle `Sitting_Idle_Loop` (near frozen), bone names match but rest angles/proportions
-  differ; no CMU/Mixamo. **NEON-044 brief updated** with those findings (retarget from rest, pelvis ×1.035, download
-  steps) → **044 can start now.** **NEON-043 merged** (rig files `assets/men/rig/trooper_*.glb`, contract met; shoulders may read a touch wider, judge in
-  lab). Next: "Neon pushed NEON-045" → QA-002 → review; then 044 (its checker now has a real rig).
+- **C1 review desk (session 21, 6 Dec ~00:15). NEON-044 NOT merged → fix round NEON-044b (same branch).**
+  Clip shapes are good (anticipation, reduced lean, reach), but **pelvis location is wrong in every clip**, measured
+  in the real Clip lab with the new **`tools/clip_probe.mjs`** (fixed 30 fps clock, lab's own hand-off rules; on main
+  without clips the rig measures 1.6 cm = correct): seated man floats **77 cm** above the floor, stand-up ends
+  **37 cm through the floor**, standing clips float 5–9 cm, **75 cm pop** at stand_up → hook_up (endOffset vs clip
+  pelvis disagree; `root` bone also keyed), `idle_nervous` almost frozen (head 4 cm, hand 10 cm, feet 7 mm),
+  `idle_hooked` feet slide 7–10 cm. Neon's `anim_check.py` missed it (drift ≠ position). Scout QA-002 for 044 never
+  pushed (didn't wait). **Claude merged main into `neon/044-first-clips`** so the lab + probe are on it.
+  **John chose (multi-agent): 3 jobs now, clip packs next.** Now, in parallel (no shared files):
+  **NEON-044b** (pelvis fix, no pop, readable idle, anim_check `floor` + `chain`, CLIP_PROBE PASS) ·
+  **NEON-046** crew runtime behind `?crew` (19 skinned men in their seats, cast faces, breath/sway/flinch/look-up;
+  C2a code, works with whatever clips are on main) · **SCOUT-004** motion notes (timings + key poses for every cast
+  behaviour). **After 044b merges:** extract the retarget into a shared helper, then **3 Neon clip packs at once**
+  (seated idles · sleep/pray · one-offs) + QA-002 per push. Rule from now: every clip review runs `clip_probe.mjs`.
+  Next: "Neon pushed 044b/046" or "Scout pushed 004" → review (QA-002 first if pushed).
 - **CREW PLAN DECIDED (strategy chat, session 19, 5 Dec ~19:45). See "Crew plan" below (replaces the tier-4 plan).**
   Men become skinned meshes (dressed body on a skeleton) moved by clips: Quaternius Universal Animation Library
   (CC0, same skeleton) as the mocap base, Neon-scripted cabin moves, code layer for sway/flinch/look-up. Stage **C1
@@ -655,6 +665,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-044 first clips + anim_check | Neon | 1 | none (Claude built `tools/clip_probe.mjs` to measure in game) | 6 Dec: not merged; pelvis wrong in every clip (float 77 cm, pop 75 cm) → 044b |
 | NEON-025 assembler + mock-up man | Neon | 1 so far | none | 5 Dec: not merged; floating kit, unreadable in cabin → 025b |
 | NEON-040 light diet (perf) | Neon | 1 | **Yes, small:** placards back to receiving shadows (glowed at red). Neon's receiver cut was cautious but correctly reasoned. | merged 5 Dec (performance) |
 | NEON-028 clouds deck + fog bank | Neon | 1 | none | merged 5 Dec (strategy); puffs gone, bank reads |
@@ -689,6 +700,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 | NEON-018 flak at trailer quality | Neon | 1 | none | merged 5 Dec; clear gain at the door |
 | NEON-015 shadows + beams | Neon | 2 (015, 015b) | none; Claude diagnosed for 015c | 015b merged 5 Dec as foundation; patches on men + beams still missing → 015c (last round) |
 | NEON-015c window light + beams | Neon | 1 | none | merged 5 Dec; beams yes, window shapes no (line closed) |
+| NEON-045 Clip lab + crowd test | Neon | 1 | none (Scout QA-002 not pushed, didn't wait; lab hides the old man in its seat via `ctx.stick.mesh` = harmless contract stretch; `endOffset` untested until 044; anim-lab.js 15.2 KB, split before growing) | merged 5 Dec (crew C1); 19 men = 38 draws, 0.36 ms JS headless |
 | NEON-043 skinned rig | Neon | 1 | none (Scout QA-002 READY, rebuilt live; helmet gap 2.02/2.0 cm from Draco accepted; clavicle slim dropped to keep bone lengths, judge shoulders in lab) | merged 5 Dec (crew C1); clean, contract met first time |
 | SCOUT-003 animation sources | Claude (John ran it as Scout's brief) | 1 | none; branch predated the cast commit, only the report taken | merged 5 Dec (crew C1); clear, evidence-backed; key finding: 43 clips/pack, rest angles differ → NEON-044 brief updated |
 | QA-001 full ride | Scout | 1 | Claude kept 6 shots, triaged faults | merged 5 Dec; useful; 2 of 11 were false |
