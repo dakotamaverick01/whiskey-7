@@ -8,6 +8,7 @@ import { createPost } from './core/post.js';
 import { createBench } from './core/bench.js';
 import { createAutoRes } from './core/autores.js';
 import { createRideTest } from './core/ridetest.js';
+import { initSlDebug } from './core/sldebug.js';
 import * as cabin from './scene/cabin.js';
 import * as lighting from './scene/lighting.js';
 import * as stick from './scene/stick.js';
@@ -43,6 +44,7 @@ const perf = createPerf(ctx);
 const bench = createBench(ctx, post);   // ?bench: one-tap phone speed test
 const autoRes = createAutoRes(ctx, post);   // steps sharpness down when the phone can't hold 60
 const rideTest = createRideTest(ctx);   // ?ridetest: logs fps + sharpness through the ride, one line to copy
+initSlDebug(ctx);   // ?sldebug: live on/off switches for each searchlight candidate
 if (new URLSearchParams(location.search).has('debug')) window.__w7 = ctx;   // for review tools
 
 document.getElementById('go').addEventListener('click', () => {

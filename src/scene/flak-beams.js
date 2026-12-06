@@ -1,5 +1,6 @@
 // src/scene/flak-beams.js — Volumetric searchlight cones in haze + source glows, cloud bloom & window wash
 // 2 draw calls (instanced soft cones + instanced additive glows/wash), zero per-frame allocs.
+import { SL } from '../core/sldebug.js';
 
 const { abs, cos, hypot, max, pow, random, sin, PI } = Math;
 const BEAMS = 6;
@@ -202,6 +203,9 @@ export function createBeams(THREE, root, AIR, GY) {
 
   function update(dt, t, active, aF, bursts) {
     bMat.uniforms.uT.value = t;
+    if (SL.fireOutside) { if (active) nextPass = 0; SL.fireOutside = false; }
+    beamMesh.visible = SL.cones;
+    let wMax = 0;
     if (active && (nextPass -= dt) <= 0) {
       let best = null, sc0 = 1e9;
       for (const b of beams) {
@@ -254,7 +258,8 @@ export function createBeams(THREE, root, AIR, GY) {
       // Closest approach to cabin for close-pass window wash (exact existing behavior)
       const tP = clamp(-b.bx * dx + (1.1 - GY) * dy + (1.5 - b.bz) * dz, 0, BEAM_LEN);
       const px = b.bx + dx * tP, py = GY + dy * tP, pz = b.bz + dz * tP;
-      const w = sstep(34, 10, hypot(px, py - 1.1, pz - 1.5)) * ef * aF;
+      const w = sstep(34, 10, hypot(px, py - 1.1, pz - 1.5)) * ef * aF * (SL.wash ? 1 : 0);
+      if (b.pT > 0) wMax = max(wMax, sin((1 - b.pT / b.pD) * PI) * ef * aF);
 
       // Check if any active flak smoke cloud sits near this beam so the beam brightens through smoke
       let smokeH = 0.5, smokeStr = 0;
@@ -277,7 +282,7 @@ export function createBeams(THREE, root, AIR, GY) {
       set4(bS, i, smokeStr, 1.0, 0, 0);
 
       // Bright searchlight source glow near the ground (blooms softly at the projector)
-      if (cA > 0.004) {
+      if (cA > 0.004 && SL.cones) {
         putGlow(b.bx, GY + 3.5, b.bz, 28, 0.95, 1.25, 1.85, cA * 1.65);
         // Subtle cloud-deck scatter glow where beam crosses mid-level cloud band (~y = 4)
         if (dy > 0.25) {
@@ -297,6 +302,7 @@ export function createBeams(THREE, root, AIR, GY) {
       }
     }
 
+    SL.outsideNow = wMax;
     bGeo.instanceCount = BEAMS;
     for (const k in bAttrs) bAttrs[k].needsUpdate = true;
     gGeo.instanceCount = gN;
