@@ -357,16 +357,20 @@ light, breathes and sways with the plane, nobody in step.
 | Port 9 | Stoic: the calm one | checks a buckle, looks at the jump lights | full | first trooper out |
 | Jumpmaster | Watches the door and the jump lights, looks down the stick | checks his watch, a word to Port 9 | streak | port seat by the door |
 | Starboard 1 | Fidgeter: pats pockets, checks his rifle case | glances at you | full | nearest you on the far side |
-| Starboard 2 | Stoic, chewing gum | a word with Starboard 3 | clean | talking pair |
+| Starboard 2 | Stoic, smoking: slow drags, the ember glows | a word with Starboard 3; stubs it out on the floor when the flak starts (135 s) | clean | talking pair; cigarette prop + ember (glow only, no real light) |
 | Starboard 3 | Nervous: hand going to his reserve strap | nods back to Starboard 2 | streak | talking pair |
 | Starboard 4 | Praying: hands clasped on his reserve, head bowed | | full | |
-| Starboard 5 | Asleep: head back against the wall, mouth open | jolts awake at the first big flak burst | clean | the other sleep pose: keep whichever reads better |
-| Starboard 6 | Eating: chocolate, slower than Port 3 | offers a piece to Starboard 7 | streak | chocolate bar prop |
+| Starboard 5 | Asleep: head back against the wall, mouth open | jolts awake at the first big flak burst | clean | John: one of each sleep pose; keep whichever reads better |
+| Starboard 6 | Eating: chocolate, slower than Port 3 | breaks off a piece and hands it to Starboard 7 | streak | chocolate prop; **hand-off kept (John)** |
 | Starboard 7 | Fidgeter: helmet adjusts, shifts weight | wipes his face, takes the offered piece | full | |
 | Starboard 8 | Staring across at the windows | | clean | |
 | Starboard 9 | Nervous: knees bouncing | looks at the jump lights | full | |
-Counts: nervous 4 · fidgeter 3 · stoic 3 · praying 2 · eating 2 · asleep 2 · window 2 · jumpmaster 1. That's 8 loops
-and ~14 one-offs; the C2b clip packs are sized from this table.
+Counts: nervous 4 · fidgeter 3 · stoic 3 (one smoking) · praying 2 · eating 2 · asleep 2 · window 2 · jumpmaster 1.
+That's 8 loops + a smoking variant and ~14 one-offs; the C2b clip packs are sized from this table.
+**John's picks (19:58):** one sleeper of each pose; the chocolate **hand-off stays** and **one man smokes** (both flagged
+as extra work). Claude's rule for them: they go in **their own last C2b pack** (hand-off pair clip + cigarette prop and
+ember), so the rest of the stick never waits on the two hardest moves. Ember = a tiny glowing point (bloom does the
+rest), no real light, so ~0 cost. If the hand-off still doesn't line up after 2 rounds, it falls back to "eats alone".
 Scope guard: anything new goes to *Parked*; no new behaviours mid-stage.
 
 ## Status — updated 5 Dec 2026 (session 12)
