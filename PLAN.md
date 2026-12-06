@@ -7,6 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **NEXT (John 19:02): "moonlight goes away when other lights come through those windows, comes back when they're
+  gone; moonlight should be consistent."** Two causes found (not fixed yet, do in a fresh chat):
+  1. `beams.js`: one shaft instance per window; when the searchlight `hit > 0.01` that instance is turned into a
+     searchlight shaft (`continue`), so the moon shaft on that window vanishes for the sweep. **Fix (no decision
+     needed):** 2× instances (first N = moon, second N = searchlight), same draw call, no new light.
+  2. `lighting.js` flak flashes **borrow the moon light**: `moonGoalPos.set(6*side, posY, z*0.4)` + orange colour +
+     boost, then it eases back (3.2/s), so the moon patches slide away every flak flash (every 4–8 s, 70% of flashes).
+     **John's decision pending:** A (rec.) moon stays fixed; flak = colour/brightness bump on the moon + hemi + door
+     fill (no movement), zero cost, flashes lose their side direction · B separate flak light (≈ +1 light, risks the
+     60/30 gate, needs `?ridetest`) · C leave flak as is, fix only part 1.
 - **r32 (stamp 1205-1900): searchlight sweep angle REVERTED to r30.** John on r31: the steep sweep "comes in from like the
   11 o'clock position looking forward and gets clipped weirdly by the plane". Sweep spot + shafts back to the r30
   angle (steep version behind `?slangle=1`, not planned). **Moon change from r31 kept** (higher, ≈ −35%; John didn't
