@@ -7,6 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Light directions r31 (perf chat, stamp 1205-1857).** John r30 (wash gone, scan gone): moonlight "a little intense, feels
+  like actual light coming in rather than soft moonlight"; light looks like it comes in straight, should come **up from
+  the ground at oblique angles, shining up through the windows**. Claude change, new `src/scene/light-dirs.js`
+  (lighting.js was at the 15 KB limit): moon ~7.5° → ~20° from above, ×1.75 → ×1.12 (≈ −35%; beams.js moon shafts
+  soften with it), moon shadow box ±1.5 → ±1.65; cabin sweep spot now enters low and aims up and along the sweep onto
+  the opposite upper wall/ceiling; searchlight shafts tilt up (+0.18 → +0.62, plus sweep lean), length 2.15 → 1.55.
+  `?oldlight` = r30 look. No new lights (no cost). Card **r31-light-angles**: new vs `&oldlight`.
 - **SEARCHLIGHT SETTLED (r29, 18:20): John on `?sldebug`: "the wash lights are the alien scan; the rest are in pretty
   good shape."** Fix (Claude, r30, stamp 1205-1820): close-pass **wash off by default** (`SL.wash` in
   `src/core/sldebug.js`; `?slwash=1` = old look; the panel still toggles it). This also drops the cone's close-pass
@@ -40,7 +47,7 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   `index.html` so every `src/` file loads as `?v=<stamp>` (import map), and every link Claude gives John carries
   `&v=<stamp>` → his phone fetches the new version as soon as GitHub Pages has deployed (~1–2 min after push).
   **Rule (all chats): run `stamp.mjs` before every push John will test, put the printed stamp in the card links.**
-  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1820**.
+  (Assets like `.glb` are not stamped; a changed model can lag ≤ 10 min.) Current stamp **1205-1857**.
 - **PERF SHIP GATE MET (r25c, 5 Dec ~17:10).** `[build r25c hold]` warm: `cruise 57/56 · flak 37/29 · red 30/29 ·
   green 30/29`, pr 1.5, 30 lock on once at 151 s and never off, John: "perfectly smooth the whole time". Target met
   as John defined it (60 in cruise, clean locked 30 from flak on). **From now on every new pass keeps this:** a cost
