@@ -188,7 +188,7 @@ export function create(ctx) {
       const mixer = new THREE.AnimationMixer(cloned);
       const action = mixer.clipAction(clip);
       action.setLoop(THREE.LoopRepeat, Infinity);
-      action.timeScale = 0.9 + rand() * 0.2;
+      action.timeScale = 0.72 + rand() * 0.16;
       action.play();
       action.time = rand() * clip.duration;
       mixer.update(0);
