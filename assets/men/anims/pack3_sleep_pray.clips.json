@@ -1,0 +1,100 @@
+[
+  {
+    "name": "idle_sleep",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 13.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Port 5 asleep slumped forward on reserve: head ~40 deg down, 6.5 s heavy breathing, one micro-nod slip and half-catch."
+  },
+  {
+    "name": "idle_sleep_back",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 14.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Starboard 5 asleep head back against wall: chin up, head rolled ~13 deg sideways, 7 s breathing, one vibration slide."
+  },
+  {
+    "name": "idle_pray_rosary",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 10.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Port 2 praying with rosary: head bowed ~32 deg, hands at chest holding rosary, 3 bead advances and one lift toward chin."
+  },
+  {
+    "name": "idle_pray",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 12.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Starboard 4 praying hands clasped on reserve: head bowed ~28 deg, long still holds, one slow squeeze to 32 deg."
+  },
+  {
+    "name": "once_wake_jolt",
+    "file": "pack3_sleep_pray.glb",
+    "loop": false,
+    "seconds": 2.0,
+    "from": "idle_sleep",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Sleepers jolt awake at first big flak burst: 0.15 s freeze, 0.3 s sharp snap upright, look 25 deg L then 30 deg R, settle to seated neutral."
+  },
+  {
+    "name": "idle_awake_after",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 9.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Awake and rattled after jolt: seated neutral at frame 0, fast breathing, hands gripping reserve sides, two quick window looks."
+  },
+  {
+    "name": "once_cross_self",
+    "file": "pack3_sleep_pray.glb",
+    "loop": false,
+    "seconds": 3.0,
+    "from": "idle_pray_rosary",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Port 2 crosses himself at red light: right hand (rosary) touches forehead, chest, left shoulder, right shoulder, returns to chest."
+  }
+]
