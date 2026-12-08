@@ -7,6 +7,19 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
+  1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
+  only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
+  `&rimdebug`, `ridetest&crowd=19`, plain ride. **Probe on a fixed 60 fps clock** (headless runs ~1 fps and dt clamps at
+  0.1, so patch rAF/`performance.now` or the story barely moves): C3 closest pelvises **0.29 m** (main 0.14) ✓, walk to
+  slot capped ✓, 055 doesn't disturb it. Still fast: the **stand-up clip itself** carries the pelvis ~0.4 m forward in
+  ~0.4 s (≈2–2.5 m/s; far men read double, they update every 2nd frame) → phone decides, brief only if it lurches.
+  **Claude's repairs:** `crew.js` CAST → Port 2 `idle_pray_rosary`, Starboard 5 `idle_sleep_back`, one-offs to `_l/_r`
+  twins (Port 3 `lean_word_r`, Stbd 2 `_l`, Port 4 `nod_reply_l`, Stbd 3 `_r`, Port 9 `look_lights_r`, Stbd 9 `_l`;
+  they silently didn't play before); wake trigger + energy picks use `startsWith('idle_sleep'/'idle_pray')` (both
+  sleepers wake ✓). **Watch:** `crew-layer.js` 15,310 B and `crew-stick.js` 15,280 B, ~50–80 B under the cap: split
+  before the next brief touching either. 055 men JS 1.1–1.7 ms headless (main 1.25–1.55) → phone readout decides.
+  **NEON-050** (pack 2) still `waiting`, never pushed. Focus card: full ride on the phone (`c4-stick`).
 - **Session 26 review desk (6 Dec ~16:20). NEON-053 MERGED + SCOUT-005 timings applied. Build `c3stick`, stamp
   1206-1620.** QA-002 053: READY. check PASS, allowed files only, `crew.js` hook = the 4 lines asked. Measured with a
   per-frame pelvis probe (`?debug`, `__w7.crew.men`): nobody vanishes (only hides are door exits), rise ripples
