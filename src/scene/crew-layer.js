@@ -45,11 +45,11 @@ export function createCrewLayer(ctx) {
 
   function pickEnergy(idle, rand) {
     const r = rand();
-    if (idle === 'idle_stoic' || idle === 'idle_pray') {
+    if (idle === 'idle_stoic' || idle.startsWith('idle_pray')) {
       if (stillN < 7 && r < 0.8) { stillN++; return 'still'; }
       return 'calm';
     }
-    if (idle === 'idle_sleep' || idle === 'idle_jumpmaster') return 'calm';
+    if (idle.startsWith('idle_sleep') || idle === 'idle_jumpmaster') return 'calm';
     if (idle === 'idle_window' || idle === 'idle_eat') {
       if (stillN < 7 && r < 0.48) { stillN++; return 'still'; }
       return 'calm';

@@ -165,7 +165,7 @@ export function createSchedule(ctx, men, entries, rand) {
     for (let i = 0; i < states.length; i++) {
       const st = states[i];
       const { man } = st;
-      if (man.idle !== 'idle_sleep') continue;
+      if (!man.idle.startsWith('idle_sleep')) continue;
       man.idle = 'idle_awake_after';
       if (!man.holder.visible) continue;
       if (wakeClip && st.phase === 'idle') {
