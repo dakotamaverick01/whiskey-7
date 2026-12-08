@@ -5,9 +5,9 @@ import * as THREE from 'three';
 
 const XFADE_IN = 0.3;
 const XFADE_OUT = 0.4;
-const MAX_ACTIVE = 3;
-const WAIT_MIN = 20;
-const WAIT_MAX = 60;
+const MAX_ACTIVE = 2;
+const WAIT_MIN = 40;
+const WAIT_MAX = 110;
 const FAST_MIN = 3;
 const FAST_MAX = 8;
 const WAKE_TIME = 135;
@@ -241,7 +241,7 @@ export function createSchedule(ctx, men, entries, rand) {
         if ((st.fadeTimer <= 0 && w <= 0.02) || st.fadeTimer <= -0.5) {
           finishFadeBack(st);
         }
-      } else if (st.clips.length) {
+      } else if (st.clips.length && st.man.layer?.energy !== 'still') {
         st.timer -= dt;
         if (st.timer <= 0) {
           if (activeCount < MAX_ACTIVE) {
