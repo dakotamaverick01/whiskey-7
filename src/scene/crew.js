@@ -20,24 +20,24 @@ const SHADOW_LAYER = 1;
 // Cast table (PLAN.md "Cast"): C2b edits only this table to plug in new idle clips.
 export const CAST = [
   { seat: 'Port 1', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_glance_door', 'once_check_buckle'] },
-  { seat: 'Port 2', face: 'clean', idle: 'idle_pray', oneOffs: ['once_cross_self'] },
-  { seat: 'Port 3', face: 'full', idle: 'idle_eat', oneOffs: ['once_lean_word'] },
-  { seat: 'Port 4', face: 'full', idle: 'idle_stoic', oneOffs: ['once_nod_reply', 'once_helmet_adjust'] },
+  { seat: 'Port 2', face: 'clean', idle: 'idle_pray_rosary', oneOffs: ['once_cross_self'] },
+  { seat: 'Port 3', face: 'full', idle: 'idle_eat', oneOffs: ['once_lean_word_r'] },
+  { seat: 'Port 4', face: 'full', idle: 'idle_stoic', oneOffs: ['once_nod_reply_l', 'once_helmet_adjust'] },
   { seat: 'Port 5', face: 'streak', idle: 'idle_sleep', oneOffs: ['once_wake_jolt'] },
   { seat: 'Port 6', face: 'clean', idle: 'idle_fidget', oneOffs: ['once_wipe_face', 'once_tug_strap'] },
   { seat: 'Port 7', face: 'full', idle: 'idle_window', oneOffs: ['once_look_boots'] },
   { seat: 'Port 8', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_wipe_mouth'] },
-  { seat: 'Port 9', face: 'full', idle: 'idle_stoic', oneOffs: ['once_check_buckle', 'once_look_lights'] },
+  { seat: 'Port 9', face: 'full', idle: 'idle_stoic', oneOffs: ['once_check_buckle', 'once_look_lights_r'] },
   { seat: 'Jumpmaster', face: 'streak', idle: 'idle_jumpmaster', oneOffs: ['once_check_watch'] },
   { seat: 'Starboard 1', face: 'full', idle: 'idle_fidget', oneOffs: ['once_pat_pockets', 'once_glance_you'] },
-  { seat: 'Starboard 2', face: 'clean', idle: 'idle_stoic', oneOffs: ['once_lean_word'] },
-  { seat: 'Starboard 3', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_nod_reply'] },
+  { seat: 'Starboard 2', face: 'clean', idle: 'idle_stoic', oneOffs: ['once_lean_word_l'] },
+  { seat: 'Starboard 3', face: 'streak', idle: 'idle_nervous', oneOffs: ['once_nod_reply_r'] },
   { seat: 'Starboard 4', face: 'full', idle: 'idle_pray', oneOffs: [] },
-  { seat: 'Starboard 5', face: 'clean', idle: 'idle_sleep', oneOffs: ['once_wake_jolt'] },
+  { seat: 'Starboard 5', face: 'clean', idle: 'idle_sleep_back', oneOffs: ['once_wake_jolt'] },
   { seat: 'Starboard 6', face: 'streak', idle: 'idle_eat', oneOffs: [] },
   { seat: 'Starboard 7', face: 'full', idle: 'idle_fidget', oneOffs: ['once_wipe_face', 'once_helmet_adjust'] },
   { seat: 'Starboard 8', face: 'clean', idle: 'idle_window', oneOffs: [] },
-  { seat: 'Starboard 9', face: 'full', idle: 'idle_nervous', oneOffs: ['once_look_lights'] },
+  { seat: 'Starboard 9', face: 'full', idle: 'idle_nervous', oneOffs: ['once_look_lights_l'] },
 ];
 
 function seeded(seed) {
