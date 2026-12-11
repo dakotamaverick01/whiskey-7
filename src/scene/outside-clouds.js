@@ -1,92 +1,63 @@
-// Far broken moonlit cloud deck + 1:45-2:04 fog bank (NEON-028).
-// Budget: 1 draw call at cruise (deck), 1 inside bank (fog shell), 0 over land/flak.
+// Far broken moonlit cloud deck + 1:45-2:04 fog bank + close window wisps (NEON-060).
+// Budget: 1-2 draw calls at cruise, 2 in bank (fog shell + wisps), 0 over land/flak.
 import { makeRng, SPEED } from './outside-shared.js';
 
-const DECK_Y = -120.0; // below aircraft, above sea (-150) for true parallax
-const BANK_IN_0 = 105.0, BANK_IN_1 = 108.0;   // 1:45, in over 3 s
-const BANK_OUT_0 = 120.0, BANK_OUT_1 = 124.0; // out over 4 s, clear by t=125
-const DECK_END_0 = 116.0, DECK_END_1 = 127.0; // thins out & ends before coast (~128 s)
+const DECK_Y = -120.0;
+const BANK_IN_0 = 105.0, BANK_IN_1 = 108.0;
+const BANK_OUT_0 = 120.0, BANK_OUT_1 = 124.0;
+const DECK_END_0 = 116.0, DECK_END_1 = 127.0;
 
 const wrap1 = (x) => ((x % 1) + 1) % 1;
 const smooth = (e0, e1, x) => {
   const u = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
   return u * u * (3 - 2 * u);
 };
+const TM = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 
-// 256x256 seamless periodic cloud-deck noise:
-// R = macro broken sheet fBm, G = medium billow detail, B/A = cloud-top height gradients (dH/du, dH/dv).
+// 256x256 seamless periodic cloud noise: R=macro fBm, G=medium billows, BA=height gradients.
 function buildDeckTexture(THREE) {
-  const N = 256;
-  const mask = N - 1;
-  const total = N * N;
-  const rand = makeRng(440606);
-
-  const makeGrid = (sz) => {
-    const g = new Float32Array(sz * sz);
-    for (let i = 0; i < g.length; i++) g[i] = rand();
-    return g;
+  const N = 256, mask = N - 1, total = N * N, rand = makeRng(440606);
+  const mkG = (sz) => { const g = new Float32Array(sz * sz); for (let i = 0; i < g.length; i++) g[i] = rand(); return g; };
+  const smp = (g, sz, u, v) => {
+    const x = u * sz, y = v * sz, xi = Math.floor(x), yi = Math.floor(y);
+    const fx = x - xi, fy = y - yi, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const x0 = ((xi % sz) + sz) % sz, y0 = ((yi % sz) + sz) % sz, x1 = (x0 + 1) % sz, y1 = (y0 + 1) % sz;
+    return (g[y0 * sz + x0] + (g[y0 * sz + x1] - g[y0 * sz + x0]) * ux) * (1 - uy)
+         + (g[y1 * sz + x0] + (g[y1 * sz + x1] - g[y1 * sz + x0]) * ux) * uy;
   };
-  const sample = (g, sz, u, v) => {
-    const x = u * sz, y = v * sz;
-    const xi = Math.floor(x), yi = Math.floor(y);
-    const fx = x - xi, fy = y - yi;
-    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-    const x0 = ((xi % sz) + sz) % sz, y0 = ((yi % sz) + sz) % sz;
-    const x1 = (x0 + 1) % sz, y1 = (y0 + 1) % sz;
-    const a = g[y0 * sz + x0], b = g[y0 * sz + x1];
-    const c = g[y1 * sz + x0], d = g[y1 * sz + x1];
-    return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy;
-  };
-
-  const g4 = makeGrid(4), g8 = makeGrid(8), g16 = makeGrid(16), g32 = makeGrid(32);
-  const w4 = makeGrid(4), w8 = makeGrid(8);
-  const d8 = makeGrid(8), d16 = makeGrid(16), d32 = makeGrid(32);
-
-  const macro = new Float32Array(total);
-  const detail = new Float32Array(total);
+  const g4 = mkG(4), g8 = mkG(8), g16 = mkG(16), g32 = mkG(32);
+  const w4 = mkG(4), w8 = mkG(8), d8 = mkG(8), d16 = mkG(16), d32 = mkG(32);
+  const macro = new Float32Array(total), detail = new Float32Array(total);
   for (let y = 0; y < N; y++) {
     const v = y / N;
     for (let x = 0; x < N; x++) {
-      const u = x / N;
-      const wx = (sample(w4, 4, u, v) - 0.5) * 0.14 + (sample(w8, 8, u + 0.31, v + 0.17) - 0.5) * 0.06;
-      const wy = (sample(w4, 4, u + 0.53, v + 0.29) - 0.5) * 0.14 + (sample(w8, 8, u + 0.11, v + 0.67) - 0.5) * 0.06;
+      const u = x / N, i = y * N + x;
+      const wx = (smp(w4, 4, u, v) - 0.5) * 0.16 + (smp(w8, 8, u + 0.31, v + 0.17) - 0.5) * 0.07;
+      const wy = (smp(w4, 4, u + 0.53, v + 0.29) - 0.5) * 0.16 + (smp(w8, 8, u + 0.11, v + 0.67) - 0.5) * 0.07;
       const mu = u + wx, mv = v + wy;
-      const i = y * N + x;
-      macro[i] =
-        sample(g4, 4, mu, mv) * 0.50 +
-        sample(g8, 8, mu + 0.19, mv + 0.43) * 0.30 +
-        sample(g16, 16, mu + 0.61, mv + 0.23) * 0.14 +
-        sample(g32, 32, mu + 0.37, mv + 0.71) * 0.06;
-      detail[i] =
-        sample(d8, 8, u + wy * 0.5, v - wx * 0.5) * 0.48 +
-        sample(d16, 16, u + 0.41, v + 0.13) * 0.34 +
-        sample(d32, 32, u + 0.73, v + 0.59) * 0.18;
+      macro[i] = smp(g4, 4, mu, mv) * 0.48 + smp(g8, 8, mu + 0.19, mv + 0.43) * 0.30
+               + smp(g16, 16, mu + 0.61, mv + 0.23) * 0.15 + smp(g32, 32, mu + 0.37, mv + 0.71) * 0.07;
+      detail[i] = smp(d8, 8, u + wy * 0.55, v - wx * 0.55) * 0.46
+                + smp(d16, 16, u + 0.41, v + 0.13) * 0.34 + smp(d32, 32, u + 0.73, v + 0.59) * 0.20;
     }
   }
-
   const data = new Uint8Array(total * 4);
   for (let y = 0; y < N; y++) {
-    const ym = ((y - 2) & mask) * N, yp = ((y + 2) & mask) * N;
-    const row = y * N;
+    const ym = ((y - 2) & mask) * N, yp = ((y + 2) & mask) * N, row = y * N;
     for (let x = 0; x < N; x++) {
-      const i = row + x;
-      const hL = macro[row + ((x - 2) & mask)] * 0.65 + detail[row + ((x - 2) & mask)] * 0.35;
-      const hR = macro[row + ((x + 2) & mask)] * 0.65 + detail[row + ((x + 2) & mask)] * 0.35;
-      const hD = macro[ym + x] * 0.65 + detail[ym + x] * 0.35;
-      const hU = macro[yp + x] * 0.65 + detail[yp + x] * 0.35;
-      const gx = (hR - hL) * 4.2;
-      const gy = (hU - hD) * 4.2;
-      const o = i * 4;
+      const i = row + x, o = i * 4;
+      const hL = macro[row + ((x - 2) & mask)] * 0.62 + detail[row + ((x - 2) & mask)] * 0.38;
+      const hR = macro[row + ((x + 2) & mask)] * 0.62 + detail[row + ((x + 2) & mask)] * 0.38;
+      const hD = macro[ym + x] * 0.62 + detail[ym + x] * 0.38;
+      const hU = macro[yp + x] * 0.62 + detail[yp + x] * 0.38;
       data[o] = Math.max(0, Math.min(255, Math.round(macro[i] * 255)));
       data[o + 1] = Math.max(0, Math.min(255, Math.round(detail[i] * 255)));
-      data[o + 2] = Math.max(0, Math.min(255, Math.round(128 + gx * 127)));
-      data[o + 3] = Math.max(0, Math.min(255, Math.round(128 + gy * 127)));
+      data[o + 2] = Math.max(0, Math.min(255, Math.round(128 + (hR - hL) * 4.6 * 127)));
+      data[o + 3] = Math.max(0, Math.min(255, Math.round(128 + (hU - hD) * 4.6 * 127)));
     }
   }
-
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = true;
@@ -95,128 +66,88 @@ function buildDeckTexture(THREE) {
   return tex;
 }
 
-// Non-integer scales & rotations prevent visible tiling across the whole horizon.
-const S1 = 920.0, C1 = 0.9272, N1 = 0.3746;  //  22 deg: macro broken sheet
-const S2 = 310.0, C2 = 0.7771, N2 = -0.6293; // -39 deg: medium stratocumulus tops
+// Three incommensurate scales & angles break up all visible repetition.
+const S0 = 2380.0, C0 = 0.5446, N0 = 0.8387; //  57 deg: domain warp & regional clearings
+const S1 = 890.0, C1 = 0.9336, N1 = 0.3584;  //  21 deg: macro broken sheet
+const S2 = 275.0, C2 = 0.7547, N2 = -0.6561; // -41 deg: medium cumulus billows
 
-const DECK_VS = /* glsl */ `
-  varying vec3 vWorldPos;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
+const WORLD_VS = `varying vec3 vWP;
+void main(){vec4 wp=modelMatrix*vec4(position,1.0);vWP=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
 
-const DECK_FS = /* glsl */ `
-  uniform sampler2D uTex;
-  uniform vec3 uMoonDir;
-  uniform vec2 uScroll1;
-  uniform vec2 uScroll2;
-  uniform float uCoverage;
-  varying vec3 vWorldPos;
+const DECK_FS = `uniform sampler2D uTex;uniform vec3 uMoonDir;
+uniform vec2 uScroll0,uScroll1,uScroll2;uniform float uCoverage;varying vec3 vWP;
+vec2 rUV(vec2 p,float c,float s,float invS,vec2 sc){return vec2(c*p.x-s*p.y,s*p.x+c*p.y)*invS-sc;}
+vec2 rG(vec2 ba,float c,float s){vec2 g=(ba-.5)*2.0;return vec2(c*g.x+s*g.y,-s*g.x+c*g.y);}
+void main(){
+vec3 rd=normalize(vWP-cameraPosition);if(rd.y>=-.002)discard;
+float alt=max(20.0,cameraPosition.y-(${DECK_Y.toFixed(1)})),tHit=alt/(-rd.y);
+vec2 p=cameraPosition.xz+rd.xz*tHit;
+vec4 t0=texture2D(uTex,rUV(p,${C0},${N0},${(1 / S0).toFixed(7)},uScroll0));
+vec2 warp=(t0.ba-.5)*195.0,pw=p+warp;
+vec4 t1=texture2D(uTex,rUV(pw,${C1},${N1},${(1 / S1).toFixed(7)},uScroll1));
+vec4 t2=texture2D(uTex,rUV(pw-warp*.45,${C2},${N2},${(1 / S2).toFixed(7)},uScroll2));
+float mMod=(t0.r-.5)*.24,field=t1.r*.58+t2.g*.30+t1.g*.12+mMod;
+float eS=mix(.055,.13,1.0-exp(-tHit*.00048)),th=mix(.93,.49,uCoverage);
+float dens=smoothstep(th-eS,th+.14,field);if(dens<.004)discard;
+// Directional height sample toward moon for real cloud-top self-shadowing depth.
+vec2 ms=uMoonDir.xz*44.0;
+float fM=texture2D(uTex,rUV(pw+ms,${C1},${N1},${(1 / S1).toFixed(7)},uScroll1)).r*.65
+        +texture2D(uTex,rUV(pw+ms*.65,${C2},${N2},${(1 / S2).toFixed(7)},uScroll2)).g*.35+mMod;
+float selfS=smoothstep(-.18,.22,field-fM);
+float fAt=exp(-tHit*.00038);
+vec2 sl=(rG(t1.ba,${C1},${N1})*.62+rG(t2.ba,${C2},${N2})*.42)*fAt;
+vec3 N=normalize(vec3(-sl.x,1.0,-sl.y));
+float ndl=max(dot(N,uMoonDir),0.0),az=pow(max(dot(normalize(rd.xz),normalize(uMoonDir.xz)),0.0),2.2);
+float topM=smoothstep(.16,.86,dens);
+float mC=smoothstep(.10,.68,ndl)*(.35+.65*selfS)*(.50+.50*az);
+vec3 col=mix(vec3(.004,.007,.014),vec3(.015,.023,.038),topM*(.45+.55*selfS));
+col=mix(col,vec3(.046,.064,.094),mC*(.35+.65*topM));
+float rim=(1.0-topM)*smoothstep(.04,.52,dens)*smoothstep(.18,.72,ndl);
+col+=vec3(.026,.036,.054)*rim*(.45+.55*az);
+float dH=1.0-exp(-tHit*.00044);
+col=mix(col,mix(vec3(.011,.018,.031),vec3(.028,.040,.060),az*.55),dH*.72);
+float a=clamp(dens*.96*smoothstep(.002,.068,-rd.y)*smoothstep(0.0,.25,uCoverage),0.0,.96);
+gl_FragColor=vec4(col,a);` + TM;
 
-  vec2 rotUV(vec2 p, float c, float s, float invS, vec2 sc) {
-    return vec2(c * p.x - s * p.y, s * p.x + c * p.y) * invS - sc;
-  }
+const BANK_FS = `uniform sampler2D uTex;uniform vec3 uMoonDir;uniform float uBank,uTime;varying vec3 vWP;
+void main(){
+vec3 rd=normalize(vWP-cameraPosition);
+vec2 uv1=rd.zy*vec2(.55,.85)+vec2(-uTime*.075,uTime*.014);
+vec2 uv2=vec2(rd.x+rd.z*.65,rd.y-rd.z*.30)*.78+vec2(-uTime*.125,-uTime*.018);
+float dr=texture2D(uTex,uv1).r*.58+texture2D(uTex,uv2).g*.42;
+vec3 col=vec3(.048,.058,.074)*mix(.76,1.24,dr);
+float mD=max(dot(rd,uMoonDir),0.0);
+col+=vec3(.085,.100,.125)*(pow(mD,6.0)*.045+pow(mD,22.0)*.038);
+float exL=pow(max(dot(rd,normalize(vec3(-.55,-.05,-.83))),0.0),10.0);
+float exR=pow(max(dot(rd,normalize(vec3( .55,-.05,-.83))),0.0),10.0);
+col+=vec3(.042,.018,.006)*(exL+exR)*(.7+.6*dr);
+gl_FragColor=vec4(col,clamp(uBank*(.97+.025*dr),0.0,.995));` + TM;
 
-  vec2 rotGrad(vec2 ba, float c, float s) {
-    vec2 g = (ba - 0.5) * 2.0;
-    return vec2(c * g.x + s * g.y, -s * g.x + c * g.y);
-  }
+const WISP_VS = `attribute vec4 aPS,aSh;varying vec2 vU;varying vec3 vWP;varying float vA,vS;
+void main(){
+vU=uv;vA=aPS.w;vS=aSh.z;
+if(vA<.003){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}
+vec3 cR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),cU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+float ca=cos(aSh.w),sa=sin(aSh.w);
+vec2 lp=vec2(position.x*aSh.x,position.y*aSh.y),rp=vec2(lp.x*ca-lp.y*sa,lp.x*sa+lp.y*ca);
+vec3 wp=aPS.xyz+cR*rp.x+cU*rp.y;vWP=wp;
+gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.0);}`;
 
-  void main() {
-    vec3 rd = normalize(vWorldPos - cameraPosition);
-    if (rd.y >= -0.002) discard;
-
-    float alt = max(20.0, cameraPosition.y - ${DECK_Y.toFixed(1)});
-    float tHit = alt / (-rd.y);
-    vec2 p = cameraPosition.xz + rd.xz * tHit;
-
-    // 2 texture taps total: macro broken sheet + medium flat-topped billow detail.
-    vec4 t1 = texture2D(uTex, rotUV(p, ${C1}, ${N1}, ${(1 / S1).toFixed(7)}, uScroll1));
-    vec4 t2 = texture2D(uTex, rotUV(p, ${C2}, ${N2}, ${(1 / S2).toFixed(7)}, uScroll2));
-
-    // Irregular broken deck: ~35-45% open gaps at uCoverage=1, thinning smoothly to 0 before coast.
-    float field = t1.r * 0.70 + t2.g * 0.30;
-    float edgeSoft = mix(0.045, 0.11, 1.0 - exp(-tHit * 0.00050));
-    float thresh = mix(0.92, 0.48, uCoverage);
-    float dens = smoothstep(thresh - edgeSoft, thresh + 0.11, field);
-    if (dens < 0.004) discard;
-
-    // Flat-topped stratocumulus normal (gently undulating tops, steeper near broken rims).
-    float farAtten = exp(-tHit * 0.00040);
-    vec2 g1 = rotGrad(t1.ba, ${C1}, ${N1});
-    vec2 g2 = rotGrad(t2.ba, ${C2}, ${N2});
-    vec2 slope = (g1 * 0.52 + g2 * 0.34) * farAtten;
-    vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
-
-    float ndl = max(dot(N, uMoonDir), 0.0);
-    float azim = pow(max(dot(normalize(rd.xz), normalize(uMoonDir.xz)), 0.0), 2.5);
-
-    // Cold, dark moonlit night deck: never warmer or brighter than the moonlit sea below.
-    float topMask = smoothstep(0.18, 0.82, dens);
-    vec3 baseCol = vec3(0.006, 0.010, 0.019);
-    vec3 litTop = vec3(0.032, 0.045, 0.068);
-    float moonCatch = smoothstep(0.16, 0.64, ndl) * (0.40 + 0.60 * topMask) * (0.58 + 0.42 * azim);
-    vec3 col = mix(baseCol, litTop, moonCatch);
-    // Faint cold rim along moon-facing broken edges.
-    float rim = (1.0 - topMask) * smoothstep(0.05, 0.48, dens) * smoothstep(0.20, 0.70, ndl);
-    col += vec3(0.018, 0.025, 0.038) * rim * (0.5 + 0.5 * azim);
-
-    // Blend cleanly into the dark night horizon haze (strictly below bloom threshold).
-    float distHaze = 1.0 - exp(-tHit * 0.00046);
-    vec3 hazeCol = mix(vec3(0.012, 0.020, 0.034), vec3(0.028, 0.040, 0.060), azim * 0.55);
-    col = mix(col, hazeCol, distHaze * 0.70);
-
-    float horizonFade = smoothstep(0.002, 0.065, -rd.y);
-    float alpha = clamp(dens * 0.97 * horizonFade * smoothstep(0.0, 0.25, uCoverage), 0.0, 0.97);
-    gl_FragColor = vec4(col, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
-const BANK_VS = /* glsl */ `
-  varying vec3 vWorldPos;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-const BANK_FS = /* glsl */ `
-  uniform sampler2D uTex;
-  uniform vec3 uMoonDir;
-  uniform float uBank;
-  uniform float uTime;
-  varying vec3 vWorldPos;
-
-  void main() {
-    vec3 rd = normalize(vWorldPos - cameraPosition);
-
-    // Seam-free slow drifting density across windows and door (drifting aft along +Z).
-    vec2 uv1 = rd.zy * vec2(0.55, 0.85) + vec2(-uTime * 0.075, uTime * 0.014);
-    vec2 uv2 = vec2(rd.x + rd.z * 0.65, rd.y - rd.z * 0.30) * 0.78 + vec2(-uTime * 0.125, -uTime * 0.018);
-    float w1 = texture2D(uTex, uv1).r;
-    float w2 = texture2D(uTex, uv2).g;
-    float drift = w1 * 0.58 + w2 * 0.42;
-
-    // Flat milky night-grey mist, strictly below the 0.30/0.34 bloom threshold.
-    vec3 mistCol = vec3(0.048, 0.058, 0.074) * mix(0.76, 1.24, drift);
-
-    // Dim, smeared moon glow through the cloud bank.
-    float mDot = max(dot(rd, uMoonDir), 0.0);
-    float moonSmear = pow(mDot, 6.0) * 0.045 + pow(mDot, 22.0) * 0.038;
-    mistCol += vec3(0.085, 0.100, 0.125) * moonSmear;
-
-    float alpha = clamp(uBank * (0.97 + 0.025 * drift), 0.0, 0.995);
-    gl_FragColor = vec4(mistCol, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
+const WISP_FS = `uniform sampler2D uTex;uniform vec3 uMoonDir;uniform float uTime;
+varying vec2 vU;varying vec3 vWP;varying float vA,vS;
+void main(){
+vec2 d=(vU-.5)*2.0;float r2=dot(d,d);if(r2>=1.0)discard;float r=sqrt(r2);
+float n1=texture2D(uTex,vU*vec2(.75,1.15)+vec2(vS*.37,vS*.61)).r;
+float n2=texture2D(uTex,vU*vec2(1.45,1.85)+vec2(vS*.83-uTime*.08,vS*.29)).g;
+float a=smoothstep(.96,.22,r)*smoothstep(.24,.78,n1*.62+n2*.38+(1.0-r)*.32)*vA;
+if(a<.004)discard;
+vec3 vd=normalize(vWP-cameraPosition);
+float mG=.55+.45*max(dot(vd,uMoonDir),0.0);
+vec3 col=vec3(.135,.165,.215)*mG*(.74+.40*vU.y)*(.76+.48*n2);
+float dL=length(vWP-vec3(-2.3,.3,-4.6)),dR=length(vWP-vec3(2.3,.3,-4.6));
+float exP=exp(-dL*dL*.020)+exp(-dR*dR*.020);
+col+=vec3(.36,.14,.042)*exP*(.86+.14*sin(uTime*22.0+vS*10.0));
+gl_FragColor=vec4(col,a);` + TM;
 
 export function buildClouds(THREE, moonDir) {
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
@@ -226,95 +157,125 @@ export function buildClouds(THREE, moonDir) {
 
   const tex = buildDeckTexture(THREE);
 
-  // 1. Far broken cloud deck: lower hemisphere dome (r=360 < land 370 < sea 375 < sky 400).
-  const deckGeo = new THREE.SphereGeometry(
-    360, 24, 10, 0, Math.PI * 2, Math.PI * 0.49, Math.PI * 0.51
-  );
+  const deckGeo = new THREE.SphereGeometry(360, 24, 10, 0, Math.PI * 2, Math.PI * 0.49, Math.PI * 0.51);
   const deckU = {
-    uTex: { value: tex },
-    uMoonDir: { value: moonDir },
+    uTex: { value: tex }, uMoonDir: { value: moonDir },
+    uScroll0: { value: new THREE.Vector2() },
     uScroll1: { value: new THREE.Vector2() },
     uScroll2: { value: new THREE.Vector2() },
     uCoverage: { value: 1.0 },
   };
-  const deckMat = new THREE.ShaderMaterial({
-    uniforms: deckU,
-    side: THREE.BackSide,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    vertexShader: DECK_VS,
-    fragmentShader: DECK_FS,
-  });
-  const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+  const deckMesh = new THREE.Mesh(deckGeo, new THREE.ShaderMaterial({
+    uniforms: deckU, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+    vertexShader: WORLD_VS, fragmentShader: DECK_FS,
+  }));
   deckMesh.frustumCulled = false;
   deckMesh.renderOrder = -10;
 
-  // 2. Fog bank shell (r=22 m): outside cabin & Whiskey 7's wings (<=14.6 m), inside formation (>=54 m).
   const bankGeo = new THREE.SphereGeometry(22, 20, 12);
-  const bankU = {
-    uTex: { value: tex },
-    uMoonDir: { value: moonDir },
-    uBank: { value: 0.0 },
-    uTime: { value: 0.0 },
-  };
-  const bankMat = new THREE.ShaderMaterial({
-    uniforms: bankU,
-    side: THREE.BackSide,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    vertexShader: BANK_VS,
-    fragmentShader: BANK_FS,
-  });
-  const bankMesh = new THREE.Mesh(bankGeo, bankMat);
+  const bankU = { uTex: { value: tex }, uMoonDir: { value: moonDir }, uBank: { value: 0 }, uTime: { value: 0 } };
+  const bankMesh = new THREE.Mesh(bankGeo, new THREE.ShaderMaterial({
+    uniforms: bankU, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+    vertexShader: WORLD_VS, fragmentShader: BANK_FS,
+  }));
   bankMesh.frustumCulled = false;
   bankMesh.renderOrder = -2;
   bankMesh.visible = false;
 
+  // Close window wisps: 10 instanced soft billboards rushing past outside both cabin sides.
+  const WISP_N = 10, wRand = makeRng(6061944);
+  const wB = new THREE.PlaneGeometry(1, 1), wGeo = new THREE.InstancedBufferGeometry();
+  wGeo.index = wB.index; wGeo.attributes.position = wB.attributes.position; wGeo.attributes.uv = wB.attributes.uv;
+  wGeo.instanceCount = WISP_N;
+  const wPos = new Float32Array(WISP_N * 4), wShp = new Float32Array(WISP_N * 4);
+  const wisps = Array.from({ length: WISP_N }, (_, i) => {
+    const side = i % 2 === 0 ? -1 : 1;
+    wShp[i * 4] = 6.5 + wRand() * 5.0;
+    wShp[i * 4 + 1] = 3.0 + wRand() * 2.6;
+    wShp[i * 4 + 2] = wRand() * 10.0;
+    wShp[i * 4 + 3] = (wRand() - 0.5) * 0.45;
+    return {
+      x: side * (2.8 + wRand() * 3.6), y: 0.2 + wRand() * 2.0,
+      phase: i / WISP_N + wRand() * 0.08, speed: SPEED * (0.88 + wRand() * 0.24),
+      cruiseSlot: i < 2,
+    };
+  });
+  const wPosAttr = new THREE.InstancedBufferAttribute(wPos, 4);
+  wPosAttr.setUsage(THREE.DynamicDrawUsage);
+  wGeo.setAttribute('aPS', wPosAttr);
+  wGeo.setAttribute('aSh', new THREE.InstancedBufferAttribute(wShp, 4));
+  const wispU = { uTex: { value: tex }, uMoonDir: { value: moonDir }, uTime: { value: 0 } };
+  const wispMesh = new THREE.Mesh(wGeo, new THREE.ShaderMaterial({
+    uniforms: wispU, transparent: true, depthWrite: false, fog: false,
+    vertexShader: WISP_VS, fragmentShader: WISP_FS,
+  }));
+  wispMesh.frustumCulled = false;
+  wispMesh.renderOrder = -1;
+
   const group = new THREE.Group();
   group.name = 'clouds';
-  group.add(deckMesh, bankMesh);
+  group.add(deckMesh, bankMesh, wispMesh);
 
   const camPos = new THREE.Vector3();
   let dist = storyT * SPEED;
 
   const api = {
-    mesh: group,
-    bank: 0,
-    spread: 0,
+    mesh: group, bank: 0, spread: 0,
     update(dt, t, ctx) {
       if (isStory && ctx?.started && !isBench) storyT += dt;
       dist += SPEED * dt;
 
-      // Deck scrolls aft (+Z) at airspeed.
+      deckU.uScroll0.value.set(wrap1((-N0 * dist) / S0), wrap1((C0 * dist) / S0));
       deckU.uScroll1.value.set(wrap1((-N1 * dist) / S1), wrap1((C1 * dist) / S1));
       deckU.uScroll2.value.set(wrap1((-N2 * dist) / S2), wrap1((C2 * dist) / S2));
 
-      let bank = 0;
-      let cov = 1;
-      let spread = 0;
+      let bank = 0, cov = 1, spread = 0, wispCloud = 0, overLand = false;
       if (isStory) {
         bank = smooth(BANK_IN_0, BANK_IN_1, storyT) * (1 - smooth(BANK_OUT_0, BANK_OUT_1, storyT));
         cov = 1 - smooth(DECK_END_0, DECK_END_1, storyT);
         spread = smooth(BANK_IN_1 + 2, BANK_OUT_0, storyT);
+        wispCloud = smooth(103.0, 105.5, storyT) * (1 - smooth(125.0, DECK_END_1, storyT));
+        overLand = storyT >= DECK_END_1;
       }
 
-      api.bank = bank;
-      api.spread = spread;
-
+      api.bank = bank; api.spread = spread;
       deckU.uCoverage.value = cov;
       deckMesh.visible = cov > 0.002 && bank < 0.995;
 
-      bankU.uBank.value = bank;
-      bankU.uTime.value = (isStory ? storyT : t) || 0;
+      const simT = (isStory ? storyT : t) || 0;
+      bankU.uBank.value = bank; bankU.uTime.value = simT;
       bankMesh.visible = bank > 0.002;
       if (bankMesh.visible && ctx?.camera) {
         ctx.camera.getWorldPosition(camPos);
         bankMesh.position.copy(camPos);
       }
+
+      wispU.uTime.value = simT;
+      let anyWisp = false;
+      if (!overLand) {
+        for (let i = 0; i < WISP_N; i++) {
+          const w = wisps[i], k = i * 4;
+          if (wispCloud > 0.01) {
+            const cyc = (simT * (w.speed / 60.0) + w.phase) % 1.0;
+            const env = smooth(0.0, 0.14, cyc) * (1.0 - smooth(0.84, 1.0, cyc));
+            const alpha = env * wispCloud * (bank > 0.5 ? 0.44 : 0.62);
+            wPos[k] = w.x; wPos[k + 1] = w.y + Math.sin(simT * 0.7 + i) * 0.4;
+            wPos[k + 2] = -34.0 + cyc * 60.0; wPos[k + 3] = alpha;
+            if (alpha > 0.005) anyWisp = true;
+          } else if (w.cruiseSlot) {
+            const cyc = ((simT + w.phase * 12.0) % 12.0) / 12.0;
+            if (cyc < 0.095) {
+              const u = cyc / 0.095;
+              wPos[k] = w.x; wPos[k + 1] = w.y; wPos[k + 2] = -34.0 + u * 60.0;
+              wPos[k + 3] = smooth(0.0, 0.18, u) * (1.0 - smooth(0.82, 1.0, u)) * 0.28 * cov;
+              anyWisp = true;
+            } else wPos[k + 3] = 0;
+          } else wPos[k + 3] = 0;
+        }
+        wPosAttr.needsUpdate = true;
+      }
+      wispMesh.visible = anyWisp && !overLand;
     },
   };
-
   return api;
 }
