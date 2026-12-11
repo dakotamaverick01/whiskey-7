@@ -7,6 +7,19 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Session 28, figures bake-off part 2 (10 Dec ~19:50). Goal: Meshy "Man 1" (clean-faced private) to phone-ready,
+  nothing else.** Source = John's Gemini image → Meshy shape → Meshy texture (~1.7M tris, ~100 MB each). The part-1 chat's
+  notes never reached this file; its findings per John: Meshy men look far better than the mannequin men; shape shrinks
+  well to ~40k tris; no main chute on the men (use the T-5 prop); sergeant and lieutenant faces too alike (vary skin,
+  grime, camo per man later). Uploads (not in the repo, too big): Soldier_Portrait_texture (Man 1?), Sentinel generate /
+  texture / texture_2, Vintage_Parachute_Pack_texture; one or two may be duplicates → Claude identifies them first.
+  **Steps (Claude, this chat):** (1) identify the files, render a contact sheet; (2) Man 1 → ~40k tris, 2K textures
+  (base colour + normal), Draco/WebP, ≤ 2 MB per file; (3) fit the `w7_rig` skeleton (pose-match to our rest, auto
+  weights, ≤ 4 weights/vertex) so the 27 clips in `clips.json` play; (4) T-5 main prop shrunk and fixed to `spine_03`;
+  (5) `?meshy` puts him in one cabin seat (other men unchanged); (6) stills of today's man vs Man 1 from the same camera.
+  New files only (`assets/men/meshy/`, `tools/blender/meshy_*.py`, a small loader hook) on branch `claude/meshy-man1`;
+  merge only if John likes the stills. Phone cost note: ~40k near tris × 19 men is 3× the near budget → if he wins,
+  near ≤ 40k only for the ~6 nearest, far = 8–12k decimate (decide after phone test).
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
