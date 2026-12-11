@@ -24,6 +24,9 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   in the shader. **Seen:** lamp blows out the cream helmet band; longer arms put hands a few cm off (rosary, knees);
   AGENTS rule 6 doesn't cover John's own Meshy output (credited as his). **Next:** John tests on the phone, then decide
   sergeant/lieutenant (same pipeline) and the shared-body plan.
+  **20:27 John's phone test** (`meshy=all&ridetest`, all 19 = Man 1): "fantastic", wants **more face variety**, says
+  **some anatomy is off** (asked which). `cruise 58/53 · flak 40/28 · red 24/19 · green 28/20`, pr 1.5, 30 lock on 159 s
+  → **red/green miss the 30 gate** (r25c had 30/29). Fix = lighter levels (near ~20k, far ~6k), then re-test.
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
