@@ -7,6 +7,7 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **21:42 NEON-056 REVIEW IN PROGRESS (Claude, session 29):** branch `neon/056-flak-shudder` @ d38003d, one push (all 3 parts).
 - **Session 29, figures bake-off part 3 (10 Dec ~21:00–21:40, Claude; Neon on NEON-056, its files untouched). DONE,
   on main.** Built **`man2` (sergeant) + `man3` (lieutenant)** through the Man 1 pipeline: near 17.2k + 2.5k T-5 main,
   far 5k + 1k, rig arm lengths, painted-variant skin mask, ~2.0–2.3 MB each (5 files, largest 1.1 MB). All **27 clips
