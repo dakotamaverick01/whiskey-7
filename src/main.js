@@ -21,17 +21,18 @@ import * as flak from './scene/flak.js';
 import * as motion from './scene/motion.js';
 import * as sound from './scene/sound.js';
 import * as director from './scene/director.js';
+import * as exitCam from './scene/exit-cam.js';
 import * as shake from './scene/shake.js';
 import * as storyUi from './scene/story-ui.js';
 
 // Scene modules, in the order they are created. Add new parts here.
-const SCENE_MODULES = [cabin, lighting, stick, staticLines, shadows, beams, outside, outsideLand, flak, motion, sound, director, shake, storyUi];
+const SCENE_MODULES = [cabin, lighting, stick, staticLines, shadows, beams, outside, outsideLand, flak, motion, sound, director, exitCam, shake, storyUi];
 // Phone fps tests: ?off=beams,flak,shadows skips those parts (nothing else reads them).
 const OFF = new Set((new URLSearchParams(location.search).get('off') || '').split(','));
 const SKIPPABLE = { beams, flak, shadows };
 
 const ctx = createRenderer(document.getElementById('app'));
-const MODULE_NAMES = ['cabin', 'lighting', 'stick', 'static-lines', 'shadows', 'beams', 'outside', 'outside-land', 'flak', 'motion', 'sound', 'director', 'shake', 'story-ui'];
+const MODULE_NAMES = ['cabin', 'lighting', 'stick', 'static-lines', 'shadows', 'beams', 'outside', 'outside-land', 'flak', 'motion', 'sound', 'director', 'exit-cam', 'shake', 'story-ui'];
 const kept = SCENE_MODULES
   .map((m, i) => [m, MODULE_NAMES[i]])
   .filter(([m]) => !Object.entries(SKIPPABLE).some(([k, v]) => v === m && OFF.has(k)));
