@@ -34,7 +34,7 @@ export function create(ctx) {
   const doorYaw = Math.PI / 2 - 0.12;   // facing port (-X) out of the door, slightly aft
   const pTurn = { x: doorX + 0.36, y: 1.56, z: doorZ - 0.02, yaw: doorYaw, pitch: -0.22 };
   const pHold = { x: doorX + 0.20, y: 1.52, z: doorZ + 0.04, yaw: doorYaw - 0.04, pitch: -0.32 };
-  const pOut  = { x: doorX - 0.56, y: 1.24, z: doorZ + 0.28, yaw: doorYaw - 0.12, pitch: -0.50 };
+  const pOut  = { x: doorX - 0.18, y: 1.24, z: doorZ + 0.28, yaw: doorYaw - 0.12, pitch: -0.50 };
 
   let active = false;
   let elapsed = 0;
@@ -45,6 +45,9 @@ export function create(ctx) {
     if (active) return Math.max(0, DURATION - elapsed);
     active = true;
     elapsed = 0;
+    // John 10 Dec: flicker looking out of the door = trailing static lines whipping across the lens. Hide them for
+    // your exit (you look forward over the wing; they stream aft and are gone in the fade anyway).
+    const lines = ctx.plane?.getObjectByName('staticLines'); if (lines) lines.visible = false;
     startPose.x = cam.position.x;
     startPose.y = cam.position.y;
     startPose.z = cam.position.z;

@@ -7,6 +7,12 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **23:45 John: "screen flicker when you look out the door".** Frame-stepped capture of `?exittest`: dark ribbons and
+  shapes whip across the lens: the trailing static lines (hook → door jamb → aft along the hull) and, in the test
+  (men still exiting because headless time is slow), men dropping past; the camera's last pose also left the hull
+  (`doorX − 0.56`). **Claude repair (`exit-cam.js`):** `start()` hides the static-line mesh; the lurch stops at the door
+  plane (`doorX − 0.18`). Real flow starts the exit only when the stick is clear (`director.js`), so men shouldn't
+  cross the view. If John still sees it, ask: during the exit look, or when standing at the door before it?
 - **23:35 NEON-060 MERGED (formation + clouds), stamp 1210-2332. ALL FOUR SHIP-PASS BRIEFS MERGED.** check PASS, allowed
   files only; `outside-formation.js` 15.3 → 12.5 KB (+ `outside-formation-ship.js` 9.8 KB). Ships: rounded nose, glazing
   band, tall fin, dihedral, nacelles, invasion stripes, OD/grey, blue formation lights, prop discs (35.9k tris all 8);
