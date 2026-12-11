@@ -7,7 +7,7 @@ const MAX_ROT = 0.8 * DEG;        // ≈0.8 deg peak on closest burst
 const FAR_ROT = 0.12 * DEG;       // ≈0.12-0.15 deg on far burst
 const MAX_POS = 0.01;             // ≈1 cm peak on closest burst
 const FAR_POS = 0.0014;           // ≈1.4 mm on far burst
-const RUMBLE_ROT = 0.1 * DEG;     // ≈0.1 deg low rumble tremor during flak
+const RUMBLE_ROT = 0;             // was 0.1 deg at 6-9 Hz through flak/green: ~1.5 px jitter made the outside shimmer (John 10 Dec)
 const TABLE_LEN = 256;
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);

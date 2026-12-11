@@ -7,6 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **23:52 Flicker, round 3 (John: "constant shimmer when most of the screen looks out of the door").** Over land at the
+  door there's no cloud deck or wisp, so round 2 wasn't it. Constant + only outside = camera micro-jitter on
+  high-frequency procedural detail (land fields/hedges, wing): NEON-056's `shake.js` adds a constant 6–9 Hz, 0.1°
+  "rumble tremor" whenever motion intensity > 1 (flak and green), ~1.5 px of jitter. **Claude repair:** `RUMBLE_ROT = 0`
+  (burst shakes kept). Confirm with John (`&noshake` should now look the same as without).
 - **23:55 Flicker, round 2 (John: "just standing in the doorway, something about the view out", exit fix didn't help).**
   Suspect: NEON-060's close wisps: camera-facing billboards 6.5–11.5 m wide at x = ±2.8–6.4 m, i.e. ~1.7 m outside the
   open door; one passes every 12 s in cruise (more in the cloud) and sweeps the whole doorway view in a fraction of a
