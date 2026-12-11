@@ -1,6 +1,7 @@
 // The whole stick breathes (?crew): 19 skinned men in ctx.stick.seats with cast faces,
 // seeded idle loops, near/far LOD (6 nearest = man_near), and crew-layer.js code motion.
 import * as THREE from 'three';
+import { meshyVariant } from './meshy-man.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import {
   makeTrooperSkinMaterial,
@@ -160,7 +161,7 @@ export function create(ctx) {
           obj.visible = false;
           return;
         }
-        if (!obj.userData.w7Keep) obj.material = material;
+        obj.material = obj.userData.w7Keep ? meshyVariant(rig.baseMaterial, cast.seat, cast.face) : material;
         obj.frustumCulled = false;
         obj.receiveShadow = true;
         skinned.push(obj);
