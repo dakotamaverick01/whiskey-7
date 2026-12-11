@@ -30,4 +30,4 @@ Every external texture or 3D model stored in `assets/` is listed here with its s
 
 | File | Source URL | Author | Licence | Notes |
 | --- | --- | --- | --- | --- |
-| `assets/men/meshy/man1.*`, `man2.*`, `man3.*` (incl. the T-5 main on their backs) | John's own Meshy AI generations (not published elsewhere) | John (generated with Meshy AI) | John's own work, used with his permission | Decimated, re-rigged to `w7_rig` and repacked by Claude (`tools/meshy/`) |
+| `assets/men/meshy/man1.*`, `man2.*`, `man3.*` (incl. the T-5 main on their backs) | John's own Meshy AI generations (not published elsewhere) | John (generated with Meshy AI, paid plan) | Owned by John (Meshy paid plan: private ownership, no attribution required); not MIT, all rights reserved | Decimated, re-rigged to `w7_rig` and repacked by Claude (`tools/meshy/`) |
