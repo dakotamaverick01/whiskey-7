@@ -1,7 +1,7 @@
-import sys; sys.path.insert(0,'/home/claude/scripts')
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, glbio, json, struct, cv2, copy
 from scipy.spatial import cKDTree
-W='/home/claude/work/'; out=sys.argv[1]; S=0.974790
+W=os.environ.get('W7_WORK','/home/claude/work/').rstrip('/')+'/'; out=sys.argv[1]; S=0.974790
 j,b=glbio.load(W+'rig_plain.glb'); fit=np.load(W+'fit.npz'); nodes=copy.deepcopy(j['nodes'])
 name={n.get('name'):i for i,n in enumerate(nodes)}
 for i,t in zip(fit['rest_idx'],fit['rest_tr']): nodes[int(i)]['translation']=[float(x) for x in t]

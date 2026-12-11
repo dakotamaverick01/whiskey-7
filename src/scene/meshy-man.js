@@ -1,24 +1,26 @@
-// Figures bake-off (session 28): the Meshy "Man 1" on the w7_rig skeleton, textured (2K atlas: man + T-5 main).
-// Loaded instead of a palette rig when the face is 'meshy1' (?crew&meshy, ?animlab&face=meshy1).
+// Figures bake-off (session 28): John's Meshy men on the w7_rig skeleton, textured (2K atlas: man + T-5 main).
+// Bodies: meshy1 = Man 1 (private), meshy2 = sergeant, meshy3 = lieutenant (session 29).
+// Loaded instead of a palette rig when the face is 'meshyN' (?crew&meshy, ?animlab&face=meshy2).
 // Keeps its own textured material (userData.w7Keep). Each man gets a painted variant (John, 10 Dec: more face
 // variety): skin tone, grime, stubble and burnt-cork camo (clean / streak / full = the CAST face). The skin mask is
 // the blue channel of the rough map (glTF "metal", unused: metalness is 0); patterns use the bind-pose position.
 // Lab: &paint=clean|streak|full&skin=0..4 picks a variant.
+// Helmet band (John, 10 Dec): the cream net/band on the helmet glowed under the lamp; darkened in the atlases
+// (tools/meshy/helmet_band.py), not here.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
-const URL = 'assets/men/meshy/man1.gltf';
 const TINT = new THREE.Color(0.78, 0.76, 0.72);   // Meshy albedo is studio-bright; pull it into the cabin
 // Skin multipliers on the painted face/hands: fair, ruddy, olive, tanned, weathered
 const SKINS = [[1.04, 1.0, 0.98], [1.06, 0.92, 0.88], [0.94, 0.92, 0.80], [0.84, 0.74, 0.64], [0.74, 0.64, 0.55]];
 const PAINT = { clean: 0, streak: 1, full: 2 };
 
-let cached = null;
+const cached = new Map();   // body id -> Promise<gltf>
 const variants = new Map();
 
-export function isMeshyFace(face) { return face === 'meshy1'; }
+export function isMeshyFace(face) { return /^meshy[123]$/.test(face); }
 
 function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; }
 
@@ -78,15 +80,16 @@ export function meshyVariant(base, key, paintName, skinIdx) {
   return variants.get(key);
 }
 
-export async function loadMeshyRig() {
-  if (!cached) {
+export async function loadMeshyRig(face = 'meshy1') {
+  const body = face.slice(5);
+  if (!cached.has(body)) {
     const draco = new DRACOLoader();
     draco.setDecoderPath(DRACO_CDN);
     const loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
-    cached = loader.loadAsync(URL).finally(() => draco.dispose());
+    cached.set(body, loader.loadAsync(`assets/men/meshy/man${body}.gltf`).finally(() => draco.dispose()));
   }
-  const gltf = await cached;
+  const gltf = await cached.get(body);
   const q = new URLSearchParams(location.search);
   let nearMesh = null, farMesh = null, base = null;
   gltf.scene.traverse((obj) => {
@@ -106,7 +109,7 @@ export async function loadMeshyRig() {
   });
   // Clip lab (single man): variant from &paint= / &skin=
   const skin = q.has('skin') ? Math.max(0, Math.min(4, +q.get('skin'))) : undefined;
-  const lab = meshyVariant(base, `lab-${q.get('paint')}-${skin}`, q.get('paint') || 'clean', skin);
+  const lab = meshyVariant(base, `lab${body}-${q.get('paint')}-${skin}`, q.get('paint') || 'clean', skin);
   for (const o of [nearMesh, farMesh]) if (o) o.material = lab;
   return { scene: gltf.scene, isTestRig: false, nearMesh, farMesh, baseMaterial: base };
 }

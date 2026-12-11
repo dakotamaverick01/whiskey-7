@@ -76,9 +76,12 @@ export function create(ctx) {
 
   const seats = ctx.stick?.seats || [];
   const story = params.has('story');
-  // Bake-off: ?meshy[=<seat>|all] swaps that seat (default Starboard 2) for the Meshy man.
+  // Bake-off: ?meshy[=<seat>|all] swaps that seat (default Starboard 2) for a Meshy man (his CAST face becomes the
+  // painted variant). With all, bodies rotate private/sergeant/lieutenant down each bench; Jumpmaster = lieutenant.
   const meshy = params.get('meshy');
-  const RUN = CAST.map((c) => (meshy !== null && (meshy === 'all' || c.seat === (meshy || 'Starboard 2')) ? { ...c, face: 'meshy1' } : c));
+  const BODY = (c, i) => (c.seat === 'Jumpmaster' ? 3 : 1 + (i % 3));   // facing pairs never share a body
+  const RUN = CAST.map((c, i) => (meshy !== null && (meshy === 'all' || c.seat === (meshy || 'Starboard 2'))
+    ? { ...c, face: 'meshy' + (meshy === 'all' ? BODY(c, i) : 1), paint: c.face } : c));
   if (ctx.stick?.mesh) ctx.stick.mesh.visible = false;
 
   const { material, rimUniforms } = makeTrooperSkinMaterial(ctx);
@@ -161,7 +164,7 @@ export function create(ctx) {
           obj.visible = false;
           return;
         }
-        obj.material = obj.userData.w7Keep ? meshyVariant(rig.baseMaterial, cast.seat, cast.face) : material;
+        obj.material = obj.userData.w7Keep ? meshyVariant(rig.baseMaterial, cast.seat, cast.paint) : material;
         obj.frustumCulled = false;
         obj.receiveShadow = true;
         skinned.push(obj);

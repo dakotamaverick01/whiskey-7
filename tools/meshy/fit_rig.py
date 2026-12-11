@@ -1,14 +1,15 @@
 # Fit the w7_rig skeleton to a Meshy man (A-pose) and transfer skin weights from today's man_near.
-import sys; sys.path.insert(0,'/home/claude/scripts')
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, glbio, json
 from scipy.spatial import cKDTree
-RIG='/home/claude/work/rig_plain.glb'
+WD=os.environ.get('W7_WORK','/home/claude/work/').rstrip('/')+'/'; RIG=WD+'rig_plain.glb'
 j,b=glbio.load(RIG); nodes=j['nodes']; name={n.get('name'):i for i,n in enumerate(nodes)}
 W,par=glbio.worlds(j)
 skin=j['skins'][0]; joints=skin['joints']; IBM=glbio.acc(j,b,skin['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1)
 print('IBM vs inv(rest) max err', max(np.abs(IBM[k]@W[jn]-np.eye(4)).max() for k,jn in enumerate(joints)))
 # targets (glTF metres, man faces +Z, his left = +X), from the arm cross-sections of the fitted Meshy mesh
-T={'L':dict(S=[0.215,0.955,-0.065],E=[0.372,0.645,-0.060],Wr=[0.405,0.425,0.020])}
+# Man 1's values; others via W7_T='{"S":[..],"E":[..],"Wr":[..]}' (his left arm)
+T={'L':json.loads(os.environ['W7_T']) if os.environ.get('W7_T') else dict(S=[0.215,0.955,-0.065],E=[0.372,0.645,-0.060],Wr=[0.405,0.425,0.020])}
 T['R']={k:[-v[0],v[1],v[2]] for k,v in T['L'].items()}
 def rot_between(a,b):
     a=a/np.linalg.norm(a); b=b/np.linalg.norm(b); v=np.cross(a,b); c=a@b
@@ -50,7 +51,7 @@ for s_ in 'lr':
 D=np.einsum('kij,kjl,klm->kim',Rw,Sc,np.linalg.inv(Aw))   # per-bone deformation A-space -> R-space
 print('upper scale',round(Sc[joints.index(name['upperarm_l'])][1,1],3),'lower',round(Sc[joints.index(name['lowerarm_l'])][1,1],3))
 for s_ in 'lr': print(s_,'R elbow',np.round(R[name['lowerarm_'+s_]][:3,3],3),'wrist',np.round(R[name['hand_'+s_]][:3,3],3))
-np.savez('/home/claude/work/fit.npz',joints=np.array(joints),IBMnew=np.linalg.inv(Rw),D=D,
+np.savez(WD+'fit.npz',joints=np.array(joints),IBMnew=np.linalg.inv(Rw),D=D,Abind=Aw,
          rest_idx=np.zeros(0,int),rest_tr=np.zeros((0,3)))
 # --- pose today's man_near into the bind pose
 m=name['man_near']; p=j['meshes'][nodes[m]['mesh']]['primitives'][0]['attributes']
@@ -60,5 +61,5 @@ Ph=np.c_[P,np.ones(len(P))]; Pp=np.zeros((len(P),3)); Np=np.zeros((len(P),3))
 for c in range(4):
     Mc=Mk[J[:,c]]; Pp+=Wt[:,c,None]*np.einsum('nij,nj->ni',Mc,Ph)[:,:3]; Np+=Wt[:,c,None]*np.einsum('nij,nj->ni',Mc[:,:3,:3],N)
 Np/=np.linalg.norm(Np,axis=1,keepdims=True)+1e-9
-np.savez('/home/claude/work/old_bind.npz',P=Pp,N=Np,J=J,W=Wt)
+np.savez(WD+'old_bind.npz',P=Pp,N=Np,J=J,W=Wt)
 print('old man posed', Pp.min(0).round(3), Pp.max(0).round(3))

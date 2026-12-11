@@ -50,7 +50,7 @@ function applyPalette(geo, isTestRig) {
 }
 
 export async function loadRigAsset(faceParam, material) {
-  if (isMeshyFace(faceParam)) return loadMeshyRig();
+  if (isMeshyFace(faceParam)) return loadMeshyRig(faceParam);
   const face = VALID_FACES.has(faceParam) ? faceParam : 'streak';
   const { loader, dispose } = makeLoader();
   let gltf = null, isTestRig = false;

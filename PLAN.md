@@ -7,6 +7,14 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **Session 29, figures bake-off part 3 (10 Dec ~21:00, Claude; Neon on NEON-056, its files untouched). IN PROGRESS.**
+  Built `man2` (sergeant) + `man3` (lieutenant) through the same pipeline (17.2k+2.5k near / 5k+1k far, rig arm lengths,
+  T-5 main, skin mask); scripts now take `W7_WORK` (work dir) + `W7_T` (arm targets). **Fixed on the way:** region step
+  in `transfer2.py` used rig-length joints instead of the A-pose ones (hip pouches/holster rode the forearm); pouch
+  rules (inboard 4.2 cm / behind 6.5 cm of the forearm axis = body); forearm weight no longer bleeds into the body.
+  Helmet band: atlases darkened (`helmet_band.py`, all three men). `meshy=all` rotates bodies 1/2/3 by seat,
+  Jumpmaster = lieutenant; CAST face paint now actually reaches Meshy men (was always clean). Next: clip sheets,
+  stills (Port 7 story cam t=128, Clip lab), push, John's phone test.
 - **Session 28, figures bake-off part 2 (10 Dec ~20:25). MAN 1 PHONE-READY, opt-in, MERGED to main (John said yes).
   Stamp 1210-2020.** Uploads: Sentinel_texture = **Man 1** (clean-faced private, A-pose); Sentinel_generate = same
   shape untextured (duplicate); Sentinel_texture_2 = sergeant; Soldier_Portrait = lieutenant; Vintage_Parachute_Pack =
