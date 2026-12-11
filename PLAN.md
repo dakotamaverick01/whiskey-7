@@ -7,6 +7,14 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **22:50 NEON-059 MERGED (green light to the door), stamp 1210-2247.** check PASS, allowed files only; `crew-stick.js`
+  15.3 → 13.9 KB (exit in new `crew-exit.js`); men turn, brace on the door edges, step out through the opening; static
+  lines pay out, snap and trail (1 draw, 532 tris); `exit-cam.js` = `ctx.exitCam.start()` (2.3 s look out of the door
+  over the wing and fields + lurch), called by 057's `finish()`. Only conflict: the module lists in `main.js` (order now
+  … director, exit-cam, shake, story-ui). Claude's check: 0 page errors on `?exittest` and the green light; motion not
+  judgeable in stills (dark, slow headless) → John's phone. **Watch:** at green looking aft the readout shows 94 draws /
+  448k tris with the Meshy stick (same before 059: it's the standing Meshy men, not this job) → John's ridetest decides;
+  if green misses the 30 lock, fewer near men while standing.
 - **22:40 FIX (John: "figures regressed"):** the `?v=` test link I gave had a query, so the default rewrite (empty query
   only) didn't fire → no story/crew → old stand-in figures. Now any link without a mode flag (story, crew, animlab,
   crowd, bench, free) becomes `?story&crew&perf=0&<rest>`, so `?v=…`, `fbclid`, `utm_…` all get the real ride.
@@ -862,6 +870,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-059 green light to the door | Neon | 1 | none (Claude resolved the main.js module-list conflict with 057) | merged 10 Dec 22:50 |
 | NEON-057 opening + end card | Neon | 1 | none (Claude removed a duplicate credit row) | merged 10 Dec 22:30; clean |
 | NEON-058 cabin sound bed | Neon | 1 | none | merged 10 Dec 22:20; clean, measured spectrum/levels/nodes, honest ? on iOS |
 | NEON-056 flak shudder + flinch + sound | Neon | 1 | 1 line: jolt delayed to the sound's arrival | merged 10 Dec 21:50; clean, in its files, honest self-check (sound marked ?) |

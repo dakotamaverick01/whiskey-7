@@ -1,9 +1,11 @@
-// C3 runtime (NEON-053 / 053b): stand-up walk with spacing guard, hand-on-cable, shuffle and exit.
+// C3 runtime (NEON-053 / 053b / 059): stand-up walk with spacing guard, hand-on-cable, shuffle.
+// Door stand and exit poses live in crew-exit.js.
 import * as THREE from 'three';
+import { stepDoorExit, applyDoorHolder, applyDoorBones } from './crew-exit.js';
 
 const FACING_YAW_OFFSET = 0; // rig +Z aligns with holder +X via crew.js rotation.y = pi/2
 const HOOK_UP_T = 216, HOOK_WAVE = 3.0, SKIP_RISE_T = 214;
-const STAND_XFADE = 0.25, HOOK_XFADE = 0.25, CROUCH_DUR = 0.25;
+const STAND_XFADE = 0.25, HOOK_XFADE = 0.25;
 const WALK_MAX_SPEED = 1.05, WALK_EASE_IN = 0.25, WALK_DONE_DIST = 0.03;
 const GUARD_DIST = 0.33, LANE_PORT_X = -0.40, LANE_STBD_X = 0.36, SHUFFLE_MIN_SPEED = 0.06;
 
@@ -79,7 +81,7 @@ export function createCrewStick(ctx, men, entries) {
       hookAt: HOOK_UP_T + (slot / Math.max(1, count - 1)) * HOOK_WAVE, act: null, fading: [],
       walking: false, wt: 0, wx: p.x, wz: p.z, wy: sy, cx: p.x, cz: p.z, px: 0, pz: 0, hasPrev: false,
       shP: rand() * Math.PI * 2, shF: Math.PI / (0.31 + rand() * 0.08), shS: rand() < 0.5 ? 1 : -1,
-      shW: 0, armW: 0, doorW: 0, exitT: 0,
+      shW: 0, armW: 0, doorW: 0, exitT: 0, exitPhase: null, exitFrac: 0, exitIsJm: false,
     };
   });
 
@@ -108,7 +110,7 @@ export function createCrewStick(ctx, men, entries) {
     if (!b) return false;
     const r = (n, x, y = 0, z = 0) => addRot(b[n], x, y, z);
     let hit = false;
-    const w = st.shW, aw = st.armW * (1 - st.doorW), d = st.doorW;
+    const w = st.shW, aw = st.armW * (1 - st.doorW);
     if (w > 0.005) {
       const s = Math.sin(st.shP) * st.shS, dip = Math.abs(Math.cos(st.shP));
       const l = Math.max(0, s), ri = Math.max(0, -s);
@@ -126,24 +128,7 @@ export function createCrewStick(ctx, men, entries) {
       r('lowerarm_r', ARM_LOW_X * aw, 0, ARM_LOW_Z * aw);
       hit = true;
     }
-    if (d > 0.005) {
-      r('thigh_l', -0.26 * d); r('calf_l', 0.44 * d); r('foot_l', -0.18 * d);
-      r('thigh_r', -0.26 * d); r('calf_r', 0.44 * d); r('foot_r', -0.18 * d);
-      r('spine_01', 0.18 * d); r('spine_02', 0.12 * d); r('Head', -0.16 * d);
-      r('upperarm_l', 0.55 * d, 0.25 * d, 0.25 * d); r('lowerarm_l', 0.35 * d);
-      r('upperarm_r', 0.45 * d, -0.20 * d, -0.20 * d); r('lowerarm_r', 0.30 * d);
-      hit = true;
-    }
-    if (st.state === 'door') {
-      const t = st.exitT, cr = t < CROUCH_DUR ? smooth(t / CROUCH_DUR) : Math.max(0, 1 - (t - CROUCH_DUR) / 0.2);
-      const pu = t > CROUCH_DUR ? smooth((t - CROUCH_DUR) / 0.22) : 0, a = cr + pu * 0.8;
-      r('thigh_l', -0.36 * cr + 0.24 * pu); r('calf_l', 0.58 * cr + 0.22 * pu);
-      r('thigh_r', -0.36 * cr + 0.14 * pu); r('calf_r', 0.58 * cr + 0.28 * pu);
-      r('spine_01', 0.22 * cr + 0.28 * pu); r('spine_02', 0.14 * cr + 0.16 * pu);
-      r('upperarm_l', 0.28 * a, 0.18 * pu); r('lowerarm_l', 0.55 * a);
-      r('upperarm_r', 0.28 * a, -0.18 * pu); r('lowerarm_r', 0.55 * a);
-      hit = true;
-    }
+    if (applyDoorBones(st)) hit = true;
     return hit;
   }
 
@@ -255,22 +240,18 @@ export function createCrewStick(ctx, men, entries) {
           }
         } else {
           const speed = st.hasPrev && dt > 0.001 ? Math.hypot(st.cx - st.px, st.cz - st.pz) / dt : 0;
-          const exit = (_pos.x < doorX + 0.45 && _pos.z > doorZ0 - 0.45) || _pos.y < -0.05;
-          const inDoor = !exit && Math.abs(_pos.x - (doorX + 0.55)) < 0.14 && _pos.z > doorZ0 - 0.45;
-          if (exit) {
-            if (st.state !== 'door') { st.state = 'door'; st.exitT = 0; }
-            st.exitT += dt; st.shW = Math.max(0, st.shW - dt * 6); st.armW = Math.max(0, st.armW - dt * 6);
-          } else if (speed > SHUFFLE_MIN_SPEED && !st.walking) {
-            st.state = 'shuffling'; st.armW = 1; st.shW = Math.min(1, st.shW + dt * 5.5); st.shP = (st.shP + dt * st.shF) % (Math.PI * 2);
-          } else {
-            st.armW = 1; st.shW = Math.max(0, st.shW - dt * 4.5);
-            if (st.shW <= 0.01 && st.state === 'shuffling') st.state = 'hooked';
+          const info = ctx.stick?.exitInfo?.(man.seatIndex) || null;
+          if (!stepDoorExit(st, _pos, dt, doorX, doorZ0, info)) {
+            if (speed > SHUFFLE_MIN_SPEED && !st.walking) {
+              st.state = 'shuffling'; st.armW = 1; st.shW = Math.min(1, st.shW + dt * 5.5); st.shP = (st.shP + dt * st.shF) % (Math.PI * 2);
+            } else {
+              st.armW = 1; st.shW = Math.max(0, st.shW - dt * 4.5);
+              if (st.shW <= 0.01 && st.state === 'shuffling') st.state = 'hooked';
+            }
           }
-          st.doorW += ((inDoor ? 1 : 0) - st.doorW) * Math.min(1, dt * 6);
         }
+        applyDoorHolder(st, h, st.seatY, _pos.y);
         if (st.shW > 0.005) h.position.y -= 0.022 * Math.abs(Math.cos(st.shP)) * st.shW;
-        if (st.doorW > 0.005) h.position.y -= 0.055 * st.doorW;
-        if (st.state === 'door') h.position.y -= 0.07 * (st.exitT < CROUCH_DUR ? smooth(st.exitT / CROUCH_DUR) : Math.max(0, 1 - (st.exitT - CROUCH_DUR) / 0.2));
         st.px = st.cx; st.pz = st.cz; st.hasPrev = true;
         if ((man.isNear || man.farDt === 0) && applyBones(st)) man.root.updateMatrixWorld(true);
         if (st.state === 'standing' || st.state === 'hooking') cntS++; else cntH++;
