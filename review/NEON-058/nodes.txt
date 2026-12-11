@@ -1,0 +1,15 @@
+NEON-058 Running Audio Node Count & 120 s Soak Test
+
+Budget: <= 40 running nodes for the bed, <= 1 AudioBufferSource noise loop, 0 errors
+
+Cruise (t=40s, lamp=off):    bed = 29, total = 32 (bed + 3 master/limiter/duck)
+In flak (close burst k=1.5): bed = 29, total = 49 (includes 20 transient flak burst nodes)
+After green (t=266s):        bed = 29, total = 32
+End of 120 s run (t=140.4s, lamp=off): bed = 29, total = 32 (no leaked nodes)
+
+120 s continuous run: 120.2 s elapsed, AudioContext state = running, peak total nodes = 49, errors = 0
+0 page errors, 0 console errors.
+
+Spectrum summary:
+  Cruise: peak 215.3 Hz (-39.6 dB), RMS -23.1 dBFS, 100-400 Hz share = 81.1%, rpmRatio = 1
+  Red:    peak 193.8 Hz (-40.2 dB), RMS -24.8 dBFS, 100-400 Hz share = 84.6%, rpmRatio = 0.92

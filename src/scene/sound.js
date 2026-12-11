@@ -2,25 +2,28 @@
 // radials with their slow "beat" as the engines drift out of sync, the rumble of the airframe,
 // and the roar of the slipstream at the open door, louder the closer you stand to it.
 // Starts on "Tap to board" (phones only allow sound after a tap). A button top-right mutes it.
+import { createBed } from './sound-bed.js';
 
-const ENGINE_HZ = 51;          // low engine/propeller tone (≈ 2,050 rpm × 3 blades ÷ 2 engines' mix)
-const DETUNE_HZ = 0.55;        // the second engine runs slightly faster → audible beating
-
-function noiseBuffer(ac, seconds, brown) {
+function noiseBuffer(ac, seconds) {
   const buf = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
   const d = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < d.length; i++) {
-    const w = Math.random() * 2 - 1;
-    if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
-  }
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return buf;
 }
 
-function loop(ac, buffer) {
-  const src = ac.createBufferSource();
-  src.buffer = buffer; src.loop = true; src.start();
-  return src;
+// Tiny 0.1 s silent 8-bit mono WAV (8 kHz) as a data URL so iOS plays Web Audio with the silent switch on.
+function silentWavUrl() {
+  const sr = 8000, n = 800, bytes = new Uint8Array(44 + n);
+  const v = new DataView(bytes.buffer);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) bytes[o + i] = s.charCodeAt(i); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE');
+  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  str(36, 'data'); v.setUint32(40, n, true);
+  bytes.fill(128, 44);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'data:audio/wav;base64,' + btoa(bin);
 }
 
 function build(ac) {
@@ -30,37 +33,14 @@ function build(ac) {
   limiter.threshold.value = -10; limiter.ratio.value = 8;
   master.connect(limiter).connect(ac.destination);
 
-  // Engines: two detuned sawtooth pairs through a low-pass filter (with a duck bus for close flak).
-  const engineBus = ac.createGain(); engineBus.gain.value = 0.16;
-  const engineDuck = ac.createGain(); engineDuck.gain.value = 1;
-  const tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 320; tone.Q.value = 0.8;
-  engineBus.connect(engineDuck).connect(tone).connect(master);
-  for (const f of [ENGINE_HZ, ENGINE_HZ + DETUNE_HZ]) {
-    for (const [mult, g] of [[1, 0.6], [2, 0.35], [4.02, 0.12]]) {
-      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * mult;
-      const og = ac.createGain(); og.gain.value = g;
-      o.connect(og).connect(engineBus); o.start();
-    }
-  }
+  const engineDuck = ac.createGain();
+  engineDuck.gain.value = 1;
+  engineDuck.connect(master);
 
-  // Airframe rumble: brown noise, low-passed, with a slow swell.
-  const rumble = ac.createGain(); rumble.gain.value = 0.55;
-  const rumbleLp = ac.createBiquadFilter(); rumbleLp.type = 'lowpass'; rumbleLp.frequency.value = 160;
-  loop(ac, noiseBuffer(ac, 4, true)).connect(rumbleLp).connect(rumble).connect(master);
-  const swell = ac.createOscillator(); swell.frequency.value = 0.13;
-  const swellAmt = ac.createGain(); swellAmt.gain.value = 0.15;
-  swell.connect(swellAmt).connect(rumble.gain); swell.start();
+  const white = noiseBuffer(ac, 3);
+  const bed = createBed(ac, { master, engineDuck, white });
 
-  // Slipstream at the open door: white noise, band-passed; its level follows your distance.
-  const wind = ac.createGain(); wind.gain.value = 0.05;
-  const windBp = ac.createBiquadFilter(); windBp.type = 'bandpass'; windBp.frequency.value = 700; windBp.Q.value = 0.6;
-  const white = noiseBuffer(ac, 3, false);
-  loop(ac, white).connect(windBp).connect(wind).connect(master);
-  const gust = ac.createOscillator(); gust.frequency.value = 0.21;
-  const gustAmt = ac.createGain(); gustAmt.gain.value = 180;
-  gust.connect(gustAmt).connect(windBp.frequency); gust.start();
-
-  return { master, wind, engineBus, engineDuck, white };
+  return { master, limiter, engineDuck, white, bed, baseNodes: 3, burstNodes: 0 };
 }
 
 const RATTLE_HZ = [180, 340, 620, 1150];
@@ -85,13 +65,17 @@ function thump(ac, nodes, strength, delay = 0, pan = 0) {
 
   const track = (src, list) => {
     pending++;
+    nodes.burstNodes += list.length;
     src.onended = () => {
       for (let i = 0; i < list.length; i++) { try { list[i].disconnect(); } catch {} }
+      nodes.burstNodes = Math.max(0, nodes.burstNodes - list.length);
       if (--pending === 0) {
         try { burstLp.disconnect(); burstPan.disconnect(); } catch {}
+        nodes.burstNodes = Math.max(0, nodes.burstNodes - 2);
       }
     };
   };
+  nodes.burstNodes += 2;
 
   // 1. Boom: 70 -> 26 Hz sine over 0.6 s + low-passed noise (<= 250 Hz).
   const osc = ac.createOscillator();
@@ -207,13 +191,32 @@ function thump(ac, nodes, strength, delay = 0, pan = 0) {
 }
 
 export function create(ctx) {
-  let ac = null, nodes = null, on = true, lastBurstNodes = 0;
+  let ac = null, nodes = null, on = true, lastBurstNodes = 0, fadedOut = false;
+  const keep = document.createElement('audio');
+  keep.setAttribute('playsinline', '');
+  keep.loop = true;
+  keep.src = silentWavUrl();
+
+  const tryResume = () => {
+    if (!ac || !on || fadedOut || ctx.story?.ended) return;
+    if (document.visibilityState === 'hidden') return;
+    if (ac.state === 'suspended' || ac.state === 'interrupted') {
+      ac.resume().catch(() => {});
+      keep.play().catch(() => {});
+    }
+  };
+
   const state = {
     get context() { return ac; },
+    get output() { return nodes?.limiter ?? null; },
     get lastBurstNodes() { return lastBurstNodes; },
+    get bedNodeCount() { return nodes ? nodes.bed.nodeCount : 0; },
+    get nodeCount() { return nodes ? nodes.baseNodes + nodes.bed.nodeCount + nodes.burstNodes : 0; },
+    get doorDb() { return nodes ? nodes.bed.doorDb : -14; },
+    get rpmRatio() { return nodes ? nodes.bed.rpmRatio : 1; },
     // A flak burst (strength ~0.4-1.6), scheduled on the audio clock with optional stereo pan (-1..1).
     thump(strength = 1, delay = 0, pan = 0) {
-      if (nodes && on) lastBurstNodes = thump(ac, nodes, strength, delay, pan);
+      if (nodes && on && !fadedOut) lastBurstNodes = thump(ac, nodes, strength, delay, pan);
     },
   };
   ctx.sound = state;
@@ -227,31 +230,50 @@ export function create(ctx) {
   btn.addEventListener('pointerdown', (e) => e.stopPropagation());
   btn.addEventListener('click', () => {
     on = !on; label();
-    if (nodes) nodes.master.gain.setTargetAtTime(on ? 0.9 : 0, ac.currentTime, 0.15);
+    if (!nodes) return;
+    if (on && !fadedOut) {
+      tryResume();
+      keep.play().catch(() => {});
+      nodes.master.gain.setTargetAtTime(0.9, ac.currentTime, 0.15);
+    } else {
+      nodes.master.gain.setTargetAtTime(0, ac.currentTime, 0.15);
+      keep.pause();
+    }
   });
   document.body.append(btn);
+
+  document.addEventListener('visibilitychange', tryResume);
+  window.addEventListener('pageshow', tryResume);
+  window.addEventListener('pointerdown', tryResume, { passive: true });
 
   // Phones only allow sound to start from a tap: hook the "Tap to board" button.
   document.getElementById('go')?.addEventListener('click', () => {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhone: play even on silent
+      keep.play().catch(() => {});                                           // iOS silent-switch keep-alive
       ac = new (window.AudioContext || window.webkitAudioContext)();
+      ac.addEventListener('statechange', tryResume);
       nodes = build(ac);
-      ac.resume();
-      nodes.master.gain.setTargetAtTime(on ? 0.9 : 0, ac.currentTime, 1.5);   // fade in
+      ac.resume().catch(() => {});
+      const t0 = ac.currentTime;
+      nodes.master.gain.setValueAtTime(0, t0);
+      nodes.master.gain.setTargetAtTime(on ? 0.9 : 0, t0 + 0.02, 1.2);       // click-free fade in
       label(); btn.style.display = 'block';
     } catch { /* no sound available: carry on silently */ }
   });
 
   return {
-    update() {
+    update(dt) {
       if (!nodes) return;
-      const door = ctx.cabin?.doorPos, cam = ctx.camera.position;
-      const d = door ? Math.hypot(cam.x - door.x, cam.z - door.z) : 6;
-      const near = Math.max(0, 1 - d / 5);
-      nodes.wind.gain.setTargetAtTime(0.04 + 0.5 * near * near, ac.currentTime, 0.2);
-      const jolt = ctx.motion?.jolt || 0;
-      nodes.engineBus.gain.setTargetAtTime(0.16 * (1 + jolt * 0.15), ac.currentTime, 0.1);
+      if (ctx.story?.ended) {
+        if (!fadedOut) {
+          fadedOut = true;
+          nodes.master.gain.setTargetAtTime(0, ac.currentTime, 0.45);        // click-free end fade before suspend
+          keep.pause();
+        }
+        return;
+      }
+      nodes.bed.update(ctx, dt);
     },
   };
 }
