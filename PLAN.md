@@ -7,6 +7,19 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **21:55 SHIP PASS STARTED (session 29). John: "get this ready to ship", 4 Neon briefs, Meshy men default now.**
+  **Claude did (stamp 1210-2154):** plain link = story + full Meshy stick (`index.html` rewrites an empty query to
+  `?story&crew`; `?free` = free roam; `&oldmen` = code-built men; `meshy` defaults to `all` in `crew.js`);
+  `ctx.story` read-only clock in `director.js` (t, lamp, greenAt, ended) for the sound bed and exit; Meshy men credited
+  in `assets/CREDITS.md`. **Briefs (all `todo`, code-only, remote OK, can run in parallel; only shared file = one line
+  each in `main.js` for 057 + 059, Claude resolves):** **NEON-057** opening screen (headphones, loading gate), end card
+  with credits from CREDITS.md + Ride again, `?chapters` · **NEON-058** code-made cabin sound bed (engines 100–400 Hz
+  for the speaker, airframe, door roar by distance, follows the story, silent switch + lock resume) ·
+  **NEON-059** green light to the door (split `crew-stick.js`, men turn/brace/leave through the door, static lines
+  snap and trail, `ctx.exitCam` you-in-the-door, called by 057's `finish()`) · **NEON-060** formation C-47s (shape,
+  invasion stripes, blue formation lights, split the file) + clouds (break repetition, close wisps).
+  **Next:** John starts them ("Do brief NEON-057" … in 4 Antigravity chats, or 2 at a time); "Neon pushed 05N" → review
+  chat. Ship after all four merge + John's full ride on the phone (gate: cruise 60, flak-on locked 30).
 - **21:50 NEON-056 MERGED (session 29 review desk).** One push, all 3 parts. check PASS, allowed files only, no overlap
   with the Meshy work; `crew-layer.js` 15.3 → 12.5 KB (flinch now in `crew-flinch.js`). Self-check: close burst ≈0.8°
   / 1 cm camera shake + 1.5° plane kick, far ≈0.1–0.2°; flinchers 4/10/17 of 17 awake for far/mid/close, ≥18 ms

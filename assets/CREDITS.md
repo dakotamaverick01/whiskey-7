@@ -25,3 +25,9 @@ Every external texture or 3D model stored in `assets/` is listed here with its s
 | `assets/textures/Fabric030/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=Fabric030 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG; `Color.jpg` desaturated (used over `Fabric078`, which is a striped plaid). Kit bags (`kitBags`). |
 | `assets/textures/SurfaceImperfections017/Grime.jpg` | https://ambientcg.com/view?id=SurfaceImperfections017 | Lennart Demes (ambientCG) | CC0 1.0 Universal | 1K-JPG Opacity channel, contrast-normalized (used over `Ground065`, which is medieval stone). Cabin grime overlay. |
 | `assets/men/meshy/man1.{gltf,bin}`, `man1_{color,normal,rough}.webp` | made for this project by John (Gemini image → Meshy AI shape + texture, Dec 2026); T-5 main prop the same way | John (dakotamaverick01) | John's own generation (Meshy output owned by the subscriber); not CC0 | Figures bake-off Man 1: shrunk to 40k/11.5k tris, 2K atlas, fitted to `w7_rig` by `tools/meshy/`. Opt-in only (`?meshy`, `face=meshy1`). |
+
+## Meshy men (figures bake-off, sessions 28–29)
+
+| File | Source URL | Author | Licence | Notes |
+| --- | --- | --- | --- | --- |
+| `assets/men/meshy/man1.*`, `man2.*`, `man3.*` (incl. the T-5 main on their backs) | John's own Meshy AI generations (not published elsewhere) | John (generated with Meshy AI) | John's own work, used with his permission | Decimated, re-rigged to `w7_rig` and repacked by Claude (`tools/meshy/`) |

@@ -76,9 +76,9 @@ export function create(ctx) {
 
   const seats = ctx.stick?.seats || [];
   const story = params.has('story');
-  // Bake-off: ?meshy[=<seat>|all] swaps that seat (default Starboard 2) for a Meshy man (his CAST face becomes the
-  // painted variant). With all, bodies rotate private/sergeant/lieutenant down each bench; Jumpmaster = lieutenant.
-  const meshy = params.get('meshy');
+  // Meshy men: default all since session 29 (&oldmen = code-built men, ?meshy=<seat> = only that seat). His CAST face
+  // becomes his painted variant. With all, bodies rotate private/sergeant/lieutenant down each bench; Jumpmaster = lt.
+  const meshy = params.has('oldmen') ? null : (params.get('meshy') ?? 'all');   // ship default: Meshy men everywhere
   const BODY = (c, i) => (c.seat === 'Jumpmaster' ? 3 : 1 + (i % 3));   // facing pairs never share a body
   const RUN = CAST.map((c, i) => (meshy !== null && (meshy === 'all' || c.seat === (meshy || 'Starboard 2'))
     ? { ...c, face: 'meshy' + (meshy === 'all' ? BODY(c, i) : 1), paint: c.face } : c));

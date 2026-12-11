@@ -52,6 +52,9 @@ export function create(ctx) {
   let following = false;                   // true once the stick stands: you stay behind the last man
   let flak = false, flakIn = 2, greenAt = null, ended = false;
   const later = (sec, fn) => timers.push([t + sec, fn]);
+  // Read-only story clock for other modules (session 29: sound bed, exit): t, jump light, ended.
+  let lamp = 'off';
+  ctx.story = { get t() { return t; }, get lamp() { return lamp; }, get greenAt() { return greenAt; }, get ended() { return ended; } };
 
   const show = (node, text, seconds) => {
     node.textContent = text; node.style.opacity = '1';
@@ -83,7 +86,7 @@ export function create(ctx) {
   function run(step) {
     if (step.look) ctx.lighting?.setLook(step.look);
     if (step.coast) ctx.coast?.cross(step.coast - t);   // land slides in under us (outside-land.js)
-    if (step.lamp) ctx.lighting?.setJumpLight(step.lamp);
+    if (step.lamp) { lamp = step.lamp; ctx.lighting?.setJumpLight(step.lamp); }
     if (step.motion !== undefined && ctx.motion) ctx.motion.intensity = step.motion;
     if (step.flak !== undefined) { flak = step.flak; ctx.flakFx?.setActive(flak); }
     if (step.title) {
