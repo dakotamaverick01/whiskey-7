@@ -47,12 +47,29 @@ def drop_bridges(I,Jt,Wt):
     t=I.reshape(-1,3); a=armw[t]; b=trw[t]
     bad=((a>0.5).any(1)&(b>0.5).any(1))
     print('  dropped bridge tris',int(bad.sum())); return t[~bad].ravel()
+def drop_stretch(P,I,Jt,Wt):
+    # session 29: test pose with both upper arms raised 100 deg; triangles that join forearm/hand skin to something that
+    # stays behind (hip, pouch) and stretch > 2.5x are fused bridges that hang as flaps in hooked/helmet clips
+    if 'Abind' not in fit.files: return I
+    A=fit['Abind']; ix={n:i for i,n in enumerate(names_)}; Mk=np.tile(np.eye(4),(len(names_),1,1))
+    for s,sg in (('l',1),('r',-1)):
+        sh=A[ix['upperarm_'+s]][:3,3]; c,sn=np.cos(np.radians(100)),sg*np.sin(np.radians(100))
+        M=np.eye(4); M[:2,:2]=[[c,-sn],[sn,c]]; T=np.eye(4); T[:3,3]=sh; Ti=np.eye(4); Ti[:3,3]=-sh; M=T@M@Ti
+        for n in names_:
+            if n.endswith('_'+s) and n.split('_')[0] in ('upperarm','lowerarm','hand','index','middle','ring','pinky','thumb'): Mk[ix[n]]=M
+    J=Jt.astype(int); Pp=np.zeros_like(P,dtype=np.float64); Ph=np.c_[P,np.ones(len(P))]
+    for c in range(4): Pp+=Wt[:,c,None]*np.einsum('nij,nj->ni',Mk[J[:,c]],Ph)[:,:3]
+    t=I.reshape(-1,3)
+    def el(X): q=X[t]; return np.max([np.linalg.norm(q[:,a]-q[:,b],axis=1) for a,b in ((0,1),(1,2),(2,0))],0)
+    st=el(Pp)/np.maximum(el(P),1e-4); fw=(Wt*(G_[J]==2)).sum(1)[t]
+    bad=(st>2.5)&(fw.max(1)>0.5)&(fw.min(1)<0.2)
+    print('  dropped stretch tris',int(bad.sum())); return t[~bad].ravel()
 meshes=[]
 for lvl,(mf,cf) in {'near':('m2_near.glb','c2_near.glb'),'far':('m2_far.glb','c2_far.glb')}.items():
     P,N,UV,I=load_mesh(W+mf,man_xf)
     if lvl=='near': Jt,Wt=wn['J'],wn['W']
     else: _,nn=cKDTree(wn['Q']).query(P,k=1); Jt,Wt=wn['J'][nn],wn['W'][nn]
-    I=drop_bridges(I,Jt,Wt)
+    I=drop_bridges(I,Jt,Wt); I=drop_stretch(P,I,Jt,Wt)
     # A-space (fitted long arms) -> R-space (rig's arm lengths): linear blend of per-bone deformations
     Dm=np.einsum('nc,ncij->nij',Wt,fit['D'][Jt.astype(int)])
     P=(np.einsum('nij,nj->ni',Dm[:,:3,:3],P)+Dm[:,:3,3]).astype(np.float32)

@@ -66,6 +66,12 @@ Wq=Wu[inv]
 fore=[ix[n] for n in names if n.split('_')[0] in ('lowerarm','hand','index','middle','ring','pinky','thumb')]
 bm=reg=='body'; Wb=Wq[bm]; Wb[:,fore]=0; sm=Wb.sum(1,keepdims=True); ok=sm[:,0]>1e-6
 Wb[ok]/=sm[ok]; Wq[np.where(bm)[0][ok]]=Wb[ok]
+# ...and the reverse: forearm/hand vertices (below the elbow) take only their own arm chain (smoothing across a hand
+# resting on the thigh gave hand vertices thigh weight; they hung as flaps when the arm rose)
+for s_ in 'lr':
+    ch=[ix[n] for n in names if n.endswith('_'+s_) and n.split('_')[0] in ('upperarm','lowerarm','hand','index','middle','ring','pinky','thumb')]
+    am=np.where((reg=='arm_'+s_)&(Q[:,1]<P('lowerarm_'+s_)[1]))[0]; keep=np.zeros(NJ,bool); keep[ch]=True
+    Wa=Wq[am]*keep; sa=Wa.sum(1,keepdims=True); ok2=sa[:,0]>1e-6; Wa[ok2]/=sa[ok2]; Wq[am[ok2]]=Wa[ok2]
 # FINGERS: Meshy hands are mittens; finger curls tear them into spikes, so fingers follow the hand bone
 for nm_,k_ in list(ix.items()):
     if nm_.split('_')[0] in ('index','middle','ring','pinky','thumb'): Wq[:,ix['hand_'+nm_[-1]]]+=Wq[:,k_]; Wq[:,k_]=0
