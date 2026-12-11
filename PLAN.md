@@ -7,6 +7,9 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **22:40 FIX (John: "figures regressed"):** the `?v=` test link I gave had a query, so the default rewrite (empty query
+  only) didn't fire → no story/crew → old stand-in figures. Now any link without a mode flag (story, crew, animlab,
+  crowd, bench, free) becomes `?story&crew&perf=0&<rest>`, so `?v=…`, `fbclid`, `utm_…` all get the real ride.
 - **22:30 NEON-057 MERGED (opening + end card + chapters), stamp 1210-2227.** check PASS, allowed files only. Title screen
   (headphones note, "Loading the stick…" until 19 men or 12 s, Free roam / About & credits), end card with live
   credits from `CREDITS.md` + Ride again (plain link) / Free roam, `?chapters`; `finish()` waits for `ctx.exitCam`
