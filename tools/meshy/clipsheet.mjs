@@ -1,0 +1,11 @@
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const require=createRequire('/tmp/w7deps/'); const { chromium }=require('playwright-core');
+const REPO='/home/claude/whiskey-7', T='/tmp/w7deps/node_modules/three', CC='/home/claude/work/cc', WORK='/home/claude/work';
+const types={'.js':'text/javascript','.html':'text/html','.json':'application/json'};
+const srv=http.createServer((q,s)=>{ let u=decodeURIComponent(q.url.split('?')[0]); let f=u.startsWith('/three/')?path.join(T,u.slice(7)):u.startsWith('/work/')?path.join(WORK,u.slice(6)):u==='/'?path.join(CC,'index.html'):path.join(REPO,u);
+ if(!fs.existsSync(f)){s.writeHead(404);return s.end();} s.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); s.end(fs.readFileSync(f)); }).listen(0);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:1600,height:1800}}); p.on('pageerror',e=>console.log('ERR',e.message)); p.on('console',m=>m.type()==='error'&&console.log('C',m.text()));
+const [man,view,out]=process.argv.slice(2);
+await p.goto(`http://localhost:${srv.address().port}/?man=${man}&view=${view}&${process.argv[5]||''}`); await p.waitForFunction('window.done===true',null,{timeout:240000});
+await p.screenshot({path:out,type:'jpeg',quality:85}); await b.close(); srv.close();
