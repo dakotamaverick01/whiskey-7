@@ -6,6 +6,8 @@
 // hooking up and shuffling to the door; the timings here are the skeleton they hang on.
 
 // [time in seconds, what happens]. Times follow the real night loosely (reference/cabin-and-night.md).
+import { buildCreditsBlock } from './story-ui.js';
+
 const SCRIPT = [
   [0, { look: 'a', lamp: 'off', motion: 1, title: ['5 June 1944, 23:00', 'RAF Cottesmore → Drop Zone O, Normandy'] }],
   [14, { caption: 'Whiskey 7, lead aircraft of Serial 18. Five hundred feet over the Channel.' }],
@@ -43,7 +45,11 @@ export function create(ctx) {
   taskBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
   document.body.append(taskBtn);
   const fade = el('position:fixed;inset:0;background:#000;z-index:8;opacity:0;transition:opacity 2.5s;pointer-events:none;');
-  const end = el(`position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;padding:8%;text-align:center;${font}font-size:17px;line-height:1.6;`);
+  const end = document.createElement('div');
+  end.id = 'end-card';
+  end.className = 'w7-card';
+  end.addEventListener('pointerdown', (e) => e.stopPropagation());
+  document.body.append(end);
 
   const bench = params.has('bench');
   let t = Number(params.get('t')) || 0, next = 0, timers = [];
@@ -107,21 +113,50 @@ export function create(ctx) {
   function finish() {
     if (ended) return;
     ended = true;
-    ctx.motion?.bump(3);
-    fade.style.transition = 'opacity .6s';
-    fade.style.opacity = '1';
-    const s = ctx.sound?.context;
-    if (s) setTimeout(() => s.suspend?.(), 2600);
-    setTimeout(() => {
-      end.innerHTML = '';
-      const lines = [
-        'Whiskey 7 dropped its stick over Drop Zone O, near Sainte-Mère-Église, at about 01:40 on 6 June 1944.',
-        'The aircraft still flies today with the National Warplane Museum in Geneseo, New York.',
-        'The men in this scene are fictional. The night was not.',
-      ];
-      for (const l of lines) { const p = document.createElement('p'); p.textContent = l; p.style.margin = '.5em 0'; end.append(p); }
-      end.style.display = 'flex';
-    }, 1800);
+    const d = ctx.exitCam?.start ? Math.max(0, Number(ctx.exitCam.start()) || 0) : 0;
+    const beginFade = () => {
+      ctx.motion?.bump(3);
+      fade.style.transition = 'opacity .6s';
+      fade.style.opacity = '1';
+      const s = ctx.sound?.context;
+      if (s) setTimeout(() => s.suspend?.(), 2600);
+      setTimeout(() => {
+        end.innerHTML = '';
+        const inner = document.createElement('div');
+        inner.className = 'w7-card-inner';
+
+        const history = document.createElement('div');
+        history.className = 'w7-history';
+        const lines = [
+          'Whiskey 7 dropped its stick over Drop Zone O, near Sainte-Mère-Église, at about 01:40 on 6 June 1944.',
+          'The aircraft still flies today with the National Warplane Museum in Geneseo, New York.',
+          'The men in this scene are fictional. The night was not.',
+        ];
+        for (const l of lines) { const p = document.createElement('p'); p.textContent = l; history.append(p); }
+
+        const rule = document.createElement('hr');
+        rule.className = 'rule';
+
+        const actions = document.createElement('div');
+        actions.className = 'w7-actions';
+        const again = document.createElement('a');
+        again.className = 'w7-btn';
+        again.href = location.pathname;
+        again.textContent = 'Ride again';
+        const free = document.createElement('a');
+        free.className = 'w7-btn w7-btn-muted';
+        free.href = `${location.pathname}?free`;
+        free.textContent = 'Free roam';
+        actions.append(again, free);
+
+        inner.append(history, rule, buildCreditsBlock(), actions);
+        end.append(inner);
+        end.scrollTop = 0;
+        end.classList.add('open');
+      }, 1800);
+    };
+    if (d > 0) setTimeout(beginFade, d * 1000);
+    else beginFade();
   }
 
   // Skipping ahead (?t=…): apply every step already passed, quietly.

@@ -75,10 +75,20 @@
 <div id="perf" aria-hidden="true"></div>
 <div id="joy-base"><div id="joy-knob"></div></div>
 <div id="start">
-  <h1>WHISKEY 7</h1>
-  <p>Normandy · 5–6 June 1944</p>
-  <button id="go">Tap to board</button>
-  <p class="hint">Left thumb: walk · Right thumb: look</p>
+  <div class="start-inner">
+    <h1>WHISKEY 7</h1>
+    <p class="subtitle">Normandy · 5–6 June 1944</p>
+    <hr class="rule">
+    <p class="blurb">You ride in the cabin of a C-47 with a stick of paratroopers, about five minutes, to the green light.</p>
+    <p class="audio-note"><svg class="hp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="13" width="3.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17.5" y="13" width="3.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Best with headphones</p>
+    <button id="go" type="button">Tap to board</button>
+    <p class="hint">Left thumb: walk · Right thumb: look</p>
+    <nav class="start-links" aria-label="Options">
+      <a href="?free">Free roam</a>
+      <span aria-hidden="true">·</span>
+      <button id="about-btn" type="button" class="link-btn">About &amp; credits</button>
+    </nav>
+  </div>
 </div>
 <script>
 // Ship default (session 29): a plain link plays the story with the full stick (Meshy men). Any query = dev link, untouched.
