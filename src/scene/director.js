@@ -139,10 +139,13 @@ export function create(ctx) {
         flakIn -= dt;
         if (flakIn <= 0) {
           const k = 0.4 + Math.random() * 1.2;
-          ctx.motion?.bump(k);
-          ctx.sound?.thump?.(k, Math.random() * 0.2);
-          ctx.flakFx?.burst(k);                     // the visible burst outside (flak.js, NEON-004)
-          if (Math.random() < 0.4) ctx.sound?.thump?.(k * 0.5, 0.3 + Math.random() * 0.5);   // a second, further off
+          const near = Math.max(0, Math.min(1, (k - 0.4) / 1.2));
+          const pan = (Math.random() * 2 - 1) * 0.8;
+          const delay = near > 0.7 ? Math.random() * 0.08 : 0.15 + (1 - near) * 0.25 * (0.6 + Math.random() * 0.4);
+          ctx.motion?.bump(k, { near, pan });
+          ctx.sound?.thump?.(k, delay, pan);
+          ctx.flakFx?.burst(k, pan);                // the visible burst outside (flak.js, NEON-004)
+          if (Math.random() < 0.4) ctx.sound?.thump?.(k * 0.5, 0.3 + Math.random() * 0.5, (Math.random() * 2 - 1) * 0.8);   // a second, further off
           flakIn = 1.5 + Math.random() * 4;
         }
       }
