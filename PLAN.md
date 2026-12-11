@@ -7,6 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **23:55 Flicker, round 2 (John: "just standing in the doorway, something about the view out", exit fix didn't help).**
+  Suspect: NEON-060's close wisps: camera-facing billboards 6.5–11.5 m wide at x = ±2.8–6.4 m, i.e. ~1.7 m outside the
+  open door; one passes every 12 s in cruise (more in the cloud) and sweeps the whole doorway view in a fraction of a
+  second. Frame capture at the door, t=60: old build shows the brightness bump as one passes, new build none.
+  **Claude repair (`outside-clouds.js`):** wisps at x = ±5.5–9.1 m and faded out within 5–9 m of the camera. If John
+  still sees it: ask whether it's a flash every ~12 s (wisps) or a constant shimmer (then suspect the new cloud-deck
+  shader's precision on the iPhone GPU: try `?off=`… or an A/B link without 060).
 - **23:45 John: "screen flicker when you look out the door".** Frame-stepped capture of `?exittest`: dark ribbons and
   shapes whip across the lens: the trailing static lines (hook → door jamb → aft along the hull) and, in the test
   (men still exiting because headless time is slow), men dropping past; the camera's last pose also left the hull

@@ -130,7 +130,7 @@ if(vA<.003){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}
 vec3 cR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),cU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
 float ca=cos(aSh.w),sa=sin(aSh.w);
 vec2 lp=vec2(position.x*aSh.x,position.y*aSh.y),rp=vec2(lp.x*ca-lp.y*sa,lp.x*sa+lp.y*ca);
-vec3 wp=aPS.xyz+cR*rp.x+cU*rp.y;vWP=wp;
+vec3 wp=aPS.xyz+cR*rp.x+cU*rp.y;vWP=wp;vA*=smoothstep(5.0,9.0,length(aPS.xyz-cameraPosition));
 gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.0);}`;
 
 const WISP_FS = `uniform sampler2D uTex;uniform vec3 uMoonDir;uniform float uTime;
@@ -195,7 +195,7 @@ export function buildClouds(THREE, moonDir) {
     wShp[i * 4 + 2] = wRand() * 10.0;
     wShp[i * 4 + 3] = (wRand() - 0.5) * 0.45;
     return {
-      x: side * (2.8 + wRand() * 3.6), y: 0.2 + wRand() * 2.0,
+      x: side * (5.5 + wRand() * 3.6),   // was 2.8+: at the open door a 6-11 m billboard filled the view (John: flicker) y: 0.2 + wRand() * 2.0,
       phase: i / WISP_N + wRand() * 0.08, speed: SPEED * (0.88 + wRand() * 0.24),
       cruiseSlot: i < 2,
     };
