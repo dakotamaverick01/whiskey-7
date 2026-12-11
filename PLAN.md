@@ -7,6 +7,14 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **22:30 NEON-057 MERGED (opening + end card + chapters), stamp 1210-2227.** check PASS, allowed files only. Title screen
+  (headphones note, "Loading the stick…" until 19 men or 12 s, Free roam / About & credits), end card with live
+  credits from `CREDITS.md` + Ride again (plain link) / Free roam, `?chapters`; `finish()` waits for `ctx.exitCam`
+  (059). Claude's check: start screen loading → ready and portrait fit OK; end card verified on Neon's shots (headless
+  clock too slow to reach it). Duplicate Man 1 credit row removed. **Also (22:25, John: "is there an engine on fire?"):**
+  `outside-wing.js` exhaust flames grew long and orange with flak intensity and glowed through the front starboard
+  window like a fire → now always cruise-sized, blue with a pale tip, dimmer; the wing glow no longer scales with flak.
+  Note for future headless stills: the test server must send `.css` as text/css and wait for `#go` to enable.
 - **22:20 NEON-058 MERGED (cabin sound bed).** check PASS, allowed files only (`sound.js`, new `sound-bed.js`).
   Neon's numbers: engines 206/213 Hz firing + 63/65 Hz prop, 81 % of energy in 100–400 Hz; red light −8 % rpm,
   −1.7 dB; door roar −14 dB at the bulkhead → −0.5 dB in the door, +3 dB at green; bed 29 nodes, 1 shared noise loop,
@@ -851,6 +859,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-057 opening + end card | Neon | 1 | none (Claude removed a duplicate credit row) | merged 10 Dec 22:30; clean |
 | NEON-058 cabin sound bed | Neon | 1 | none | merged 10 Dec 22:20; clean, measured spectrum/levels/nodes, honest ? on iOS |
 | NEON-056 flak shudder + flinch + sound | Neon | 1 | 1 line: jolt delayed to the sound's arrival | merged 10 Dec 21:50; clean, in its files, honest self-check (sound marked ?) |
 | NEON-044b clip fixes | Neon (ran on Hydrogen by mistake) | 1 | Claude ran clip_probe/check (no Node on Mac); crew.js fallback fix | merged 6 Dec 12:40; core bug fixed, 3 small leftovers to packs |
