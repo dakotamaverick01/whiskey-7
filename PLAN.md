@@ -7,6 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **23:35 NEON-060 MERGED (formation + clouds), stamp 1210-2332. ALL FOUR SHIP-PASS BRIEFS MERGED.** check PASS, allowed
+  files only; `outside-formation.js` 15.3 → 12.5 KB (+ `outside-formation-ship.js` 9.8 KB). Ships: rounded nose, glazing
+  band, tall fin, dihedral, nacelles, invasion stripes, OD/grey, blue formation lights, prop discs (35.9k tris all 8);
+  cloud deck domain-warped, close wisps in the cloud stretch; +1 draw typical, +2 with a wisp. Claude's check: 0 page
+  errors at t=60/110/150. No repairs. **Also 23:00–23:25:** Claude made a 24 s silent promo clip (title → flak → red
+  light/STAND UP → GO → end card; frame-stepped headless capture, `/home/claude/scripts/rec.mjs`) and 7 stills for
+  John; outside shots predate 060. NEON-050 (Blender seated-idle pack): no branch on the remote (John said "050 done";
+  most likely he meant 060) → still `waiting`.
+  **Next:** John's full ride on the phone (plain link + `?story&crew&ridetest`; gate: cruise 60, flak-on locked 30;
+  watch green with the standing Meshy stick, 448k tris). Then ship: post, video with sound recorded on the iPhone.
 - **22:50 NEON-059 MERGED (green light to the door), stamp 1210-2247.** check PASS, allowed files only; `crew-stick.js`
   15.3 → 13.9 KB (exit in new `crew-exit.js`); men turn, brace on the door edges, step out through the opening; static
   lines pay out, snap and trail (1 draw, 532 tris); `exit-cam.js` = `ctx.exitCam.start()` (2.3 s look out of the door
@@ -870,6 +880,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-060 formation + clouds | Neon | 1 | none | merged 10 Dec 23:35; clean |
 | NEON-059 green light to the door | Neon | 1 | none (Claude resolved the main.js module-list conflict with 057) | merged 10 Dec 22:50 |
 | NEON-057 opening + end card | Neon | 1 | none (Claude removed a duplicate credit row) | merged 10 Dec 22:30; clean |
 | NEON-058 cabin sound bed | Neon | 1 | none | merged 10 Dec 22:20; clean, measured spectrum/levels/nodes, honest ? on iOS |
