@@ -7,7 +7,16 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **21:42 NEON-056 REVIEW IN PROGRESS (Claude, session 29):** branch `neon/056-flak-shudder` @ d38003d, one push (all 3 parts).
+- **21:50 NEON-056 MERGED (session 29 review desk).** One push, all 3 parts. check PASS, allowed files only, no overlap
+  with the Meshy work; `crew-layer.js` 15.3 → 12.5 KB (flinch now in `crew-flinch.js`). Self-check: close burst ≈0.8°
+  / 1 cm camera shake + 1.5° plane kick, far ≈0.1–0.2°; flinchers 4/10/17 of 17 awake for far/mid/close, ≥18 ms
+  apart; 13/16/20 audio nodes per burst, freed on end; shake+flinch ≈0.02 ms/frame; +0 draws. 0 page errors here on
+  story t=40/150, `meshy=all`, `noshake`; probe: bumps fire, shake peaks 0.18° on far bursts, 13 nodes.
+  **Claude repair (1 line, `director.js`):** the jolt now lands *with* the sound (after the flash, 0–0.08 s close,
+  0.15–0.4 s far) via the director's `timers`, instead of at the flash with the boom trailing it; the men's flinch
+  follows the jolt, so it moves too. **Not judged here:** the sound itself (no audio headless; Neon couldn't either).
+  **John:** headphones, `?story&t=150&crew&meshy=all&ridetest` — does it crack/boom/rattle, close vs far clear, shudder
+  "noticeable, not dizzying"? Gate unchanged (red/green locked 30). `?noshake` for comparison.
 - **Session 29, figures bake-off part 3 (10 Dec ~21:00–21:40, Claude; Neon on NEON-056, its files untouched). DONE,
   on main.** Built **`man2` (sergeant) + `man3` (lieutenant)** through the Man 1 pipeline: near 17.2k + 2.5k T-5 main,
   far 5k + 1k, rig arm lengths, painted-variant skin mask, ~2.0–2.3 MB each (5 files, largest 1.1 MB). All **27 clips
@@ -822,6 +831,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-056 flak shudder + flinch + sound | Neon | 1 | 1 line: jolt delayed to the sound's arrival | merged 10 Dec 21:50; clean, in its files, honest self-check (sound marked ?) |
 | NEON-044b clip fixes | Neon (ran on Hydrogen by mistake) | 1 | Claude ran clip_probe/check (no Node on Mac); crew.js fallback fix | merged 6 Dec 12:40; core bug fixed, 3 small leftovers to packs |
 | NEON-047 props + NEON-049 static lines | Neon (remote) | 1 each | none | merged 6 Dec 13:45; clean, first time |
 | SCOUT-004 motion notes | Scout | 1 | none (report only; all 19 behaviours, 14 base clips all real UAL names, real sources) | merged 6 Dec 12:30; `reference/motion-notes.md` feeds the C2b clip-pack briefs |
