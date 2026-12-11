@@ -1,11 +1,13 @@
 # Region-aware weight transfer: arm vertices only take weights from today's man's arm, body from his body.
-import sys; sys.path.insert(0,'/home/claude/scripts')
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, glbio, json
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix, diags
 src_npz,mesh_glb,S,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),sys.argv[4]
-W='/home/claude/work/'
-fit=np.load(W+'fit.npz'); B=np.linalg.inv(fit['IBMnew']); j,_=glbio.load(W+'rig_plain.glb')
+W=os.environ.get('W7_WORK','/home/claude/work/').rstrip('/')+'/'
+fit=np.load(W+'fit.npz')
+# regions need the A-pose (fitted long-arm) joints the mesh is in; IBMnew is the rig-length pose (session 29 fix)
+B=fit['Abind'] if 'Abind' in fit.files else np.linalg.inv(fit['IBMnew']); j,_=glbio.load(W+'rig_plain.glb')
 names=[j['nodes'][int(k)]['name'] for k in fit['joints']]; ix={n:i for i,n in enumerate(names)}; NJ=len(names)
 pos=lambda n:B[ix[n]][:3,3]
 SEG=[('body','pelvis','spine_02',0.19),('body','spine_02','neck_01',0.21),('body','neck_01','Head',0.08),('body','Head','Head+',0.14),
@@ -33,6 +35,17 @@ k,b=glbio.load(mesh_glb); p=k['meshes'][0]['primitives'][0]
 Q=glbio.acc(k,b,p['attributes']['POSITION']); N=glbio.acc(k,b,p['attributes']['NORMAL']); idx=glbio.acc(k,b,p['indices']).ravel()
 Q=(Q-[0,-0.952,0])*S+[0,-0.48,0]
 reg=region(Q)
+# Session 29: pouches/holsters on the hip sit inside the hand's reach in the A-pose and were taken by the forearm
+# (they flew with the arm). Below the wrist + 10 cm, anything more than INB m inboard of the arm's axis is body.
+INB=float(os.environ.get('W7_INBOARD','0.042')); BACK=float(os.environ.get('W7_BACK','0.065'))
+for s_,sg in (('l',1),('r',-1)):
+    e_,w_,t_=P('lowerarm_'+s_),P('hand_'+s_),P('tip_'+s_)
+    m=(reg=='arm_'+s_)&(Q[:,1]<w_[1]+0.10)
+    yy=Q[m,1]; ax=np.where(yy>w_[1],np.interp(yy,[w_[1],e_[1]],[w_[0],e_[0]]),np.interp(yy,[t_[1],w_[1]],[t_[0],w_[0]]))
+    az=np.where(yy>w_[1],np.interp(yy,[w_[1],e_[1]],[w_[2],e_[2]]),np.interp(yy,[t_[1],w_[1]],[t_[2],w_[2]]))
+    back=az-Q[m,2]   # holsters also sit behind the forearm: more than BACK m behind its axis is body
+    inb=sg*(ax-Q[m,0]); mv=np.where(m)[0][(inb>INB)|(back>BACK)]; reg[mv]='body'
+    print('arm_'+s_,'inboard verts moved to body',len(mv))
 Wq=np.zeros((len(Q),NJ))
 def xfer(sel_src,sel_dst):
     if not sel_dst.any(): return
@@ -49,6 +62,10 @@ Dinv=diags(1/np.maximum(A.sum(1).A1,1))
 Wu=np.zeros((n,NJ)); np.add.at(Wu,inv,Wq); Wu/=np.bincount(inv,minlength=n)[:,None]
 for it in range(int(sys.argv[5]) if len(sys.argv)>5 else 4): Wu=0.5*Wu+0.5*(Dinv@(A@Wu))
 Wq=Wu[inv]
+# smoothing bleeds forearm/hand weight into hip pouches next to the hand: body vertices get none (session 29)
+fore=[ix[n] for n in names if n.split('_')[0] in ('lowerarm','hand','index','middle','ring','pinky','thumb')]
+bm=reg=='body'; Wb=Wq[bm]; Wb[:,fore]=0; sm=Wb.sum(1,keepdims=True); ok=sm[:,0]>1e-6
+Wb[ok]/=sm[ok]; Wq[np.where(bm)[0][ok]]=Wb[ok]
 # FINGERS: Meshy hands are mittens; finger curls tear them into spikes, so fingers follow the hand bone
 for nm_,k_ in list(ix.items()):
     if nm_.split('_')[0] in ('index','middle','ring','pinky','thumb'): Wq[:,ix['hand_'+nm_[-1]]]+=Wq[:,k_]; Wq[:,k_]=0

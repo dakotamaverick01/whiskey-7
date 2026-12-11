@@ -1,12 +1,15 @@
+# usage: bash pack.sh <work dir> <name, e.g. man2>   (work dir holds rig_plain.glb, fit.npz, w_near.npz, meshes, textures)
 set -e
-cd /home/claude/work
-python3 -I /home/claude/scripts/build_glb.py trooper_meshy1_raw.glb
-G=/home/claude/tools/node_modules/.bin/gltf-transform
+WK=$1; N=$2; HERE=$(cd "$(dirname "$0")" && pwd)
+G=${W7_GT:-/home/claude/tools/node_modules/.bin/gltf-transform}
+cd "$WK"
+W7_WORK="$WK" python3 -I "$HERE/build_glb.py" raw.glb
 rm -rf out && mkdir out
-$G webp trooper_meshy1_raw.glb t_webp.glb --quality 85 >/dev/null
-$G draco t_webp.glb out/trooper_meshy1.gltf --method edgebreaker >/dev/null
-$G validate out/trooper_meshy1.gltf 2>&1 | grep -E "No errors|error" | head -2
-D=/home/claude/whiskey-7/assets/men/meshy; mkdir -p $D; rm -f $D/*
-cp out/baseColor_1.webp $D/man1_color.webp; cp out/metallicRoughness_1.webp $D/man1_rough.webp; cp out/normal_1.webp $D/man1_normal.webp; cp out/trooper_meshy1.bin $D/man1.bin
-sed -e 's/baseColor_1.webp/man1_color.webp/; s/metallicRoughness_1.webp/man1_rough.webp/; s/normal_1.webp/man1_normal.webp/; s/trooper_meshy1.bin/man1.bin/' out/trooper_meshy1.gltf > $D/man1.gltf
-ls -la $D | awk '{print $5, $9}'
+$G webp raw.glb t_webp.glb --quality 85 >/dev/null
+$G draco t_webp.glb out/$N.gltf --method edgebreaker >/dev/null
+$G validate out/$N.gltf 2>&1 | grep -E "No errors|error" | head -2
+D=$HERE/../../assets/men/meshy; mkdir -p $D; rm -f $D/$N.* $D/${N}_*
+ls out
+cp out/baseColor_1.webp $D/${N}_color.webp; cp out/metallicRoughness_1.webp $D/${N}_rough.webp; cp out/normal_1.webp $D/${N}_normal.webp; cp out/$N.bin $D/$N.bin
+sed -e "s/baseColor_1.webp/${N}_color.webp/; s/metallicRoughness_1.webp/${N}_rough.webp/; s/normal_1.webp/${N}_normal.webp/" out/$N.gltf > $D/$N.gltf
+ls -la $D/$N* | awk '{print $5, $9}'
