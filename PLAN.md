@@ -38,6 +38,12 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   grime, stubble, burnt cork from CAST `face` (clean/streak/full), one material per man; lab: `&paint=streak&skin=3`.
   Size now 1.9 MB (5 files). **John:** re-run `?story&t=128&crew&meshy=all&ridetest` on the phone (gate: red/green
   locked 30). If it still misses: near 14k, or Meshy men only on the 6 near seats. Still to decide: sergeant/lieutenant.
+  **20:46 John: men jerk together every so often (= flak flinch) → wants a stronger flak: screen shudder + better sound.**
+  Claude's read of the code: `director.js` fires `motion.bump(0.4–1.6)` every 1.5–5.5 s, but `motion.js` turns that into
+  only ~0.6° of roll and ~2 cm of heave, smoothly, and the camera rides with the cabin, so the viewer barely feels it;
+  then `crew-layer.js` flinches every awake man 0.18–0.45 s later (nearly together), so the flinch looks unprompted.
+  Sound = code-made thump (90→32 Hz sine + low-passed noise). Conflicts with the 6 Dec sound plan ("nothing before C4")
+  → asked John: now or parked, and who builds it.
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
