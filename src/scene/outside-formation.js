@@ -20,10 +20,11 @@ const HULL_FS = `uniform vec3 uMoonDir,uFlakCol,uFlakDir;uniform float uFade,uTi
 varying vec3 vLP,vWP,vWN,vLN;varying vec2 vM;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // 5-band D-Day invasion stripes: 3 white + 2 black (W-B-W-B-W), u in [0,1].
-float stripeW(float u){
+float stripeW(float u,float w){
 float idx=u*5.0,f=fract(idx),b=floor(idx);
 float e=1.0-mod(b,2.0),ne=1.0-mod(b+1.0,2.0),pe=1.0-mod(b-1.0,2.0);
-return clamp(mix(mix(pe,e,smoothstep(0.0,0.05,f)),ne,smoothstep(0.95,1.0,f)),0.0,1.0);}
+float r=clamp(mix(mix(pe,e,smoothstep(0.0,w,f)),ne,smoothstep(1.0-w,1.0,f)),0.0,1.0);
+return mix(r,.6,smoothstep(.25,.5,w));}
 void main(){
 vec3 N=normalize(vWN),LN=normalize(vLN),V=normalize(cameraPosition-vWP),H=normalize(uMoonDir+V);
 float ndl=max(dot(N,uMoonDir),0.0),ndv=max(dot(N,V),0.0),ndh=max(dot(N,H),0.0);
@@ -31,7 +32,9 @@ float topM=smoothstep(-.18,.50,N.y),skyB=.44+.56*clamp(N.y*.5+.5,0.0,1.0),id=vM.
 // Subtle panel grid + per-panel tone jitter.
 vec2 pc=abs(vLP.x)>1.35?vec2(vLP.x*.72,vLP.z*.85):vec2(vLP.z*.68,vLP.y*1.15);
 vec2 pf=fract(pc);
-float pVar=(.90+.20*h2(floor(pc)))*(.93+.07*smoothstep(0.0,.045,pf.x)*smoothstep(0.0,.045,pf.y));
+// Anti-shimmer (John 10 Dec): fade sub-pixel panel detail, hash noise and stripe edges by screen footprint.
+float pxw=fwidth(pc.x)+fwidth(pc.y),dAA=1.0-smoothstep(.12,.45,pxw);
+float pVar=mix(1.0,(.90+.20*h2(floor(pc)))*(.93+.07*smoothstep(0.0,.045,pf.x)*smoothstep(0.0,.045,pf.y)),dAA);
 // USAAF Olive Drab 41 top + Neutral Grey 43 belly & wing undersides.
 float wv=.07*sin(vLP.z*1.4)+.04*sin(vLP.x*2.1);
 float bF=smoothstep(.02+wv,-.34+wv,vLP.y)*step(abs(vLP.x),1.32);
@@ -43,8 +46,8 @@ float iF=smoothstep(2.00,2.08,vLP.z)*(1.0-smoothstep(5.00,5.08,vLP.z))*step(abs(
 float iW=smoothstep(3.60,3.68,abs(vLP.x))*(1.0-smoothstep(6.60,6.68,abs(vLP.x)))*step(vLP.z,1.45)*step(-3.15,vLP.z);
 float sM=max(iF,iW)*step(id,.5);
 float uS=iF>iW?clamp((vLP.z-2.04)/3.0,0.0,.999):clamp((abs(vLP.x)-3.64)/3.0,0.0,.999);
-float gr=.88+.12*h2(floor(vLP.xz*2.5))-.06*smoothstep(-2.0,.8,vLP.z)*iW;
-vec3 alb=mix(paint,mix(vec3(.010,.012,.015),vec3(.56,.54,.49)*gr,stripeW(uS)),sM);
+float gr=.88+.12*mix(.5,h2(floor(vLP.xz*2.5)),dAA)-.06*smoothstep(-2.0,.8,vLP.z)*iW;
+vec3 alb=mix(paint,mix(vec3(.010,.012,.015),vec3(.56,.54,.49)*gr,stripeW(uS,clamp(fwidth(uS)*5.0*1.5,.05,.5))),sM);
 if(id>.5&&id<1.5) alb=vec3(.012,.020,.032);
 else if(id>=1.5&&id<2.5) alb=vec3(.015,.017,.021);
 else if(id>=2.5) alb=vec3(.010,.016,.026);
@@ -58,12 +61,12 @@ col+=uFlakCol*pow(max(dot(N,normalize(uFlakDir+V)),0.0),28.0)*.24*ao;
 // Specular & Fresnel rim.
 float gls=step(.5,id)*(1.0-step(1.5,id))+step(2.5,id)*.65;
 float spB=pow(ndh,14.0)*.22*topM*(1.0-sM*.28);
-float spT=pow(ndh,mix(46.0,120.0,gls))*mix(.38*topM,.98,gls);
+float spT=pow(ndh,mix(46.0,mix(40.0,120.0,dAA),gls))*mix(.38*topM,.98,gls)*mix(.35,1.0,dAA);
 col+=vec3(.72,.84,1.0)*(spB+spT)*(.28+.72*ndl)*ao;
 float fres=pow(1.0-ndv,2.4),mS=.36+.64*smoothstep(-.25,.80,dot(N,uMoonDir));
 col+=vec3(.105,.140,.195)*fres*mS*(.48+.52*skyB);
 // Nacelle exhaust glow onto cowls & wing underside.
-float exFl=.85+.15*sin(uTime*19.0+vWP.x*.3);
+float exFl=.93+.07*sin(uTime*7.0+vWP.x*.3);
 float dL=length(vLP-vec3(-2.58,-1.08,-2.60)),dR=length(vLP-vec3(2.58,-1.08,-2.60));
 col+=vec3(.38,.13,.035)*exFl*(exp(-dL*dL*1.25)+exp(-dR*dR*1.25))*smoothstep(.35,-.65,N.y);
 col=mix(col,vec3(.022,.034,.054),(1.0-exp(-length(vWP-cameraPosition)*.0022))*.48);
@@ -79,7 +82,7 @@ gl_Position=projectionMatrix*viewMatrix*modelMatrix*lp;}`;
 const PROP_FS = `uniform float uTime,uFade;uniform vec3 uFlakCol;varying vec2 vU;varying float vP;
 void main(){
 vec2 p=(vU-.5)*2.0;float r=length(p);if(r>.99||r<.11)discard;
-float ang=atan(p.y,p.x)+uTime*28.0+vP,bl=pow(.5+.5*cos(3.0*ang+r*.45),2.4);
+float ang=atan(p.y,p.x)+vP,bl=.5+.12*cos(3.0*ang+r*.45);   // static: spinning blades strobed at ~13 Hz (John: shimmer)
 float env=smoothstep(.11,.22,r)*smoothstep(.99,.90,r);
 float tip=smoothstep(.86,.92,r)*(1.0-smoothstep(.93,.98,r));
 float a=((.11+.20*bl)*env+tip*.14)*uFade;if(a<.008)discard;
@@ -99,7 +102,7 @@ float r=length(vU-.5)*2.0;if(r>1.0)discard;
 bool ex=vM.y>.5;
 float core=exp(-r*r*(ex?15.0:22.0)),halo=pow(max(1.0-r,0.0),3.2)*(ex?.28:.20),fl=1.0;
 vec3 t=vC;
-if(ex){fl=.84+.16*sin(uTime*21.0+vM.z)*sin(uTime*8.3+vM.z*1.7);t=mix(vC,vec3(2.2,2.5,4.0),exp(-r*r*36.0)*.55);}
+if(ex){fl=.95+.05*sin(uTime*6.0+vM.z)*sin(uTime*2.3+vM.z*1.7);t=mix(vC,vec3(2.2,2.5,4.0),exp(-r*r*36.0)*.55);}
 else t=mix(vC,vec3(1.5,2.2,4.2),core*.45);
 gl_FragColor=vec4(t*(core*1.35+halo)*fl*uFade/(1.0+vD*.0020),1.0);` + TM;
 

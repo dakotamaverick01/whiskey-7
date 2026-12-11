@@ -7,6 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **00:00 Flicker FOUND (John: only when looking at the other C-47s).** Frame-stepped capture at the door
+  (`cam=-0.3,2.65,2.30,-0.04`, t=60) with a temporal high-pass map: the hot spot is NEON-060's **prop discs** (3-blade
+  pattern spinning 28 rad/s = ~13 Hz pattern, strobing at 60 fps), then the ship's exhaust glow flicker (19–21 rad/s)
+  and fine panel/hash/stripe detail. **Claude repair (`outside-formation.js`):** prop disc is a static soft disc;
+  exhaust flicker slower and ±5–7 %; footprint (fwidth) antialiasing on panel grid, hash noise, stripe edges and the
+  glazing glint. Ship-region shimmer max 36 → 26 (rest = film grain + thin wing edges). Rounds 1–3 (exit lines, wisps,
+  rumble tremor) stay: harmless and each removed a real but smaller source.
 - **23:52 Flicker, round 3 (John: "constant shimmer when most of the screen looks out of the door").** Over land at the
   door there's no cloud deck or wisp, so round 2 wasn't it. Constant + only outside = camera micro-jitter on
   high-frequency procedural detail (land fields/hedges, wing): NEON-056's `shake.js` adds a constant 6–9 Hz, 0.1°
