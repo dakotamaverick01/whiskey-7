@@ -7,6 +7,11 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **00:05 FLICKER FIXED? (John: `&post=0` link was clean → the bloom/film path).** Formation ship hull, prop discs and
+  lights now clamp their output under the bloom threshold (hull/props ≤ 0.27, lights ≤ 0.29; thresholds 0.30–0.34),
+  so the half-res bloom no longer sparkles on small moving highlights; ships still read (stripes visible in cruise).
+  Stamp 1210-0007. **Next:** John confirms on `?v=1210-0007` at the door; then the ship check (full ride + ridetest)
+  and posting. This chat is long: start a new one from here.
 - **00:05 Flicker round 5 (John: "better, still noticeable").** Formation light sprites peaked at ~5.7 HDR → sparkle
   in the half-res bloom as they move sub-pixel; core ×1.35 → ×0.72. Headless ship-region shimmer now 8.1 vs film-grain
   background 7.4 (was 9.0, peak 36 → 24): nothing left that headless can see. **Next if still visible:** John compares

@@ -70,7 +70,7 @@ float exFl=.93+.07*sin(uTime*7.0+vWP.x*.3);
 float dL=length(vLP-vec3(-2.58,-1.08,-2.60)),dR=length(vLP-vec3(2.58,-1.08,-2.60));
 col+=vec3(.38,.13,.035)*exFl*(exp(-dL*dL*1.25)+exp(-dR*dR*1.25))*smoothstep(.35,-.65,N.y);
 col=mix(col,vec3(.022,.034,.054),(1.0-exp(-length(vWP-cameraPosition)*.0022))*.48);
-gl_FragColor=vec4(col,uFade);` + TM;
+gl_FragColor=vec4(min(col,vec3(.27)),uFade);` + TM;   // under the bloom threshold (~0.30): half-res bloom made the ships shimmer (John 11 Dec, post=0 fixed it)
 
 const PROP_VS = `varying vec2 vU;varying float vP;
 void main(){vU=uv;vP=float(gl_InstanceID)*1.93;vec4 lp=vec4(position,1.0);
@@ -87,7 +87,7 @@ float env=smoothstep(.11,.22,r)*smoothstep(.99,.90,r);
 float tip=smoothstep(.86,.92,r)*(1.0-smoothstep(.93,.98,r));
 float a=((.11+.20*bl)*env+tip*.14)*uFade;if(a<.008)discard;
 vec3 col=mix(vec3(.055,.072,.098),vec3(.24,.21,.11),tip*.72)*(.75+.55*bl)+uFlakCol*(.14+.18*bl)*env;
-gl_FragColor=vec4(col,a);` + TM;
+gl_FragColor=vec4(min(col,vec3(.27)),a);` + TM;
 
 const LIGHT_VS = `attribute vec3 aCenter,aColor,aMeta;varying vec2 vU;varying vec3 vC,vM;varying float vD;
 void main(){
@@ -104,7 +104,7 @@ float core=exp(-r*r*(ex?15.0:22.0)),halo=pow(max(1.0-r,0.0),3.2)*(ex?.28:.20),fl
 vec3 t=vC;
 if(ex){fl=.95+.05*sin(uTime*6.0+vM.z)*sin(uTime*2.3+vM.z*1.7);t=mix(vC,vec3(2.2,2.5,4.0),exp(-r*r*36.0)*.55);}
 else t=mix(vC,vec3(1.5,2.2,4.2),core*.45);
-gl_FragColor=vec4(t*(core*.72+halo*1.1)*fl*uFade/(1.0+vD*.0020),1.0);   // was core*1.35: tiny HDR points sparkled in the half-res bloom` + TM;
+gl_FragColor=vec4(min(t*(core*.72+halo*1.1)*fl*uFade/(1.0+vD*.0020),vec3(.29)),1.0);   // was core*1.35: tiny HDR points sparkled in the half-res bloom` + TM;
 
 export function buildFormation(THREE, moonDir) {
   // All 8 C-47s stay behind Whiskey 7 (z > 0) in a loose 9-ship "V of Vs" (GROK-002).
