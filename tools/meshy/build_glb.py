@@ -35,12 +35,30 @@ def prim(P,N,UV,I,Jt,Wt,mat):
             'JOINTS_0':add(Jt.astype(np.uint16),34962,'VEC4',5123),'WEIGHTS_0':add(Wt.astype(np.float32),34962,'VEC4',5126)},
             'indices':add(I,34963,'SCALAR',5125),'material':mat}
 def rigid(n): Jt=np.zeros((n,4),np.uint16); Jt[:,0]=spine3; Wt=np.zeros((n,4),np.float32); Wt[:,0]=1; return Jt,Wt
+names_=[j['nodes'][k]['name'] for k in joints]
+def grp_(n):
+    if n.split('_')[0] in ('lowerarm','hand'): return 2
+    if n.split('_')[0] in ('pelvis','spine','thigh','calf'): return 1
+    return 0
+G_=np.array([grp_(n) for n in names_])
+def drop_bridges(I,Jt,Wt):
+    # triangles joining forearm/hand to the trunk (fused where Meshy's arm touched his side) tear into strips
+    armw=(Wt*(G_[Jt.astype(int)]==2)).sum(1); trw=(Wt*(G_[Jt.astype(int)]==1)).sum(1)
+    t=I.reshape(-1,3); a=armw[t]; b=trw[t]
+    bad=((a>0.5).any(1)&(b>0.5).any(1))
+    print('  dropped bridge tris',int(bad.sum())); return t[~bad].ravel()
 meshes=[]
-for lvl,(mf,cf) in {'near':('man1w_40k.glb','chutew_6k.glb'),'far':('man1w_11k.glb','chutew_1500.glb')}.items():
+for lvl,(mf,cf) in {'near':('m2_near.glb','c2_near.glb'),'far':('m2_far.glb','c2_far.glb')}.items():
     P,N,UV,I=load_mesh(W+mf,man_xf)
     if lvl=='near': Jt,Wt=wn['J'],wn['W']
     else: _,nn=cKDTree(wn['Q']).query(P,k=1); Jt,Wt=wn['J'][nn],wn['W'][nn]
+    I=drop_bridges(I,Jt,Wt)
+    # A-space (fitted long arms) -> R-space (rig's arm lengths): linear blend of per-bone deformations
+    Dm=np.einsum('nc,ncij->nij',Wt,fit['D'][Jt.astype(int)])
+    P=(np.einsum('nij,nj->ni',Dm[:,:3,:3],P)+Dm[:,:3,3]).astype(np.float32)
+    N=np.einsum('nij,nj->ni',np.linalg.inv(Dm[:,:3,:3]).transpose(0,2,1),N); N=(N/np.linalg.norm(N,axis=1,keepdims=True)).astype(np.float32)
     P2,N2,UV2,I2=load_mesh(W+cf,chute_xf); N2=chute_nxf(N2); J2,W2=rigid(len(P2))
+    if lvl=='near': MASKSRC=(UV.copy(),I.copy(),Jt.copy(),Wt.copy())
     UVa=UV.copy(); UVa[:,1]=UV[:,1]*2048/2560
     UVb=UV2.copy(); UVb[:,0]=np.clip(UV2[:,0],0,1)*512/2048; UVb[:,1]=(2048+np.clip(UV2[:,1],0,1)*512)/2560
     p1=prim(np.r_[P,P2],np.r_[N,N2],np.r_[UVa,UVb].astype(np.float32),np.r_[I,I2+len(P)].astype(np.uint32),np.r_[Jt,J2],np.r_[Wt,W2],0)
@@ -50,9 +68,24 @@ ibm=add(fit['IBMnew'].transpose(0,2,1).reshape(-1,16).astype(np.float32),None,'M
 def atlas(man,chute,flat):
     a=np.full((2560,2048,3),flat,np.uint8); a[:2048]=cv2.resize(cv2.imread(man),(2048,2048),interpolation=cv2.INTER_AREA)
     a[2048:,:512]=cv2.resize(cv2.imread(chute),(512,512),interpolation=cv2.INTER_AREA); a[2048:,512:]=a[2048:,511:512]; return a
+def skin_mask():
+    # B channel of the rough map (glTF metalness, unused: the game sets metalness 0): 255 = face skin, 128 = hand skin
+    UV,I,Jt,Wt=MASKSRC; dom=np.array([names_[k] for k in Jt[:,0].astype(int)])
+    reg=np.where(np.isin(dom,['Head','neck_01','spine_03']),1,np.where(np.char.startswith(dom.astype(str),'hand_'),2,0))
+    R=np.zeros((2048,2048),np.uint8); t=I.reshape(-1,3)
+    for code in (1,2):
+        sel=t[(reg[t]==code).sum(1)>=2]
+        cv2.fillPoly(R,list(np.round(UV[sel]*2048*16).astype(np.int32)),code,lineType=cv2.LINE_8,shift=4)
+    c=cv2.imread(W+'tex2k_0.png').astype(int); b,g,r=c[...,0],c[...,1],c[...,2]
+    skin=(r-g>30)&(r>105)&(g-b<45)&(b>40)
+    m=np.zeros((2048,2048),np.uint8); m[(R==1)&skin]=255; m[(R==2)&skin]=128
+    m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); m=cv2.dilate(m,np.ones((3,3),np.uint8))
+    cv2.imwrite(W+'skin_mask.png',m); print('mask face px',int((m==255).sum()),'hand px',int((m==128).sum())); return m
 images=[]
-for (m_,c_,flat) in [(W+'tex2k_0.png',W+'chute_tex1k_0.png',(60,90,100)),(W+'tex2k_1.png',W+'chute_tex1k_1.png',(0,230,0)),(W+'nrm_w_2k.png',W+'chute_nrm_w_1k.png',(255,128,128))]:
-    ok,e=cv2.imencode('.png',atlas(m_,c_,flat)); images.append({'bufferView':add(np.frombuffer(e.tobytes(),np.uint8)),'mimeType':'image/png'})
+for (m_,c_,flat) in [(W+'tex2k_0.png',W+'chute_tex1k_0.png',(60,90,100)),(W+'tex2k_1.png',W+'chute_tex1k_1.png',(0,230,0)),(W+'m2_nrm.png',W+'c2_nrm.png',(255,128,128))]:
+    A_=atlas(m_,c_,flat)
+    if 'tex2k_1' in m_: A_[:2048,:,0]=skin_mask(); A_[2048:,:,0]=0
+    ok,e=cv2.imencode('.png',A_); images.append({'bufferView':add(np.frombuffer(e.tobytes(),np.uint8)),'mimeType':'image/png'})
 def mat(nm,o): return {'name':nm,'pbrMetallicRoughness':{'baseColorTexture':{'index':o},'metallicRoughnessTexture':{'index':o+1},'metallicFactor':1,'roughnessFactor':1},'normalTexture':{'index':o+2}}
 for i,n in enumerate(nodes):
     if n.get('name')=='man_near': n['mesh']=0

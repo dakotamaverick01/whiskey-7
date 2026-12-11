@@ -12,8 +12,11 @@ SEG=[('body','pelvis','spine_02',0.19),('body','spine_02','neck_01',0.21),('body
      ('body','thigh_l','calf_l',0.12),('body','calf_l','foot_l',0.08),('body','thigh_r','calf_r',0.12),('body','calf_r','foot_r',0.08),
      ('body','foot_l','ball_l',0.07),('body','foot_r','ball_r',0.07)]
 for s in 'lr':
-    SEG+=[('arm_'+s,'upperarm_'+s,'lowerarm_'+s,0.075),('arm_'+s,'lowerarm_'+s,'hand_'+s,0.065),('arm_'+s,'hand_'+s,'middle_02_'+s,0.05)]
-def P(n): return pos('Head')+np.array([0,0.2,0]) if n=='Head+' else pos(n)
+    SEG+=[('arm_'+s,'upperarm_'+s,'lowerarm_'+s,0.075),('arm_'+s,'lowerarm_'+s,'hand_'+s,0.065),('arm_'+s,'hand_'+s,'tip_'+s,0.075)]
+def P(n):
+    if n=='Head+': return pos('Head')+np.array([0,0.2,0])
+    if n.startswith('tip_'): h=pos('hand_'+n[-1]); m=pos('middle_02_'+n[-1]); return h+(m-h)*2.4
+    return pos(n)
 def segdist(X,a,b):
     ab=b-a; t=np.clip(((X-a)@ab)/(ab@ab),0,1); return np.linalg.norm(X-(a+t[:,None]*ab),axis=1)
 def region(X):
@@ -46,6 +49,9 @@ Dinv=diags(1/np.maximum(A.sum(1).A1,1))
 Wu=np.zeros((n,NJ)); np.add.at(Wu,inv,Wq); Wu/=np.bincount(inv,minlength=n)[:,None]
 for it in range(int(sys.argv[5]) if len(sys.argv)>5 else 4): Wu=0.5*Wu+0.5*(Dinv@(A@Wu))
 Wq=Wu[inv]
+# FINGERS: Meshy hands are mittens; finger curls tear them into spikes, so fingers follow the hand bone
+for nm_,k_ in list(ix.items()):
+    if nm_.split('_')[0] in ('index','middle','ring','pinky','thumb'): Wq[:,ix['hand_'+nm_[-1]]]+=Wq[:,k_]; Wq[:,k_]=0
 top=np.argsort(-Wq,1)[:,:4]; tw=np.take_along_axis(Wq,top,1); tw/=tw.sum(1,keepdims=True)
 np.savez(out,J=top.astype(np.uint16),W=tw.astype(np.float32),Q=Q,N=N)
 from collections import Counter; print(Counter(names[x] for x in top[:,0]).most_common(20))

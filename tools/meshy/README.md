@@ -12,3 +12,10 @@ the repo). Scripts still use Claude's scratch paths (`/home/claude/work`); turn 
 5. `build_glb.py` + `pack.sh`: one mesh per detail level (man + chute merged, chute 100% on `spine_03`), one material,
    2048×2560 atlas (man 2K on top, chute 512 below) → WebP + Draco `.gltf` with separate files, each < 1 MB.
 Checks: `clipsheet.mjs` renders all 27 clips on the man; `cost.mjs` samples draws/tris in the ride.
+
+**Round 2 (John's phone test, 10 Dec 20:30):** near 17.5k man + 2.5k chute, far 5.2k + 1k (all 19 now ~378k tris on a
+shadow frame vs 713k). Arms: weights are made on the fitted long-arm skeleton, then the mesh is deformed to the rig's own
+arm lengths (upper ×0.72 along the bone) and bound to the unmodified rig, so clip hand targets land as designed.
+Fingers follow the hand bone (Meshy hands are mittens; finger curls tore spikes). Triangles joining forearm/hand to the
+trunk are dropped (fused skin tore into strips). Rough map blue channel = skin mask (255 face, 128 hands) for the
+painted variants in `src/scene/meshy-man.js`.

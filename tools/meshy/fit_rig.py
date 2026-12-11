@@ -35,8 +35,23 @@ for sd,s in (('L','l'),('R','r')):
 B,_=glbio.worlds(j,new_local)        # bind-pose worlds
 for s in 'lr':
     print(s,'bind elbow',np.round(B[name['lowerarm_'+s]][:3,3],3),'wrist',np.round(B[name['hand_'+s]][:3,3],3))
-np.savez('/home/claude/work/fit.npz',joints=np.array(joints),IBMnew=np.stack([np.linalg.inv(B[jn]) for jn in joints]),
-         rest_idx=np.array(list(rest_trans)),rest_tr=np.stack(list(rest_trans.values())))
+# R = same A-pose directions but the rig's own joint positions and bone lengths (John: arms too long, hands off)
+ovR={}
+for s_ in 'lr':
+    up,lo=name['upperarm_'+s_],name['lowerarm_'+s_]
+    for n_ in (up,lo):
+        M=glbio.local(nodes[n_]).copy(); M[:3,:3]=new_local[n_][:3,:3]; ovR[n_]=M
+R,_=glbio.worlds(j,ovR)
+Aw=np.stack([B[jn] for jn in joints]); Rw=np.stack([R[jn] for jn in joints])
+Sc=np.tile(np.eye(4),(len(joints),1,1))
+for s_ in 'lr':
+    Sc[joints.index(name['upperarm_'+s_])][1,1]=0.2510/np.linalg.norm(np.array(T['L']['E'])-np.array(T['L']['S']))
+    Sc[joints.index(name['lowerarm_'+s_])][1,1]=np.linalg.norm(nodes[name['hand_'+s_]]['translation'])/np.linalg.norm(np.array(T['L']['Wr'])-np.array(T['L']['E']))
+D=np.einsum('kij,kjl,klm->kim',Rw,Sc,np.linalg.inv(Aw))   # per-bone deformation A-space -> R-space
+print('upper scale',round(Sc[joints.index(name['upperarm_l'])][1,1],3),'lower',round(Sc[joints.index(name['lowerarm_l'])][1,1],3))
+for s_ in 'lr': print(s_,'R elbow',np.round(R[name['lowerarm_'+s_]][:3,3],3),'wrist',np.round(R[name['hand_'+s_]][:3,3],3))
+np.savez('/home/claude/work/fit.npz',joints=np.array(joints),IBMnew=np.linalg.inv(Rw),D=D,
+         rest_idx=np.zeros(0,int),rest_tr=np.zeros((0,3)))
 # --- pose today's man_near into the bind pose
 m=name['man_near']; p=j['meshes'][nodes[m]['mesh']]['primitives'][0]['attributes']
 P=glbio.acc(j,b,p['POSITION']); N=glbio.acc(j,b,p['NORMAL']); J=glbio.acc(j,b,p['JOINTS_0']).astype(int); Wt=glbio.acc(j,b,p['WEIGHTS_0'])

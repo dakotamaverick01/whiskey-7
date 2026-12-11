@@ -32,6 +32,12 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   **faces = painted variants** on shared bodies (per-man skin tone, grime, burnt-cork camo clean/streak/full from the
   CAST `face`, stubble; skin mask in the atlas's unused metal channel, pattern in body space); **lighter now**
   (near ~20k, far ~6k) → John re-runs `meshy=all&ridetest`. Claude doing all three this chat.
+  **20:40 DONE, on main, stamp 1210-2040:** arms at the rig's lengths (hands on knees/belt as clips intend; finger bones
+  folded into the hand; 68 fused forearm-to-body triangles dropped) · **near 20k / far 6.1k** (man + chute) → all 19 =
+  378k tris on a shadow frame (was 713k; today's men 278k), +0 draws · **painted variants**: per-seat skin tone (5),
+  grime, stubble, burnt cork from CAST `face` (clean/streak/full), one material per man; lab: `&paint=streak&skin=3`.
+  Size now 1.9 MB (5 files). **John:** re-run `?story&t=128&crew&meshy=all&ridetest` on the phone (gate: red/green
+  locked 30). If it still misses: near 14k, or Meshy men only on the 6 near seats. Still to decide: sergeant/lieutenant.
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
