@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Whiskey 7</title>
+<meta name="description" content="Ride in the cabin of a C-47 with a stick of paratroopers on the night of D-Day, from the Channel to the green light. Runs in your phone's browser; best with headphones.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Whiskey 7 — Normandy, 5–6 June 1944">
+<meta property="og:description" content="Ride in the cabin of a C-47 with a stick of paratroopers on the night of D-Day. Five minutes, in your browser. Best with headphones.">
+<meta property="og:url" content="https://dakotamaverick01.github.io/whiskey-7/">
+<meta property="og:image" content="https://dakotamaverick01.github.io/whiskey-7/assets/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dakotamaverick01.github.io/whiskey-7/assets/share.jpg">
 <link rel="stylesheet" href="src/style.css?v=1210-2154">
 <script type="importmap">
 {
@@ -83,7 +92,7 @@
 <script>
 // Ship default (session 29): a plain link plays the story with the full stick (Meshy men). Any query = dev link, untouched.
 // ?free = free roam with no story; old code-built men: add &oldmen to a crew link.
-if (!location.search) history.replaceState(null, '', '?story&crew');
+if (!location.search) history.replaceState(null, '', '?story&crew&perf=0');   // perf=0: no dev readouts for the public
 else if (location.search === '?free') history.replaceState(null, '', location.pathname);
 </script>
 <script type="module" src="src/main.js?v=1210-2154"></script>
