@@ -2,6 +2,7 @@
 // & body profiles, breathing, multi-curve sway (seated & standing), delayed
 // 3-shape flak flinches, door-to-front red-light look ripple, and micro-life.
 import * as THREE from 'three';
+import { initFlinch, createFlinch } from './crew-flinch.js';
 
 const PI2 = Math.PI * 2;
 const DEG = Math.PI / 180;
@@ -11,7 +12,6 @@ const EYE_H = 0.74;
 const STAND_EYE_H = 1.52;
 const CALM = 0.67;
 const E_SCALE = { still: 0.3, calm: 0.6, restless: 1.0 };
-const SHAPES = ['duck', 'brace', 'grab'];
 const DOOR_Z = 2.6;
 const SPAN_Z = 5.2;
 
@@ -37,11 +37,11 @@ function makeRng(s) {
 }
 
 export function createCrewLayer(ctx) {
-  let prevJolt = ctx.motion?.jolt ?? 0;
   let prevRoll = ctx.plane?.rotation?.z ?? 0;
   let flakStarted = false, layerT = 0;
   let restlessN = 0, stillN = 0, braceN = 0, manN = 0;
   const stepRand = makeRng(19440606);
+  const flinch = createFlinch(ctx);
 
   function pickEnergy(idle, rand) {
     const r = rand();
@@ -77,7 +77,6 @@ export function createCrewLayer(ctx) {
     const breathGain = isNerv ? 0.6 + rand() * 0.35 : (isSleep || isStoic) ? 1.05 + rand() * 0.45 : 0.75 + rand() * 0.55;
     const swayGain = isSleep ? 1.1 + rand() * 0.3 : brace ? 0.4 + rand() * 0.38 : 0.65 + rand() * 0.6;
     const swayLag = isSleep ? 0.28 + rand() * 0.17 : brace ? 0.05 + rand() * 0.16 : 0.10 + rand() * 0.30;
-    const flinchGain = energy === 'still' ? 0.5 + rand() * 0.3 : isNerv ? 0.95 + rand() * 0.45 : 0.65 + rand() * 0.55;
 
     const doorFrac = clamp((DOOR_Z - (man.holder?.position?.z ?? 0)) / SPAN_Z, 0, 1);
     const firstRedDelay = isJM
@@ -91,16 +90,13 @@ export function createCrewLayer(ctx) {
       swayRoll: 0, swayPitch: 0, headRoll: 0, headPitch: 0, rollCatch: 0,
       nf1: (0.10 + rand() * 0.08) * PI2, nf2: (0.19 + rand() * 0.10) * PI2, nf3: (0.30 + rand() * 0.10) * PI2,
       np1: rand() * PI2, np2: rand() * PI2, np3: rand() * PI2,
-      flinchGain, flinchShape: SHAPES[(manN + Math.floor(rand() * 3)) % 3],
-      flinchDir: rand() < 0.5 ? 1 : -1, flinchDur: 0.38 + rand() * 0.18,
-      flinchDelay: -1, flinchPending: 0, flinchAge: -1, flinchAmp: 0,
-      stillSkipSmall: rand() < 0.55,
       lookPhase: 'idle', lookTimer: rand() * 1.5, lookWeight: 0,
       lookHoldDur: 2.0 + rand() * 2.2, lookRestDur: 8.0 + rand() * 7.0,
       firstRedDelay, doorFirst: !isJM && rand() < 0.25, doorDone: false, doorBlend: 0, doorHold: 0,
       microPhase: 'wait', microTimer: 2.0 + rand() * 6.5, microDur: 0.45, microHold: 1.2,
       microWeight: 0, microYaw: 0, microTilt: 0,
     };
+    initFlinch(man.layer, manN, energy, isNerv, rand);
   }
 
   function isJumpLightRed() {
@@ -115,11 +111,7 @@ export function createCrewLayer(ctx) {
     const look = ctx.lighting?.look;
     if (look === 'c' || look === 'b' || (motion?.intensity ?? 1) >= 2.2) flakStarted = true;
 
-    const joltNow = motion?.jolt ?? 0;
-    const joltJump = joltNow - prevJolt;
-    prevJolt = joltNow;
-    const bump = joltJump >= 0.12;
-    const bumpStr = bump ? clamp(joltJump * 0.9, 0.25, 1.5) : 0;
+    flinch.stepTimers(men, dt);
 
     const tRoll = ctx.plane?.rotation?.z ?? 0;
     const tPitch = ctx.plane?.rotation?.x ?? 0;
@@ -149,26 +141,7 @@ export function createCrewLayer(ctx) {
         st.rollCatch += (tgt - st.rollCatch) * (1 - Math.exp(-dt * (hardRoll ? 5 : 2.8)));
       } else st.rollCatch *= Math.exp(-dt * 4);
 
-      // 3. Delayed flinch AFTER the burst (sleepers skip until woken)
       const sleeping = m.idle && m.idle.startsWith('idle_sleep');
-      if (bump && !sleeping) {
-        const skip = st.energy === 'still' && bumpStr < 0.78 && (st.stillSkipSmall || stepRand() < 0.5);
-        if (!skip) {
-          const d = clamp(0.18 + st.doorFrac * 0.1 + stepRand() * 0.14 + (st.energy === 'still' ? 0.06 : 0), 0.18, 0.45);
-          const a = bumpStr * st.flinchGain * (0.7 + stepRand() * 0.5);
-          st.flinchDelay = st.flinchDelay < 0 ? d : Math.min(st.flinchDelay, d);
-          st.flinchPending = Math.max(st.flinchPending, a);
-        }
-      }
-      if (st.flinchDelay > 0) {
-        st.flinchDelay -= dt;
-        if (st.flinchDelay <= 0) {
-          st.flinchDelay = -1; st.flinchAge = 0; st.flinchAmp = st.flinchPending; st.flinchPending = 0;
-        }
-      } else if (st.flinchAge >= 0) {
-        st.flinchAge += dt;
-        if (st.flinchAge >= st.flinchDur) { st.flinchAge = -1; st.flinchAmp = 0; }
-      }
 
       // 4. Red light look-up ripple
       if (redOn) {
@@ -273,31 +246,8 @@ export function createCrewLayer(ctx) {
       addRot(b.Head, hF * 0.16, 0, hS * 0.16);
     }
 
-    // 3. Delayed 3-shape flak flinch
-    if (st.flinchAge >= 0) {
-      const p = st.flinchAge / st.flinchDur;
-      const env = p < 0.22 ? smooth(p / 0.22) : Math.pow(Math.max(0, 1 - (p - 0.22) / 0.78), 1.45);
-      const f = env * st.flinchAmp * eGain;
-      if (st.flinchShape === 'duck') {
-        addRot(b.Head, 0.24 * f, 0, 0); addRot(b.neck_01, 0.11 * f, 0, 0); addRot(b.spine_03, 0.05 * f, 0, 0);
-        addRot(b.clavicle_l, 0.04 * f, 0, 0.18 * f); addRot(b.clavicle_r, 0.04 * f, 0, -0.18 * f);
-      } else if (st.flinchShape === 'brace') {
-        const d = st.flinchDir;
-        addRot(b.spine_02, -0.04 * f, 0, 0); addRot(b.spine_03, 0.03 * f, 0, 0);
-        addRot(b.neck_01, 0.06 * f, d * 0.14 * f, 0);
-        addRot(b.Head, 0.08 * f, d * 0.22 * f, -d * 0.06 * f);
-        addRot(b.upperarm_l, 0.14 * f, 0, -0.10 * f); addRot(b.lowerarm_l, 0.20 * f, 0, 0);
-        addRot(b.upperarm_r, 0.14 * f, 0, 0.10 * f); addRot(b.lowerarm_r, 0.20 * f, 0, 0);
-      } else {
-        const d = st.flinchDir, L = d > 0;
-        addRot(b.Head, 0.12 * f, d * 0.10 * f, 0); addRot(b.neck_01, 0.06 * f, 0, 0);
-        addRot(b.spine_03, 0.04 * f, 0, -d * 0.05 * f);
-        addRot(L ? b.clavicle_l : b.clavicle_r, 0.06 * f, 0, d * 0.22 * f);
-        addRot(L ? b.upperarm_l : b.upperarm_r, -0.22 * f, 0, d * 0.12 * f);
-        addRot(L ? b.lowerarm_l : b.lowerarm_r, 0.26 * f, 0, 0);
-        addRot(L ? b.clavicle_r : b.clavicle_l, 0.02 * f, 0, -d * 0.06 * f);
-      }
-    }
+    // 3. Delayed 3-shape flak flinch (crew-flinch.js)
+    flinch.applyMan(man, addRot, eGain);
 
     // 4. Red-light look-up ripple (JM looks down stick; ~1/4 look at door first)
     if (st.lookWeight > 0.001 && ctx.cabin?.jumpLightPos) {
