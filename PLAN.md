@@ -27,6 +27,11 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   **20:27 John's phone test** (`meshy=all&ridetest`, all 19 = Man 1): "fantastic", wants **more face variety**, says
   **some anatomy is off** (asked which). `cruise 58/53 · flak 40/28 · red 24/19 · green 28/20`, pr 1.5, 30 lock on 159 s
   → **red/green miss the 30 gate** (r25c had 30/29). Fix = lighter levels (near ~20k, far ~6k), then re-test.
+  **20:30 John picked:** anatomy = **arms too long + hands in wrong places** → Claude shortens his arm mesh to the rig's
+  own lengths (upper 0.251, lower 0.244, shoulder at the rig's joint) so every clip's hand targets land as designed;
+  **faces = painted variants** on shared bodies (per-man skin tone, grime, burnt-cork camo clean/streak/full from the
+  CAST `face`, stubble; skin mask in the atlas's unused metal channel, pattern in body space); **lighter now**
+  (near ~20k, far ~6k) → John re-runs `meshy=all&ridetest`. Claude doing all three this chat.
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
