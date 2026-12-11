@@ -30,10 +30,11 @@ function build(ac) {
   limiter.threshold.value = -10; limiter.ratio.value = 8;
   master.connect(limiter).connect(ac.destination);
 
-  // Engines: two detuned sawtooth pairs through a low-pass filter.
+  // Engines: two detuned sawtooth pairs through a low-pass filter (with a duck bus for close flak).
   const engineBus = ac.createGain(); engineBus.gain.value = 0.16;
+  const engineDuck = ac.createGain(); engineDuck.gain.value = 1;
   const tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 320; tone.Q.value = 0.8;
-  engineBus.connect(tone).connect(master);
+  engineBus.connect(engineDuck).connect(tone).connect(master);
   for (const f of [ENGINE_HZ, ENGINE_HZ + DETUNE_HZ]) {
     for (const [mult, g] of [[1, 0.6], [2, 0.35], [4.02, 0.12]]) {
       const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * mult;
@@ -59,32 +60,161 @@ function build(ac) {
   const gustAmt = ac.createGain(); gustAmt.gain.value = 180;
   gust.connect(gustAmt).connect(windBp.frequency); gust.start();
 
-  return { master, wind, engineBus, white };
+  return { master, wind, engineBus, engineDuck, white };
 }
 
-// A flak burst heard through the fuselage: a dull thump (falling low tone) plus a crack of noise.
-function thump(ac, nodes, strength) {
-  const now = ac.currentTime, k = Math.min(1.5, strength);
-  const o = ac.createOscillator(); o.type = 'sine';
-  o.frequency.setValueAtTime(90, now); o.frequency.exponentialRampToValueAtTime(32, now + 0.5);
+const RATTLE_HZ = [180, 340, 620, 1150];
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+// Layered flak burst on the audio clock: crack + boom + fuselage rattle (+ close shrapnel).
+// All nodes are stopped and disconnected within 1 s; <= 20 nodes per burst.
+function thump(ac, nodes, strength, delay = 0, pan = 0) {
+  const k = clamp(strength, 0.2, 1.6);
+  const near = clamp((k - 0.4) / 1.2, 0, 1);
+  const t0 = ac.currentTime + Math.max(0, delay);
+  let nodeCount = 0, pending = 0;
+
+  // Shared distance low-pass (~600 Hz far -> ~12 kHz close) and stereo panner.
+  const burstLp = ac.createBiquadFilter();
+  burstLp.type = 'lowpass';
+  burstLp.frequency.value = 600 + near * near * 11400;
+  const burstPan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+  if (burstPan.pan) burstPan.pan.value = clamp(pan, -1, 1);
+  burstLp.connect(burstPan).connect(nodes.master);
+  nodeCount += 2;
+
+  const track = (src, list) => {
+    pending++;
+    src.onended = () => {
+      for (let i = 0; i < list.length; i++) { try { list[i].disconnect(); } catch {} }
+      if (--pending === 0) {
+        try { burstLp.disconnect(); burstPan.disconnect(); } catch {}
+      }
+    };
+  };
+
+  // 1. Boom: 70 -> 26 Hz sine over 0.6 s + low-passed noise (<= 250 Hz).
+  const osc = ac.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(70, t0);
+  osc.frequency.exponentialRampToValueAtTime(26, t0 + 0.6);
   const og = ac.createGain();
-  og.gain.setValueAtTime(0.0001, now); og.gain.exponentialRampToValueAtTime(0.9 * k, now + 0.015);
-  og.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-  o.connect(og).connect(nodes.master); o.start(now); o.stop(now + 1);
-  const n = ac.createBufferSource(); n.buffer = nodes.white;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-  const ng = ac.createGain();
-  ng.gain.setValueAtTime(0.0001, now); ng.gain.exponentialRampToValueAtTime(0.5 * k, now + 0.01);
-  ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-  n.connect(lp).connect(ng).connect(nodes.master); n.start(now, Math.random() * 2); n.stop(now + 0.4);
+  og.gain.setValueAtTime(0.0001, t0);
+  og.gain.exponentialRampToValueAtTime(0.68 * k, t0 + 0.012);
+  og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.64);
+  osc.connect(og).connect(burstLp);
+  osc.start(t0); osc.stop(t0 + 0.66);
+  track(osc, [osc, og]);
+  nodeCount += 2;
+
+  const bn = ac.createBufferSource();
+  bn.buffer = nodes.white;
+  const blp = ac.createBiquadFilter();
+  blp.type = 'lowpass';
+  blp.frequency.value = 180 + near * 70;     // <= 250 Hz
+  const bng = ac.createGain();
+  bng.gain.setValueAtTime(0.0001, t0);
+  bng.gain.exponentialRampToValueAtTime(0.55 * k, t0 + 0.01);
+  bng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+  bn.connect(blp).connect(bng).connect(burstLp);
+  bn.start(t0, Math.random() * 2, 0.48);
+  track(bn, [bn, blp, bng]);
+  nodeCount += 3;
+
+  // 2. Crack: high-passed noise (>= 1.5 kHz), 2 ms attack, 60-90 ms decay; omitted when far.
+  if (near > 0.25) {
+    const cn = ac.createBufferSource();
+    cn.buffer = nodes.white;
+    const chp = ac.createBiquadFilter();
+    chp.type = 'highpass';
+    chp.frequency.value = 1600 + near * 600;
+    const cg = ac.createGain();
+    const cDec = 0.06 + Math.random() * 0.03;
+    const cAmp = (0.12 + 0.68 * near * near) * Math.min(1.2, k);
+    cg.gain.setValueAtTime(0.0001, t0);
+    cg.gain.linearRampToValueAtTime(cAmp, t0 + 0.002);
+    cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.002 + cDec);
+    cn.connect(chp).connect(cg).connect(burstLp);
+    cn.start(t0, Math.random() * 2, cDec + 0.02);
+    track(cn, [cn, chp, cg]);
+    nodeCount += 3;
+  }
+
+  // 3. Fuselage rattle: 4 band-passed noise voices (~180, 340, 620, 1150 Hz +-10%, Q 6-12),
+  // starting 20-40 ms after the boom, decaying over 0.25-0.6 s.
+  const rStart = t0 + 0.02 + Math.random() * 0.02;
+  const rDec = 0.25 + (0.12 + 0.23 * near) * (0.75 + Math.random() * 0.25);
+  const rn = ac.createBufferSource();
+  rn.buffer = nodes.white;
+  const rg = ac.createGain();
+  const rAmp = (0.12 + 0.34 * near) * Math.min(1.3, k);
+  rg.gain.setValueAtTime(0.0001, rStart);
+  rg.gain.exponentialRampToValueAtTime(rAmp, rStart + 0.015);
+  rg.gain.exponentialRampToValueAtTime(0.0001, rStart + rDec);
+  const rChain = [rn, rg];
+  for (let i = 0; i < RATTLE_HZ.length; i++) {
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = RATTLE_HZ[i] * (0.9 + Math.random() * 0.2);
+    bp.Q.value = 6 + Math.random() * 6;
+    rn.connect(bp).connect(rg);
+    rChain.push(bp);
+  }
+  rg.connect(burstLp);
+  rn.start(rStart, Math.random() * 2, rDec + 0.03);
+  track(rn, rChain);
+  nodeCount += 2 + RATTLE_HZ.length;
+
+  // 4. Shrapnel (close only, near > 0.7): 5-15 tiny metallic ticks (3-8 ms) over 0.15-0.6 s, panned around.
+  if (near > 0.7) {
+    const sn = ac.createBufferSource();
+    sn.buffer = nodes.white;
+    const shp = ac.createBiquadFilter();
+    shp.type = 'highpass';
+    shp.frequency.value = 3200 + Math.random() * 1000;
+    shp.Q.value = 3.5;
+    const sg = ac.createGain();
+    sg.gain.setValueAtTime(0.0001, t0 + 0.14);
+    const sPan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+    sn.connect(shp).connect(sg).connect(sPan).connect(nodes.master);
+
+    const count = 6 + Math.floor(Math.random() * 8);
+    let tk = t0 + 0.15 + Math.random() * 0.025;
+    for (let i = 0; i < count && tk < t0 + 0.58; i++) {
+      const dur = 0.003 + Math.random() * 0.005;
+      const amp = (0.16 + Math.random() * 0.22) * (0.7 + 0.3 * near);
+      if (sPan.pan) sPan.pan.setValueAtTime((Math.random() * 2 - 1) * 0.9, tk - 0.001);
+      sg.gain.setValueAtTime(0.0001, tk);
+      sg.gain.linearRampToValueAtTime(amp, tk + 0.001);
+      sg.gain.exponentialRampToValueAtTime(0.0001, tk + dur);
+      tk += 0.028 + Math.random() * 0.042;
+    }
+    sn.start(t0 + 0.14, Math.random() * 2, 0.48);
+    track(sn, [sn, shp, sg, sPan]);
+    nodeCount += 4;
+  }
+
+  // 5. Engine duck (-3 dB, 0.3 s) on close bursts so the hit punches through.
+  if (near > 0.7 && nodes.engineDuck) {
+    const g = nodes.engineDuck.gain;
+    g.cancelScheduledValues(t0);
+    g.setValueAtTime(1, t0);
+    g.linearRampToValueAtTime(0.708, t0 + 0.015);
+    g.linearRampToValueAtTime(1, t0 + 0.30);
+  }
+
+  return nodeCount;
 }
 
 export function create(ctx) {
-  let ac = null, nodes = null, on = true;
+  let ac = null, nodes = null, on = true, lastBurstNodes = 0;
   const state = {
     get context() { return ac; },
-    // A flak burst (strength ~0.3–1.5), delayed a little like sound arriving after the flash.
-    thump(strength = 1, delay = 0) { if (nodes && on) setTimeout(() => thump(ac, nodes, strength), delay * 1000); },
+    get lastBurstNodes() { return lastBurstNodes; },
+    // A flak burst (strength ~0.4-1.6), scheduled on the audio clock with optional stereo pan (-1..1).
+    thump(strength = 1, delay = 0, pan = 0) {
+      if (nodes && on) lastBurstNodes = thump(ac, nodes, strength, delay, pan);
+    },
   };
   ctx.sound = state;
 
