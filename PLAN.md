@@ -7,6 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **22:20 NEON-058 MERGED (cabin sound bed).** check PASS, allowed files only (`sound.js`, new `sound-bed.js`).
+  Neon's numbers: engines 206/213 Hz firing + 63/65 Hz prop, 81 % of energy in 100–400 Hz; red light −8 % rpm,
+  −1.7 dB; door roar −14 dB at the bulkhead → −0.5 dB in the door, +3 dB at green; bed 29 nodes, 1 shared noise loop,
+  flak peak 49 then back to 32; silent `<audio>` keep-alive + `audioSession.type='playback'` + resume on
+  visibility/pageshow/statechange/tap. Claude's check: 0 page errors; context running; 32 nodes; rpm 1 → 0.92 at red;
+  door −13.5 → −1.6 dB walking aft. No repairs. **Not judged:** the sound itself and iOS silent switch/lock (needs
+  John's iPhone). Old brown-noise airframe rumble is gone (the 63 Hz prop thrum replaces it): listen for thinness.
 - **21:55 SHIP PASS STARTED (session 29). John: "get this ready to ship", 4 Neon briefs, Meshy men default now.**
   **Claude did (stamp 1210-2154):** plain link = story + full Meshy stick (`index.html` rewrites an empty query to
   `?story&crew`; `?free` = free roam; `&oldmen` = code-built men; `meshy` defaults to `all` in `crew.js`);
@@ -844,6 +851,7 @@ review runs the headless check; John's warm `?bench` v2 decides. Over budget →
 ## Helper log (does delegating pay off?)
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-058 cabin sound bed | Neon | 1 | none | merged 10 Dec 22:20; clean, measured spectrum/levels/nodes, honest ? on iOS |
 | NEON-056 flak shudder + flinch + sound | Neon | 1 | 1 line: jolt delayed to the sound's arrival | merged 10 Dec 21:50; clean, in its files, honest self-check (sound marked ?) |
 | NEON-044b clip fixes | Neon (ran on Hydrogen by mistake) | 1 | Claude ran clip_probe/check (no Node on Mac); crew.js fallback fix | merged 6 Dec 12:40; core bug fixed, 3 small leftovers to packs |
 | NEON-047 props + NEON-049 static lines | Neon (remote) | 1 each | none | merged 6 Dec 13:45; clean, first time |
