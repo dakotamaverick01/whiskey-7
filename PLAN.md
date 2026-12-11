@@ -7,6 +7,13 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
+- **01:10 Publishing prep.** GoatCounter added (`index.html`, dashboard whiskey7.goatcounter.com, no cookies).
+  **History clean (John asked):** 7 commits (5–6 Dec, from John's Mac) carry his full name + Mac-hostname email as
+  author. Rewrote them with `git filter-repo --mailmap` to `dakotamaverick01 <331769427+…@users.noreply.github.com>`,
+  but the session's git proxy refused the force-push (HTTP 403, policy) → **John runs it from his Mac** (commands in
+  chat 29); then everyone re-clones / `git fetch && git reset --hard origin/main`. Future commits from his Mac: repo-local
+  `git config user.name/user.email` set to the handle + noreply address. Files themselves: no surname, address, work,
+  phone or email anywhere (checked); "John" (first name) is used throughout.
 - **00:05 FLICKER FIXED? (John: `&post=0` link was clean → the bloom/film path).** Formation ship hull, prop discs and
   lights now clamp their output under the bloom threshold (hull/props ≤ 0.27, lights ≤ 0.29; thresholds 0.30–0.34),
   so the half-res bloom no longer sparkles on small moving highlights; ships still read (stripes visible in cruise).
