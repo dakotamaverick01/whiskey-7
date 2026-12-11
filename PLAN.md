@@ -43,7 +43,10 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   only ~0.6° of roll and ~2 cm of heave, smoothly, and the camera rides with the cabin, so the viewer barely feels it;
   then `crew-layer.js` flinches every awake man 0.18–0.45 s later (nearly together), so the flinch looks unprompted.
   Sound = code-made thump (90→32 Hz sine + low-passed noise). Conflicts with the 6 Dec sound plan ("nothing before C4")
-  → asked John: now or parked, and who builds it.
+  → asked John. **He picked: all of it now (overrides the sound rule for flak only), Neon builds, shudder "noticeable, not
+  dizzying".** Brief **NEON-056** (`briefs/NEON-056-flak-shudder-sound.md`, `todo`): camera shake module + plane kick,
+  flinch split into `crew-flinch.js` and keyed to the felt jolt (far bursts ~1 in 4 men), layered code-made flak
+  sound (crack, boom, fuselage rattle, shrapnel, near/far, pan). Two pushes. Next: "Neon pushed 056" → review (new chat).
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
