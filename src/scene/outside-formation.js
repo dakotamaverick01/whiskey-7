@@ -104,7 +104,7 @@ float core=exp(-r*r*(ex?15.0:22.0)),halo=pow(max(1.0-r,0.0),3.2)*(ex?.28:.20),fl
 vec3 t=vC;
 if(ex){fl=.95+.05*sin(uTime*6.0+vM.z)*sin(uTime*2.3+vM.z*1.7);t=mix(vC,vec3(2.2,2.5,4.0),exp(-r*r*36.0)*.55);}
 else t=mix(vC,vec3(1.5,2.2,4.2),core*.45);
-gl_FragColor=vec4(t*(core*1.35+halo)*fl*uFade/(1.0+vD*.0020),1.0);` + TM;
+gl_FragColor=vec4(t*(core*.72+halo*1.1)*fl*uFade/(1.0+vD*.0020),1.0);   // was core*1.35: tiny HDR points sparkled in the half-res bloom` + TM;
 
 export function buildFormation(THREE, moonDir) {
   // All 8 C-47s stay behind Whiskey 7 (z > 0) in a loose 9-ship "V of Vs" (GROK-002).
