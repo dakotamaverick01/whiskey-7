@@ -47,6 +47,16 @@ on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
   dizzying".** Brief **NEON-056** (`briefs/NEON-056-flak-shudder-sound.md`, `todo`): camera shake module + plane kick,
   flinch split into `crew-flinch.js` and keyed to the felt jolt (far bursts ~1 in 4 men), layered code-made flak
   sound (crack, boom, fuselage rattle, shrapnel, near/far, pan). Two pushes. Next: "Neon pushed 056" → review (new chat).
+  **20:54 NEXT (new chat, Claude, while Neon does 056): sergeant + lieutenant through the Meshy pipeline, and tone down
+  the glowing cream helmet band.** John re-attaches 3 files (uploads don't carry over): `..._Airborne_Sentinel_..._texture_2.glb`
+  (sergeant), `..._Airborne_Soldier_Portrait_..._texture.glb` (lieutenant), `..._Vintage_Parachute_Pack_..._texture.glb`.
+  Recipe = `tools/meshy/README.md` + scripts (scratch paths `/home/claude/work`: recreate `rig_plain.glb` with
+  `gltf-transform copy assets/men/rig/trooper_clean.glb`, rerun `fit_rig.py` → `old_bind.npz`; re-measure each man's
+  arm cross-sections, `T` in `fit_rig.py` is Man 1's). Output `assets/men/meshy/man2.*` (sergeant), `man3.*` (lt), same
+  20k/6k, same skin-mask channel. Code: `meshy-man.js` loads per body (`meshy1|2|3`), `crew.js` RUN hook alternates bodies
+  by seat with `meshy=all`; lieutenant (holster) suits the Jumpmaster seat. Don't touch NEON-056's files (`motion.js`,
+  `sound.js`, `crew-layer.js`, `director.js`, `main.js`, new `shake.js`/`crew-flinch.js`). Helmet band: darken bright
+  cream texels on the helmet in the atlas (or lower albedo where the band is), check at Port 7 under the lamp.
 - **Session 27 review desk (8 Dec ~10:00). ALL FIVE MERGED: NEON-053b, 055, 054, 051, 052. Build `c4packs`, stamp
   1208-1000.** No QA-002 on any (Scout didn't run): Claude did the full review. check PASS each, allowed files only,
   only conflict `clips.json` (rebuilt with `clips_index.py`: 27 clips), 0 page errors on story/crew, animlab,
