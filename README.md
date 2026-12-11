@@ -11,3 +11,8 @@ Warplane Museum in Geneseo, New York.
 
 A hobby project exploring what AI can build. Plain JavaScript and [Three.js](https://threejs.org),
 no build step. See `PLAN.md` for status and `AGENTS.md` for how AI helpers contribute.
+
+## Licence
+The code is under the [MIT licence](LICENSE). Files in `assets/` keep their own licences, listed in
+[`assets/CREDITS.md`](assets/CREDITS.md) (CC0 / CC-BY sources credited there; the Meshy figures are the author's own,
+made on a paid Meshy plan, and are not covered by the MIT licence).
