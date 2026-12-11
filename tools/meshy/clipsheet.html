@@ -1,0 +1,35 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id=c width=1600 height=1800></canvas>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+const q=new URLSearchParams(location.search); const man=q.get('man'); const view=q.get('view')||'front';
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true}); r.setScissorTest(true);
+r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x3a3a40);
+scene.add(new THREE.HemisphereLight(0xdde4ff,0x332a22,1.4)); const d=new THREE.DirectionalLight(0xffffff,2.2); d.position.set(1.5,3,2.5); scene.add(d);
+const draco=new DRACOLoader(); draco.setDecoderPath('/three/examples/jsm/libs/draco/gltf/'); const L=new GLTFLoader(); L.setDRACOLoader(draco);
+const g=await L.loadAsync(man); const root=g.scene; scene.add(root);
+root.traverse(o=>{ if(o.isSkinnedMesh){ o.frustumCulled=false; if(o.name==='man_far') o.visible=false; if(!o.material.map){o.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});} } });
+// seat block
+const seat=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.45),new THREE.MeshStandardMaterial({color:0x555555})); seat.position.set(0,-0.025,-0.05); scene.add(seat);
+const clips=[]; const list=await (await fetch('/assets/men/anims/clips.json')).json(); const entries=Array.isArray(list)?list:list.clips;
+const files=[...new Set(entries.map(e=>e.file))]; const byName={};
+for(const f of files){ const a=await L.loadAsync('/assets/men/anims/'+f.split('/').pop()); for(const c of a.animations) byName[c.name]=c; }
+if(q.get('bind')){ const cols2=4,W2=1600/cols2; const cam2=new THREE.PerspectiveCamera(30,W2/1800,0.1,20);
+ [0,0.8,1.57,3.14].forEach((a,i)=>{cam2.position.set(Math.sin(a)*4.2,0.5,Math.cos(a)*4.2);cam2.lookAt(0,0.45,0);r.setViewport(i*W2,0,W2,1800);r.setScissor(i*W2,0,W2,1800);r.render(scene,cam2);}); window.done=true; throw 0;}
+const only=q.get('only'); let ents=entries; if(only) ents=entries.filter(e=>only.split(',').includes(e.name));
+const mixer=new THREE.AnimationMixer(root); const cols=only?ents.length:7, W=1600/cols, H=only?1800:1800/4;
+const cam=new THREE.PerspectiveCamera(30,W/H,0.1,20);
+ents.forEach((e,i)=>{
+  const clip=byName[e.name]; mixer.stopAllAction(); if(!clip) return;
+  const act=mixer.clipAction(clip); act.play(); const t=e.name.startsWith('move_')?clip.duration*0.999:clip.duration*0.5; mixer.setTime(t);
+  root.updateMatrixWorld(true);
+  const pel=root.getObjectByName('pelvis').getWorldPosition(new THREE.Vector3());
+  const ang= view==='front'?0.5: 1.57; const D=+(q.get('d')||4.2);
+  cam.position.set(pel.x+Math.sin(ang)*D, pel.y+0.35, pel.z+Math.cos(ang)*D); cam.lookAt(pel.x,pel.y+0.15,pel.z);
+  const x=(i%cols)*W, y=1800-(Math.floor(i/cols)+1)*H; r.setViewport(x,y,W,H); r.setScissor(x,y,W,H); r.render(scene,cam);
+});
+window.done=true;
+</script></body></html>

@@ -75,6 +75,9 @@ export function create(ctx) {
 
   const seats = ctx.stick?.seats || [];
   const story = params.has('story');
+  // Bake-off: ?meshy[=<seat>|all] swaps that seat (default Starboard 2) for the Meshy man.
+  const meshy = params.get('meshy');
+  const RUN = CAST.map((c) => (meshy !== null && (meshy === 'all' || c.seat === (meshy || 'Starboard 2')) ? { ...c, face: 'meshy1' } : c));
   if (ctx.stick?.mesh) ctx.stick.mesh.visible = false;
 
   const { material, rimUniforms } = makeTrooperSkinMaterial(ctx);
@@ -130,7 +133,7 @@ export function create(ctx) {
   }
 
   (async () => {
-    const faces = [...new Set(CAST.map((c) => c.face))];
+    const faces = [...new Set(RUN.map((c) => c.face))];
     const rigList = await Promise.all(faces.map((f) => loadRigAsset(f, material)));
     const rigs = new Map(faces.map((f, i) => [f, rigList[i]]));
     if (rigList.some((r) => r.isTestRig)) showTestRigBadge();
@@ -140,7 +143,7 @@ export function create(ctx) {
     if (rigList.some((r) => r.nearMesh && r.farMesh)) enableShadowLayer(ctx.scene);
 
     const byLabel = seatLabelMap(seats);
-    for (const cast of CAST) {
+    for (const cast of RUN) {
       const seatIndex = byLabel.get(cast.seat);
       if (seatIndex === undefined) continue;
       const seat = seats[seatIndex];
@@ -157,7 +160,7 @@ export function create(ctx) {
           obj.visible = false;
           return;
         }
-        obj.material = material;
+        if (!obj.userData.w7Keep) obj.material = material;
         obj.frustumCulled = false;
         obj.receiveShadow = true;
         skinned.push(obj);

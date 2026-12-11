@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { createLabUI, createMenReadout } from './anim-lab-ui.js';
+import { isMeshyFace, loadMeshyRig } from './meshy-man.js';
 
 import { MAT_RIM, RIM_LOOKS, makeTrooperSkinMaterial, updateRimColor } from './trooper-rim.js';
 export { MAT_RIM, RIM_LOOKS, makeTrooperSkinMaterial, updateRimColor };
@@ -49,6 +50,7 @@ function applyPalette(geo, isTestRig) {
 }
 
 export async function loadRigAsset(faceParam, material) {
+  if (isMeshyFace(faceParam)) return loadMeshyRig();
   const face = VALID_FACES.has(faceParam) ? faceParam : 'streak';
   const { loader, dispose } = makeLoader();
   let gltf = null, isTestRig = false;

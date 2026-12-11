@@ -1,0 +1,14 @@
+# Meshy men → w7_rig (figures bake-off, session 28). Not part of the site.
+Claude's pipeline for Man 1 (`assets/men/meshy/man1.*`). Sources are John's Meshy exports (100+ MB each, kept out of
+the repo). Scripts still use Claude's scratch paths (`/home/claude/work`); turn them into arguments before reuse.
+1. `decimate.py` (bpy): weld the full-detail mesh, then decimate to 40k + 11.5k (man) and 6k + 1.5k (T-5 main). Welding
+   first matters: decimating the split mesh opened cracks along every texture seam.
+2. `bake_normal.py` (bpy, Cycles CPU): 2K tangent normal map from the full-detail man onto the 40k mesh (1K for the chute).
+3. `fit_rig.py`: the `w7_rig` skeleton from `assets/men/rig/trooper_clean.glb`; arms re-aimed into Meshy's A-pose and
+   upper arm lengthened to 0.348 m (rig 0.251) so joints sit inside his sleeves; new inverse bind matrices. Node rest
+   rotations are unchanged (clips key rotations; only the 3 arm translations per side change).
+4. `transfer2.py`: skin weights copied from today's `man_near` (posed into the same A-pose), arm vertices only from his arm,
+   body only from his body (stops sleeves sticking to the chest), smoothed, max 4 per vertex.
+5. `build_glb.py` + `pack.sh`: one mesh per detail level (man + chute merged, chute 100% on `spine_03`), one material,
+   2048×2560 atlas (man 2K on top, chute 512 below) → WebP + Draco `.gltf` with separate files, each < 1 MB.
+Checks: `clipsheet.mjs` renders all 27 clips on the man; `cost.mjs` samples draws/tris in the ride.
