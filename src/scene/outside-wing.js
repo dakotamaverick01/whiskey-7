@@ -249,10 +249,10 @@ float w=sin(u*14.-uTime*48.+ph)*0.5+sin(u*27.-uTime*73.+ph*1.7)*0.5;
 float rad=smoothstep(mix(0.72,0.14,pow(u,0.75))*(1.+w*(0.18+0.26*rg)),0.,v);
 float ax=smoothstep(0.,0.06,u)*smoothstep(1.,0.15,u+w*(0.10+0.16*rg));
 float d=rad*ax; if(d<0.01)discard;
-vec3 col=mix(vec3(0.55,1.05,2.30),vec3(1.85,0.78,0.16),smoothstep(0.08,0.40,u));
-col=mix(col,vec3(1.35,0.28,0.03),smoothstep(0.38,0.88,u));
+vec3 col=mix(vec3(0.55,1.05,2.30),vec3(1.25,0.70,0.30),smoothstep(0.22,0.60,u));
+col=mix(col,vec3(0.9,0.45,0.12),smoothstep(0.55,0.95,u));
 float core=1.+1.05*exp(-u*6.0)*smoothstep(0.45,0.,v);
-gl_FragColor=vec4(col*d*core*(0.72+0.38*g)*(1.+0.50*rg),1.);
+gl_FragColor=vec4(col*d*core*(0.55+0.30*g),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`,
@@ -275,11 +275,11 @@ gl_FragColor=vec4(col*d*core*(0.72+0.38*g)*(1.+0.50*rg),1.);
       angL = (angL + dt * spd) % 6.283185; angR = (angR - dt * spd * 1.03) % 6.283185;
       propU.uAngle.value.set(angL, angR);
       propU.uThrob.value = 1 + 0.06 * Math.sin(t * 21) * Math.min(k, 3.5);
-      const rg = Math.min(1, Math.max(0, (k - 1) * 0.4));
+      const rg = 0;
       const fL = 0.78 + 0.22 * Math.sin(t * 37.3) * Math.sin(t * 13.1 + 0.9) + rg * 0.34 * Math.sin(t * 61.7 + 2.1);
       const fR = 0.78 + 0.22 * Math.sin(t * 41.1 + 2.3) * Math.sin(t * 14.7 + 3.4) + rg * 0.34 * Math.sin(t * 58.3 + 0.5);
       airU.uExGlow.value.set(Math.max(0.25, fL), Math.max(0.25, fR));
-      airU.uIntensity.value = flameU.uIntensity.value = k;
+      airU.uIntensity.value = flameU.uIntensity.value = 1;   // John 10 Dec: flak-sized flames read as an engine fire; exhaust stays cruise-sized
       flameU.uTime.value = t;
     },
   };
