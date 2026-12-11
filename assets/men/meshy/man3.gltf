@@ -7,19 +7,19 @@
     {
       "type": "SCALAR",
       "componentType": 5123,
-      "count": 59280
+      "count": 59154
     },
     {
       "type": "VEC3",
       "componentType": 5126,
-      "count": 22096,
+      "count": 22068,
       "max": [
-        0.35994285345077515,
+        0.35994261503219604,
         1.375393033027649,
         0.23713359236717224
       ],
       "min": [
-        -0.3613543212413788,
+        -0.3613493740558624,
         -0.4801780581474304,
         -0.38375324010849
       ]
@@ -27,39 +27,39 @@
     {
       "type": "VEC3",
       "componentType": 5126,
-      "count": 22096
+      "count": 22068
     },
     {
       "type": "VEC2",
       "componentType": 5126,
-      "count": 22096
+      "count": 22068
     },
     {
       "type": "VEC4",
       "componentType": 5123,
-      "count": 22096
+      "count": 22068
     },
     {
       "type": "VEC4",
       "componentType": 5126,
-      "count": 22096
+      "count": 22068
     },
     {
       "type": "SCALAR",
       "componentType": 5123,
-      "count": 18144
+      "count": 18108
     },
     {
       "type": "VEC3",
       "componentType": 5126,
-      "count": 9106,
+      "count": 9084,
       "max": [
-        0.3610081970691681,
+        0.3610079288482666,
         1.3704261779785156,
         0.23785343766212463
       ],
       "min": [
-        -0.361717164516449,
+        -0.3617171347141266,
         -0.48058515787124634,
         -0.3839438855648041
       ]
@@ -67,22 +67,22 @@
     {
       "type": "VEC3",
       "componentType": 5126,
-      "count": 9106
+      "count": 9084
     },
     {
       "type": "VEC2",
       "componentType": 5126,
-      "count": 9106
+      "count": 9084
     },
     {
       "type": "VEC4",
       "componentType": 5123,
-      "count": 9106
+      "count": 9084
     },
     {
       "type": "VEC4",
       "componentType": 5126,
-      "count": 9106
+      "count": 9084
     },
     {
       "type": "MAT4",
@@ -101,12 +101,12 @@
     {
       "buffer": 0,
       "byteOffset": 4160,
-      "byteLength": 151468
+      "byteLength": 149977
     },
     {
       "buffer": 0,
-      "byteOffset": 155628,
-      "byteLength": 57484
+      "byteOffset": 154137,
+      "byteLength": 56867
     }
   ],
   "samplers": [
@@ -160,7 +160,7 @@
   "buffers": [
     {
       "uri": "man3.bin",
-      "byteLength": 213112
+      "byteLength": 211004
     }
   ],
   "materials": [

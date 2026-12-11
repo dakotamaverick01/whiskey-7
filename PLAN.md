@@ -7,14 +7,22 @@ light, ending as you go out the door. **Visual bar (from 5 Dec): it should look 
 on the same ride and the same scope. Smooth on the iPhone stays non-negotiable.
 
 ## Right now (overwrite every reply; a new chat resumes from here)
-- **Session 29, figures bake-off part 3 (10 Dec ~21:00, Claude; Neon on NEON-056, its files untouched). IN PROGRESS.**
-  Built `man2` (sergeant) + `man3` (lieutenant) through the same pipeline (17.2k+2.5k near / 5k+1k far, rig arm lengths,
-  T-5 main, skin mask); scripts now take `W7_WORK` (work dir) + `W7_T` (arm targets). **Fixed on the way:** region step
-  in `transfer2.py` used rig-length joints instead of the A-pose ones (hip pouches/holster rode the forearm); pouch
-  rules (inboard 4.2 cm / behind 6.5 cm of the forearm axis = body); forearm weight no longer bleeds into the body.
-  Helmet band: atlases darkened (`helmet_band.py`, all three men). `meshy=all` rotates bodies 1/2/3 by seat,
-  Jumpmaster = lieutenant; CAST face paint now actually reaches Meshy men (was always clean). Next: clip sheets,
-  stills (Port 7 story cam t=128, Clip lab), push, John's phone test.
+- **Session 29, figures bake-off part 3 (10 Dec ~21:00–21:40, Claude; Neon on NEON-056, its files untouched). DONE,
+  on main.** Built **`man2` (sergeant) + `man3` (lieutenant)** through the Man 1 pipeline: near 17.2k + 2.5k T-5 main,
+  far 5k + 1k, rig arm lengths, painted-variant skin mask, ~2.0–2.3 MB each (5 files, largest 1.1 MB). All **27 clips
+  clean** on both (contact sheets). **Pipeline fixes** (README round 3): `transfer2.py` regions used the rig-length
+  joints, not the A-pose ones → hip pouch/holster rode the forearm; plus pouch rules and no cross-bleed of weights
+  (hand↔thigh) → the flaps in hooked/helmet clips are gone. Man 1 not rebuilt. **Helmet band:** all three atlases
+  darkened (`helmet_band.py`): Port 7's cream band no longer blows out under the lamp (still reads as a lighter net).
+  **Code:** `meshy-man.js` loads per body (`meshy1|2|3`, `&band` none); `crew.js` `meshy=all` rotates bodies 1/2/3 by
+  seat (facing pairs never match), **Jumpmaster = lieutenant**, so the lieutenant body also sits on 5 other seats;
+  `anim-lab.js` passes the body. **Bug fixed:** CAST face paint (clean/streak/full) never reached the Meshy men (face
+  was overwritten with `meshy1`); now `paint` carries it. **Cost (headless, t=128):** `meshy=all` draws 44–62 (same as
+  plain), tris max 281k (plain 210k). **Seen:** sergeant/lieutenant Meshy textures already carry dark camo/grime on
+  the face, so both read darker than Man 1; a hand-palm fleck can stay at the lt's hip when he raises his arm.
+  **Links:** `?story&t=128&crew&meshy=all&ridetest` (phone gate: red/green locked 30) · `?animlab&cam=front&face=meshy2`
+  / `meshy3`. **Next:** John's phone test of the mixed stick; then NEON-056 review when Neon pushes ("Neon pushed 056").
+  Open: lieutenant only at Jumpmaster (one officer per stick) vs mixed as now; face variety on 2/3.
 - **Session 28, figures bake-off part 2 (10 Dec ~20:25). MAN 1 PHONE-READY, opt-in, MERGED to main (John said yes).
   Stamp 1210-2020.** Uploads: Sentinel_texture = **Man 1** (clean-faced private, A-pose); Sentinel_generate = same
   shape untextured (duplicate); Sentinel_texture_2 = sergeant; Soldier_Portrait = lieutenant; Vintage_Parachute_Pack =
